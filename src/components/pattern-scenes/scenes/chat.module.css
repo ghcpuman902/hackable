@@ -1,0 +1,122 @@
+/* Message threads: status bar, a header, then the thread running off the bottom of the scene. */
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; }
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 14px 10px 12px;
+  border-bottom: 1px solid #eef0f2;
+  flex: none;
+  color: #2f7cf6;
+}
+.headText { display: grid; gap: 2px; min-width: 0; flex-shrink: 1; }
+.headText b { font: 650 13px/1.15 var(--font); letter-spacing: -.015em; color: #111214; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.headText small { font: 500 10.5px/1.2 var(--font); color: #7a808a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.thread { display: flex; flex-direction: column; gap: 6px; padding: 12px 12px 0; min-height: 0; }
+:where(.thread p) { margin: 0; }
+.day { align-self: center; margin: 0 0 4px; font: 600 10px/1 var(--font); color: #9aa0a8; letter-spacing: .01em; }
+
+.in, .out {
+  max-width: 82%;
+  padding: 8px 11px 9px;
+  border-radius: 17px;
+  font: 450 12px/1.38 var(--font);
+  letter-spacing: -.005em;
+  text-wrap: pretty;
+}
+.in { align-self: flex-start; background: #f0f1f4; color: #17181b; border-bottom-left-radius: 6px; }
+.out { align-self: flex-end; background: #2f7cf6; color: #fff; border-bottom-right-radius: 6px; }
+.in + .in { border-top-left-radius: 6px; }
+.out + .out { border-top-right-radius: 6px; }
+.bubbleTyping { align-self: flex-start; padding: 11px 12px; border-radius: 17px; background: #f0f1f4; }
+
+.notice {
+  align-self: center;
+  max-width: 92%;
+  margin: 0 0 4px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #fff6d6;
+  color: #6b5205;
+  font: 500 10.5px/1.35 var(--font);
+  text-align: center;
+}
+.mark { background: #ffe58a; color: inherit; border-radius: 3px; padding: 0 2px; }
+.strong { font-weight: 650; }
+
+/* contagious interview: a recruiter thread with a repo and the install output */
+.li .out { background: #0a66c2; }
+.repo { align-self: flex-start; width: 82%; border-radius: 12px; overflow: hidden; background: #f6f7f9; border: 1px solid #e8eaee; }
+.repoTop { display: flex; align-items: center; gap: 8px; padding: 9px 10px; }
+.repoIcon { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: #1f2328; color: #fff; flex: none; }
+.repoTop span { display: grid; gap: 2px; min-width: 0; flex-shrink: 1; }
+.repoTop b { font: 600 11.5px/1.2 var(--font); color: #17181b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.repoTop small { font: 500 10px/1.2 var(--font); color: #7a808a; }
+.term { padding: 8px 10px 9px; background: #16181d; color: #c9ced6; font: 500 10px/1.55 var(--mono); white-space: pre; overflow: hidden; }
+.term i { font-style: normal; color: #7ee2a8; }
+.term em { font-style: normal; color: #ffc46b; }
+
+/* fake boss payment: an unknown number claiming to be the CEO */
+.wa .out { background: #d9fdd3; color: #102a12; }
+.amount { font-weight: 650; }
+
+/* romance */
+.dating .head { color: #e0457b; }
+.dating .out { background: #e0457b; }
+
+/* marketplace: listing header and a fake payment link */
+.listing { display: flex; align-items: center; gap: 9px; padding: 8px 12px; border-bottom: 1px solid #eef0f2; flex: none; }
+.listThumb { width: 34px; height: 34px; border-radius: 8px; flex: none; background: linear-gradient(160deg, #c99a6a 0 45%, #a8743f 45% 52%, #c99a6a 52%); position: relative; overflow: hidden; }
+.listThumb::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 5px; height: 9px; border-left: 3px solid #7c5229; border-right: 3px solid #7c5229; }
+.listing span { display: grid; gap: 2px; }
+.listing b { font: 600 12px/1.2 var(--font); color: #17181b; }
+.listing small { font: 500 10.5px/1.2 var(--font); color: #7a808a; }
+.market .out { background: #1877f2; }
+.linkCard { align-self: flex-start; width: 80%; border-radius: 14px; overflow: hidden; background: #f0f1f4; border-top-left-radius: 6px; }
+.linkHero { display: grid; place-items: center; height: 44px; background: #e3f0e6; color: #1d7a4c; font: 700 18px/1 var(--font); letter-spacing: -.02em; }
+.linkBody { display: grid; gap: 3px; padding: 8px 11px 10px; }
+.linkBody b { font: 600 11.5px/1.25 var(--font); color: #17181b; }
+.linkBody small { font: 500 10px/1.2 var(--font); color: #c2410c; }
+
+/* voice clone: a voice note from a new number */
+.voice { display: flex; align-items: center; gap: 8px; padding: 9px 12px 9px 9px; }
+.play { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #17181b; flex: none; }
+.wave { display: flex; align-items: center; gap: 2px; height: 22px; }
+.wave i { width: 2.5px; border-radius: 2px; background: #9aa0a8; }
+.wave i.played { background: #17181b; }
+.voice small { font: 500 10.5px/1 var(--font); color: #6b7079; margin-left: 2px; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .wave i { animation: wv 1.4s ease-in-out infinite; transform-origin: center; }
+  .wave i:nth-child(3n) { animation-delay: .2s; }
+  .wave i:nth-child(3n + 1) { animation-delay: .45s; }
+}
+@keyframes wv { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.55); } }
+
+/* news hook: an SMS riding on a news story */
+.sms .in { max-width: 88%; }
+.link { color: #2f7cf6; text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
+.preview { align-self: flex-start; width: 78%; border-radius: 14px; overflow: hidden; background: #f0f1f4; }
+.previewHero { height: 58px; background: #1d70b8; display: flex; align-items: center; padding: 0 12px; gap: 8px; color: #fff; font: 700 13px/1 var(--font); letter-spacing: -.01em; }
+.crown { width: 16px; height: 13px; flex: none; }
+.previewBody { display: grid; gap: 2px; padding: 8px 11px 10px; }
+.previewBody b { font: 600 11.5px/1.25 var(--font); color: #17181b; }
+.previewBody small { font: 500 10px/1.2 var(--font); color: #7a808a; }
+.junk { align-self: center; margin-top: 6px; font: 500 10.5px/1.4 var(--font); color: #7a808a; text-align: center; }
+.junk span { color: #2f7cf6; }
+
+/* fake booking: a message inside the booking app with an outside link */
+.booking { display: flex; gap: 10px; padding: 10px 14px 12px; border-bottom: 1px solid #eef0f2; flex: none; }
+.hotel { width: 54px; height: 54px; border-radius: 10px; flex: none; }
+.booking span { display: grid; gap: 3px; align-content: center; min-width: 0; flex-shrink: 1; }
+.booking b { font: 650 12.5px/1.2 var(--font); color: #17181b; }
+.booking small { font: 500 10.5px/1.25 var(--font); color: #6b7079; }
+.conf { font: 600 10px/1 var(--font); color: #1d7a4c; }
+.bk .head { color: #003b95; }
+.timer { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 99px; background: #fdecea; color: #b42318; font: 600 10.5px/1 var(--font); font-variant-numeric: tabular-nums; }
+.timer i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .timer i { animation: blink 1s steps(2, jump-none) infinite; }
+}
+@keyframes blink { 50% { opacity: .2; } }
