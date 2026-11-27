@@ -6,11 +6,17 @@
      --s-danger / --s-danger-bg  every alarm;    --s-danger-ink is the text colour on the alarm background
      --s-ok / --s-ok-bg          every success;  --s-ok-ink is the text colour on the success background
      --s-highlight               the lookalike-domain and key-phrase highlight
-   Spacing for gaps, padding and margins: --s-1 4px, --s-2 6px, --s-3 8px, --s-4 12px, --s-5 16px, --s-6 24px, --s-7 32px, --s-8 40px.
+   Size: --s-fs is the baseline text size, 14px when the scene is 340px wide, and follows the scene's width (the
+   scene is a size container, so 100cqw is its own width). --s-u is one design pixel, --s-fs / 14. Every type size,
+   gap, radius and icon in a scene is a multiple of --s-u, so a scene two to a row on a phone is the same picture,
+   smaller, with nothing cropped. Hairlines (2px and under) stay in px.
+   Spacing for gaps, padding and margins, at the 340px design width: --s-1 4px, --s-2 6px, --s-3 8px, --s-4 12px, --s-5 16px, --s-6 24px, --s-7 32px, --s-8 40px.
    Radii: --s-r-sm, --s-r, --s-r-lg, --s-pill.
    Shadows: --s-shadow (small lift), --s-shadow-lg (sheets, toasts, windows).
    A raw colour in a scene file is only for a real brand or a deliberate accent, and carries a "brand:" or "accent:" comment. */
 .scene {
+  --s-fs: clamp(6px, calc(100cqw * 14 / 340), 16px);
+  --s-u: calc(var(--s-fs) / 14);
   --s-bg: var(--bg);
   --s-text: var(--ink);
   --s-muted: var(--muted);
@@ -31,22 +37,22 @@
   --s-ok-ink: color-mix(in oklch, var(--ok) 65%, black);
   --s-highlight: color-mix(in oklch, var(--warn) 45%, white);
 
-  --s-1: 4px;
-  --s-2: 6px;
-  --s-3: 8px;
-  --s-4: 12px;
-  --s-5: 16px;
-  --s-6: 24px;
-  --s-7: 32px;
-  --s-8: 40px;
+  --s-1: calc(4 * var(--s-u));
+  --s-2: calc(6 * var(--s-u));
+  --s-3: calc(8 * var(--s-u));
+  --s-4: calc(12 * var(--s-u));
+  --s-5: calc(16 * var(--s-u));
+  --s-6: calc(24 * var(--s-u));
+  --s-7: calc(32 * var(--s-u));
+  --s-8: calc(40 * var(--s-u));
 
-  --s-r-sm: 6px;
-  --s-r: 10px;
-  --s-r-lg: 16px;
+  --s-r-sm: calc(6 * var(--s-u));
+  --s-r: calc(10 * var(--s-u));
+  --s-r-lg: calc(16 * var(--s-u));
   --s-pill: 999px;
 
-  --s-shadow: 0 0 0 1px color-mix(in oklch, var(--ink) 6%, transparent), 0 4px 10px color-mix(in oklch, var(--ink) 14%, transparent);
-  --s-shadow-lg: 0 0 0 1px color-mix(in oklch, var(--ink) 6%, transparent), 0 10px 30px color-mix(in oklch, var(--ink) 16%, transparent);
+  --s-shadow: 0 0 0 1px color-mix(in oklch, var(--ink) 6%, transparent), 0 calc(4 * var(--s-u)) calc(10 * var(--s-u)) color-mix(in oklch, var(--ink) 14%, transparent);
+  --s-shadow-lg: 0 0 0 1px color-mix(in oklch, var(--ink) 6%, transparent), 0 calc(10 * var(--s-u)) calc(30 * var(--s-u)) color-mix(in oklch, var(--ink) 16%, transparent);
 
   position: relative;
   isolation: isolate;
@@ -55,7 +61,7 @@
   aspect-ratio: 4 / 5;
   overflow: hidden;
   container: scene / inline-size;
-  border-radius: var(--s-r-lg);
+  border-radius: 16px;
   background: var(--s-bg);
   color: var(--s-text);
   font-family: var(--font);
@@ -63,11 +69,7 @@
   text-align: left;
 }
 .scene * { box-sizing: border-box; }
-/* Two to a row on a phone: body text keeps its real size, only the outer gaps tighten and the display numbers step down. */
-@container scene (max-width: 239px) {
-  .inner { --s-5: 10px; --s-6: 14px; --s-7: 18px; --s-8: 22px; }
-}
-.inner { position: absolute; inset: 0; }
+.inner { position: absolute; inset: 0; font-size: var(--s-fs); }
 /* Interfaces run off the bottom of the scene, so nothing in a column squeezes to fit. */
 :where(.inner *) { flex-shrink: 0; }
 

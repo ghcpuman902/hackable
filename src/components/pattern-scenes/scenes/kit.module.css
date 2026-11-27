@@ -10,11 +10,11 @@
   gap: var(--s-2);
   min-width: 0;
   flex: 1;
-  height: 32px;
+  height: calc(32 * var(--s-u));
   padding: 0 var(--s-4);
   border-radius: var(--s-r);
   background: var(--s-surface);
-  font: 500 13px/1 var(--font);
+  font: 500 calc(13 * var(--s-u))/1 var(--font);
   letter-spacing: -.01em;
 }
 .urlText { flex-shrink: 1; min-width: 0; line-height: 1.4; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--s-text); }

@@ -2,8 +2,8 @@
 import w from "./web.module.css";
 import { BtcMark, UrlBar, WarnGlyph, cx } from "./kit";
 
-const Laptop = () => <svg width="22" height="17" viewBox="0 0 18 14" aria-hidden="true"><rect x="3" y="1" width="12" height="9" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M1 12.5h16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
-const Desktop = () => <svg width="22" height="17" viewBox="0 0 18 14" aria-hidden="true"><rect x="1.5" y="1" width="15" height="9.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M6 13.3h6M9 10.5v2.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>;
+const Laptop = () => <svg width="22" height="17" style={{ width: "calc(22 * var(--s-u))", height: "calc(17 * var(--s-u))" }} viewBox="0 0 18 14" aria-hidden="true"><rect x="3" y="1" width="12" height="9" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M1 12.5h16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
+const Desktop = () => <svg width="22" height="17" style={{ width: "calc(22 * var(--s-u))", height: "calc(17 * var(--s-u))" }} viewBox="0 0 18 14" aria-hidden="true"><rect x="1.5" y="1" width="15" height="9.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M6 13.3h6M9 10.5v2.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>;
 
 export function PassTheCookie() {
   return (
@@ -82,7 +82,7 @@ export function ClickFix() {
     <div className={w.page}>
       <div className={cx(w.body, w.cf)}>
         <div className={w.captcha}>
-          <span className={w.check}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.5 8 10.5 1.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+          <span className={w.check}><svg width="12" height="10" style={{ width: "calc(12 * var(--s-u))", height: "calc(10 * var(--s-u))" }} viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.5 8 10.5 1.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
           <b>I&rsquo;m not a robot</b>
         </div>
         <ol className={w.steps}>

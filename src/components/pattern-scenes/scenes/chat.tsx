@@ -58,7 +58,7 @@ export function VoiceCloneFamily() {
       <Head name="+44 7700 900128" />
       <div className={c.thread}>
         <div className={cx(c.in, c.voice)}>
-          <span className={c.play}><svg width="8" height="9" viewBox="0 0 8 9" aria-hidden="true"><path d="M1 .8v7.4L7.4 4.5Z" fill="currentColor" /></svg></span>
+          <span className={c.play}><svg width="8" height="9" style={{ width: "calc(8 * var(--s-u))", height: "calc(9 * var(--s-u))" }} viewBox="0 0 8 9" aria-hidden="true"><path d="M1 .8v7.4L7.4 4.5Z" fill="currentColor" /></svg></span>
           <span className={c.wave}>{WAVE.map((h, i) => <i key={i} className={i < 8 ? c.played : undefined} style={{ height: h }} />)}</span>
         </div>
         <p className={c.in}>Mum it&rsquo;s me, I dropped my phone. This is my new number.</p>
