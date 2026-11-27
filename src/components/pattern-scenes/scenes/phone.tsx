@@ -2,8 +2,8 @@
 import p from "./phone.module.css";
 import { cx } from "./kit";
 
-function AppIcon({ bg, glyph }: { bg: string; glyph: string }) {
-  return <span className={p.appIcon} style={{ background: bg }}>{glyph}</span>;
+function AppIcon({ tone, glyph }: { tone: string; glyph: string }) {
+  return <span className={cx(p.appIcon, tone)}>{glyph}</span>;
 }
 
 function Note({ icon, when, title, children, className }: { icon: React.ReactNode; when?: string; title: string; children?: React.ReactNode; className?: string }) {
@@ -23,9 +23,9 @@ export function SimSwap() {
     <div className={p.lock}>
       <div className={p.clock}><small className={p.sos}>SOS only</small><b>02:14</b></div>
       <div className={p.stack}>
-        <Note className={p.in1} icon={<AppIcon bg="#6941c6" glyph="V" />} title="Your SIM has moved" when="2m ago">Your number is now active on a new eSIM.</Note>
-        <Note className={p.in2} icon={<AppIcon bg="#2f7cf6" glyph="N" />} title="Password changed" when="1m ago" />
-        <Note className={p.in3} icon={<AppIcon bg="#14532d" glyph="H" />} title="£2,400 sent">New payee J. Okafor</Note>
+        <Note className={p.in1} icon={<AppIcon tone={p.iconBank} glyph="V" />} title="Your SIM has moved" when="2m ago">Your number is now active on a new eSIM.</Note>
+        <Note className={p.in2} icon={<AppIcon tone={p.iconAuth} glyph="N" />} title="Password changed" when="1m ago" />
+        <Note className={p.in3} icon={<AppIcon tone={p.iconPay} glyph="H" />} title="£2,400 sent">New payee J. Okafor</Note>
       </div>
     </div>
   );
@@ -39,7 +39,7 @@ export function MfaFatigue() {
         <div className={p.group}><em>14 requests</em></div>
         <div className={p.pile}>
           <div className={cx(p.note, p.front)}>
-            <AppIcon bg="#17181b" glyph="✓" />
+            <AppIcon tone={p.iconInk} glyph="✓" />
             <span className={p.noteText}>
               <span className={p.noteTop}><b>Approve sign in?</b></span>
               <span className={p.actions}><i>Deny</i><i className={p.approve}>Approve</i></span>

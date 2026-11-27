@@ -1,22 +1,22 @@
 .urlRow {
   display: flex;
   align-items: center;
-  padding: 14px 14px 0;
+  padding: var(--s-5) var(--s-5) 0;
   flex: none;
 }
 .url {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--s-2);
   min-width: 0;
   flex: 1;
   height: 32px;
-  padding: 0 12px;
-  border-radius: 9px;
-  background: #f2f3f5;
+  padding: 0 var(--s-4);
+  border-radius: var(--s-r);
+  background: var(--s-surface);
   font: 500 13px/1 var(--font);
   letter-spacing: -.01em;
 }
-.urlText { flex-shrink: 1; min-width: 0; line-height: 1.4; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #24262b; }
-.urlWarn { color: #c2410c; }
+.urlText { flex-shrink: 1; min-width: 0; line-height: 1.4; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--s-text); }
+.urlWarn { color: var(--s-warn-ink); }
 .glyph { flex: none; fill: currentColor; }

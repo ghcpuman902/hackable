@@ -25,9 +25,9 @@ export function PigButchering() {
         <span className={a.gain}>▲ £8,420.10 (20.8%) this week</span>
       </div>
       <svg className={a.chart} viewBox="0 0 280 90" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="pbg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#16a34a" stopOpacity=".18" /><stop offset="1" stopColor="#16a34a" stopOpacity="0" /></linearGradient></defs>
+        <defs><linearGradient id="pbg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style={{ stopColor: "var(--s-ok)" }} stopOpacity=".18" /><stop offset="1" style={{ stopColor: "var(--s-ok)" }} stopOpacity="0" /></linearGradient></defs>
         <path d="M0 78 L20 74 L40 76 L60 68 L80 70 L100 60 L120 62 L140 52 L160 50 L180 40 L200 42 L220 30 L240 24 L260 16 L280 8 V90 H0Z" fill="url(#pbg)" />
-        <path className={a.line} d="M0 78 L20 74 L40 76 L60 68 L80 70 L100 60 L120 62 L140 52 L160 50 L180 40 L200 42 L220 30 L240 24 L260 16 L280 8" fill="none" stroke="#16a34a" strokeWidth="2" vectorEffect="non-scaling-stroke" pathLength="1" />
+        <path className={a.line} d="M0 78 L20 74 L40 76 L60 68 L80 70 L100 60 L120 62 L140 52 L160 50 L180 40 L200 42 L220 30 L240 24 L260 16 L280 8" fill="none" style={{ stroke: "var(--s-ok)" }} strokeWidth="2" vectorEffect="non-scaling-stroke" pathLength="1" />
       </svg>
       <div className={a.sheet}>
         <b>Withdrawal on hold</b>

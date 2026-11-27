@@ -82,7 +82,7 @@ export function ClickFix() {
     <div className={w.page}>
       <div className={cx(w.body, w.cf)}>
         <div className={w.captcha}>
-          <span className={w.check}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.5 8 10.5 1.8" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+          <span className={w.check}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.5 8 10.5 1.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
           <b>I&rsquo;m not a robot</b>
         </div>
         <ol className={w.steps}>

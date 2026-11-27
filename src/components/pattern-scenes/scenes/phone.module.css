@@ -1,16 +1,20 @@
-.lock, .call { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; color: #111214; font-family: var(--font); }
+.lock, .call { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--s-bg); color: var(--s-text); font-family: var(--font); }
 
-.clock { display: grid; justify-items: center; gap: 6px; padding: 28px 0 22px; }
+.clock { display: grid; justify-items: center; gap: var(--s-2); padding: var(--s-6) 0; }
 .clock b { font: 600 72px/1 var(--font); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
-.sos { font: 600 12px/1 var(--font); color: #5b616b; }
+.sos { font: 600 12px/1 var(--font); color: var(--s-muted); }
 
-.stack { display: grid; gap: 8px; padding: 0 10px; }
-.note { display: flex; align-items: center; gap: 11px; padding: 13px 13px; border-radius: 18px; background: #f2f3f5; }
-.appIcon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; flex: none; color: #fff; font: 700 16px/1 var(--font); }
-.noteText { display: grid; gap: 3px; min-width: 0; flex: 1; font: 450 13.5px/1.35 var(--font); color: #2a2c31; }
-.noteTop { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
-.noteTop b { font: 650 14.5px/1.25 var(--font); color: #111214; }
-.noteTop small { font: 450 12px/1 var(--font); color: #7a808a; flex: none; }
+.stack { display: grid; gap: var(--s-3); padding: 0 var(--s-3); }
+.note { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-4); border-radius: var(--s-r-lg); background: var(--s-surface); }
+.appIcon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--s-r); flex: none; color: var(--s-bg); font: 700 16px/1 var(--font); }
+.iconBank { background: #6941c6; /* brand: bank app icon */ }
+.iconAuth { background: var(--s-blue); }
+.iconPay { background: #14532d; /* brand: banking app icon */ }
+.iconInk { background: var(--s-text); }
+.noteText { display: grid; gap: var(--s-1); min-width: 0; flex: 1; font: 450 13.5px/1.35 var(--font); color: var(--s-text); }
+.noteTop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
+.noteTop b { font: 650 14.5px/1.25 var(--font); color: var(--s-text); }
+.noteTop small { font: 450 12px/1 var(--font); color: var(--s-muted); flex: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   .in1, .in2, .in3 { animation: drop .7s cubic-bezier(.2, .8, .2, 1) both; }
@@ -21,20 +25,20 @@
 @keyframes drop { from { opacity: 0; transform: translateY(-10px) scale(.97); } }
 
 /* mfa fatigue */
-.mfa { padding: 0 10px; }
-.group { display: flex; justify-content: flex-start; padding: 0 4px 9px; }
-.group em { font: 650 14px/1 var(--font); font-style: normal; color: #b42318; }
-.pile { position: relative; padding-bottom: 16px; }
-.front { position: relative; z-index: 2; background: #eceef1; }
-.behind1, .behind2 { position: absolute; left: 10px; right: 10px; bottom: 8px; height: 30px; border-radius: 14px; background: #e3e5e8; z-index: 1; }
-.behind2 { left: 20px; right: 20px; bottom: 0; background: #eceef1; z-index: 0; }
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
-.actions i { display: grid; place-items: center; height: 36px; border-radius: 10px; background: #fff; font: 600 13.5px/1 var(--font); font-style: normal; color: #111214; }
-.actions .approve { background: #2f7cf6; color: #fff; }
-.older { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
-.older li { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 13px; border-radius: 12px; background: #f5f6f8; font: 600 13px/1 var(--font); }
+.mfa { padding: 0 var(--s-3); }
+.group { display: flex; justify-content: flex-start; padding: 0 var(--s-1) var(--s-3); }
+.group em { font: 650 14px/1 var(--font); font-style: normal; color: var(--s-danger-ink); }
+.pile { position: relative; padding-bottom: var(--s-5); }
+.front { position: relative; z-index: 2; background: var(--s-surface-2); }
+.behind1, .behind2 { position: absolute; left: var(--s-3); right: var(--s-3); bottom: var(--s-3); height: 30px; border-radius: var(--s-r-lg); background: var(--s-line); z-index: 1; }
+.behind2 { left: var(--s-6); right: var(--s-6); bottom: 0; background: var(--s-surface-2); z-index: 0; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); margin-top: var(--s-3); }
+.actions i { display: grid; place-items: center; height: 36px; border-radius: var(--s-r); background: var(--s-bg); font: 600 13.5px/1 var(--font); font-style: normal; color: var(--s-text); }
+.actions .approve { background: var(--s-blue); color: var(--s-bg); }
+.older { display: grid; gap: var(--s-2); margin: var(--s-3) 0 0; padding: 0; list-style: none; }
+.older li { display: flex; align-items: center; gap: var(--s-3); height: 36px; padding: 0 var(--s-4); border-radius: var(--s-r); background: var(--s-surface); font: 600 13px/1 var(--font); }
 .older b { flex: 1; font-weight: 600; }
-.older small { font: 450 12px/1 var(--font); color: #9aa0a8; }
+.older small { font: 450 12px/1 var(--font); color: var(--s-faint); }
 .older li:nth-child(2) { opacity: .8; }
 .older li:nth-child(3) { opacity: .6; }
 .older li:nth-child(4) { opacity: .4; }
@@ -44,9 +48,9 @@
 @keyframes nudge { 0% { transform: translateY(-14px); opacity: 0; } 14%, 100% { transform: none; opacity: 1; } }
 
 /* in-call screen */
-.caller { display: grid; justify-items: center; padding: 40px 0 28px; }
+.caller { display: grid; justify-items: center; padding: var(--s-8) 0 var(--s-6); }
 .caller b { font: 600 30px/1.1 var(--font); letter-spacing: -.03em; }
 .timer { margin-top: var(--s-2); font: 500 15px/1 var(--font); font-variant-numeric: tabular-nums; color: var(--s-muted); }
-.caption { margin: 0 14px; padding: 16px 16px; border-radius: 16px; background: #f2f3f5; }
-.caption span { font: 500 17px/1.42 var(--font); color: #17181b; text-wrap: pretty; }
-.caption mark { background: #ffe58a; color: inherit; padding: 0 2px; border-radius: 3px; }
+.caption { margin: 0 var(--s-5); padding: var(--s-5); border-radius: var(--s-r-lg); background: var(--s-surface); }
+.caption span { font: 500 17px/1.42 var(--font); color: var(--s-text); text-wrap: pretty; }
+.caption mark { background: var(--s-highlight); color: inherit; padding: 0 var(--s-1); border-radius: var(--s-r-sm); }
