@@ -21,7 +21,7 @@ const fixtureMd = cleanReportMarkdown(
   JSON.parse(readFileSync(join(FIXTURES, "whitelist.json"), "utf8")).allowedUrls,
 ) ?? "";
 
-const NAMES: MiniName[] = ["rec", "flood", "vish", "sess", "breach", "steal", "prof"];
+const NAMES: MiniName[] = ["flood", "breach", "steal", "prof"];
 
 const STATES: Partial<Record<ScanTool, CardState>> = {
   hibpTest: "hit", github: "ok", linkedin: "ok", hudsonRock: "checking",

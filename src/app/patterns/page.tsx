@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import SiteNav from "@/components/SiteNav";
+import { PatternScene } from "@/components/pattern-scenes";
 import { PATTERNS, type PatternId } from "@/lib/patterns";
 import "./patterns.css";
 
@@ -38,15 +39,18 @@ export default function PatternsPage() {
                 <ul className="pt-grid">
                   {items.map((p) => (
                     <li key={p.id} id={p.id} className="pt-card">
-                      <h3>{p.name}</h3>
-                      <p>{p.oneLine}</p>
-                      {p.sources.length > 0 && (
-                        <div className="pt-refs">
-                          {p.sources.map((url, j) => (
-                            <span key={url}>{j > 0 && " · "}<a href={url} target="_blank" rel="noopener noreferrer">{host(url)}</a></span>
-                          ))}
-                        </div>
-                      )}
+                      <PatternScene id={p.id} />
+                      <div className="pt-tx">
+                        <h3>{p.name}</h3>
+                        <p>{p.oneLine}</p>
+                        {p.sources.length > 0 && (
+                          <div className="pt-refs">
+                            {p.sources.map((url, j) => (
+                              <span key={url}>{j > 0 && " · "}<a href={url} target="_blank" rel="noopener noreferrer">{host(url)}</a></span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </li>
                   ))}
                 </ul>

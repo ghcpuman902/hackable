@@ -90,7 +90,7 @@ export const SOURCES: { n: string; c: string; icon: { brand: Brand } | { lucide:
 ];
 
 /* ---- report ---- */
-export type MiniName = "rec" | "flood" | "vish" | "sess" | "breach" | "steal" | "prof";
+export type MiniName = "flood" | "breach" | "steal" | "prof";
 
 /* The demo report's patterns (synthetic mode): the first two, then one more behind a button. */
 export const LEAD_PATTERNS: PatternId[] = ["contagious-interview", "email-bomb-fake-it-support"];

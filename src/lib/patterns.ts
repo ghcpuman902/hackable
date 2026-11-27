@@ -1,6 +1,5 @@
 import data from "./fraud-patterns.json";
 import type { FlagId, SelfFlagId } from "./flags";
-import type { MiniName } from "./synthetic";
 
 /* The report's scam patterns come from Hack's research file (fraud-patterns.json, 24 Nov), wording kept exactly.
    A pattern shows when one of its flags is set, or the person's profile is one it names; QR code phishing (baseline)
@@ -24,12 +23,6 @@ export const PROFILE_ID: Record<Profile, ProfileId> = {
   "High Value Individual": "high-value-individual", "Target of Spies": "target-of-spies", "Crypto Worker": "crypto-worker", "Romance Target": "romance-target",
 };
 
-/* Our own extras on top of the research: the three patterns with a mini animation and a long form page. */
-export const PATTERN_ART: Partial<Record<PatternId, { anim: MiniName; href: string }>> = {
-  "contagious-interview": { anim: "rec", href: "/mockups/03-pattern-fake-recruiter.html" },
-  "email-bomb-fake-it-support": { anim: "vish", href: "/mockups/03-pattern-signup-bombing.html" },
-  "pass-the-cookie": { anim: "sess", href: "/mockups/03-pattern-session-hijack.html" },
-};
 
 const BREACH_AS_SELF: Partial<Record<FlagId | SelfFlagId, FlagId | SelfFlagId>> = { "travel-site-breach": "travelling-soon", "marketplace-breach": "selling-online" };
 

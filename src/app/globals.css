@@ -78,6 +78,9 @@ a{color:inherit}
 .sec{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:center;padding:24px 24px 24px 30px;animation:rise .5s ease-out both;text-decoration:none;color:inherit}
 .sec .qx{margin:0}
 .sec.plain{grid-template-columns:1fr}
+/* A pattern in the fallback report layout: its text beside the same 4:5 scene the pattern row and /patterns use. */
+.pat-sec{align-items:start;padding-right:10px}
+.pat-scene [role="img"]{border-radius:16px;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .04)}
 a.sec .go{position:absolute;top:18px;right:18px;width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--n900);padding:8px;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .2s}
 a.sec .go svg{width:100%;height:100%}
 a.sec:hover .go{transform:translateX(2px)}
@@ -93,6 +96,7 @@ a.sec{padding-right:64px}
 .toast.on{opacity:1}
 @media (max-width:700px){
   .sec,a.sec{grid-template-columns:1fr;gap:18px;padding:22px 20px}
+  .pat-sec{padding-bottom:10px}.pat-scene{max-width:300px}
   a.sec .qx{padding-right:36px}
   .field{border-radius:22px}
   .chip .lbl{max-width:190px}

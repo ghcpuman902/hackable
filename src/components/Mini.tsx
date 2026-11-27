@@ -17,7 +17,7 @@ const [MINE, MINE_HOST] = DEMO_EMAIL.split("@");
 
 /* Mini animations: markup from 05-search-flow.html. Each plays once when it is mostly on screen, then holds
    its end state (see mini.css). */
-export function Mini({ name, who = "Jane" }: { name: MiniName; who?: string }) {
+export function Mini({ name }: { name: MiniName; who?: string }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,45 +33,11 @@ export function Mini({ name, who = "Jane" }: { name: MiniName; who?: string }) {
   const cls = (c: string) => `mini ${c}`;
 
   switch (name) {
-    case "rec":
-      return (
-        <div ref={ref} className={cls("m-rec")} aria-hidden="true">
-          <div className="bub a" style={at(0.2)}>Hi {who}, £140k remote role. Quick take-home test?</div>
-          <div className="term a" style={at(1)}>
-            <div><span className="p">$</span> npm install</div>
-            <div className="a" style={at(1.7)}>added 214 packages</div>
-            <div className="a r" style={at(2.4)}>postinstall: setup.js</div>
-            <div className="a r" style={at(3.1)}>reading saved logins…</div>
-          </div>
-          <div className="loot"><b style={at(3.9)}>passwords</b><b style={at(4.15)}>sessions</b><b style={at(4.4)}>wallet</b></div>
-        </div>
-      );
     case "flood":
       return (
         <div ref={ref} className={cls("m-flood")} aria-hidden="true">
           <div className="bar">Inbox<span><b></b></span></div>
           <div className="list"><div className="feed"><div className="real">Order confirmed: £2,399</div><div className="stack"></div></div></div>
-        </div>
-      );
-    case "vish":
-      return (
-        <div ref={ref} className={cls("m-flood m-vish")} aria-hidden="true">
-          <div className="bar">Inbox<span><b></b></span></div>
-          <div className="list"><div className="feed"><div className="stack"></div></div></div>
-          <div className="call" style={at(2.9)}>Help Desk IT is calling<span>Teams · &quot;We can stop the spam&quot;</span></div>
-          <div className="qa a" style={at(4.3)}>Quick Assist: share screen?<b>Allow</b></div>
-        </div>
-      );
-    case "sess":
-      return (
-        <div ref={ref} className={cls("m-sess")} aria-hidden="true">
-          <div className="w you"><span className="ck"></span>GitHub<br /><span className="ck"></span>Email<br /><span className="ck"></span>Slack</div>
-          <div className="fly"></div>
-          <div className="w them">
-            <span className="x a" style={at(2.1)}>password</span>
-            <span className="x a" style={at(2.6)}>2-step code</span>
-            <div className="ok a" style={at(3.2)}>Signed in as {who === "there" ? "you" : who}</div>
-          </div>
         </div>
       );
     case "breach":

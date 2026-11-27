@@ -1,7 +1,8 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Lucide, Tile } from "./icons";
 import { FLAG_LABEL, type FlagId, type SelfFlagId } from "@/lib/flags";
-import { PATTERN_ART, PATTERNS, type PatternId } from "@/lib/patterns";
+import { PatternScene } from "./pattern-scenes";
+import { PATTERNS, type PatternId } from "@/lib/patterns";
 import type { Preset } from "@/lib/presets";
 import { DEMO_EMAIL, type MiniName, type Profile, type ScanResult, type ScanTool } from "@/lib/synthetic";
 
@@ -9,47 +10,13 @@ const s = (name: string): CSSProperties => ({ animationName: name });
 const dx = (v: string) => ({ "--dx": v }) as CSSProperties;
 
 /* Mini animations: markup from 05-search-flow.html, motion is pure CSS. */
-export function Mini({ name, who = "Jane" }: { name: MiniName; who?: string }) {
+export function Mini({ name }: { name: MiniName; who?: string }) {
   switch (name) {
-    case "rec":
-      return (
-        <div className="mini m-rec" aria-hidden="true">
-          <div className="bub a" style={s("s5")}>Hi {who}, £140k remote role. Quick take-home test?</div>
-          <div className="term a" style={s("s20")}>
-            <div><span className="p">$</span> npm install</div>
-            <div className="a" style={s("s30")}>added 214 packages</div>
-            <div className="a r" style={s("s40")}>postinstall: setup.js</div>
-            <div className="a r" style={s("s50")}>reading saved logins…</div>
-          </div>
-          <div className="loot"><b>passwords</b><b>sessions</b><b>wallet</b></div>
-        </div>
-      );
     case "flood":
       return (
         <div className="mini m-flood" aria-hidden="true">
           <div className="bar">Inbox<span><b></b></span></div>
           <div className="list"><div className="stack"></div><div className="real">Order confirmed: £2,399</div></div>
-        </div>
-      );
-    case "vish":
-      return (
-        <div className="mini m-flood m-vish" aria-hidden="true">
-          <div className="bar">Inbox<span><b></b></span></div>
-          <div className="list"><div className="stack"></div></div>
-          <div className="call a" style={s("s45")}>Help Desk IT is calling<span>Teams · &quot;We can stop the spam&quot;</span></div>
-          <div className="qa a" style={s("s65")}>Quick Assist: share screen?<b>Allow</b></div>
-        </div>
-      );
-    case "sess":
-      return (
-        <div className="mini m-sess" aria-hidden="true">
-          <div className="w you"><span className="ck"></span>GitHub<br /><span className="ck"></span>Email<br /><span className="ck"></span>Slack</div>
-          <div className="fly"></div>
-          <div className="w them">
-            <span className="x a" style={s("s60")}>password</span>
-            <span className="x a" style={s("s65")}>2-step code</span>
-            <div className="ok a" style={s("s70")}>Signed in as {who === "there" ? "you" : who}</div>
-          </div>
         </div>
       );
     case "breach":
@@ -104,27 +71,22 @@ export function Sec({ children, mini }: { children: ReactNode; mini?: MiniName }
 
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 
-/* One pattern, wording exactly as in fraud-patterns.json: oneLine and explain, the steps, the advice, then the name and sources. */
-export function PatternSec({ id, who }: { id: PatternId; who?: string }) {
+/* One pattern, wording exactly as in fraud-patterns.json: oneLine and explain, the steps, the advice, then the name and
+   sources, beside the same scene the pattern row and /patterns use. */
+export function PatternSec({ id }: { id: PatternId; who?: string }) {
   const p = PATTERNS[id];
-  const art = PATTERN_ART[id];
-  const body = (
-    <div>
-      <Para lead={p.oneLine} rest={" " + p.explain} />
-      <ol className="chain">
-        {p.steps.map((n, i) => <li key={n}>{i > 0 && <span className="ar" aria-hidden="true"><Lucide name="arrow-right" /></span>}<span className="st">{n}</span></li>)}
-      </ol>
-      <p className="lesson">{p.advice}</p>
-      <span className="cite">{p.name}{p.sources.map((u) => <span key={u}> · {art ? host(u) : <a href={u} target="_blank" rel="noreferrer">{host(u)}</a>}</span>)}</span>
-    </div>
-  );
-  if (!art) return <section className="sec mk-card plain">{body}</section>;
   return (
-    <a className="sec mk-card" href={art.href}>
-      {body}
-      <div><Mini name={art.anim} who={who} /></div>
-      <span className="go" aria-hidden="true"><Lucide name="arrow-right" /></span>
-    </a>
+    <section className="sec mk-card pat-sec">
+      <div>
+        <Para lead={p.oneLine} rest={" " + p.explain} />
+        <ol className="chain">
+          {p.steps.map((n, i) => <li key={n}>{i > 0 && <span className="ar" aria-hidden="true"><Lucide name="arrow-right" /></span>}<span className="st">{n}</span></li>)}
+        </ol>
+        <p className="lesson">{p.advice}</p>
+        <span className="cite">{p.name}{p.sources.map((u) => <span key={u}> · <a href={u} target="_blank" rel="noreferrer">{host(u)}</a></span>)}</span>
+      </div>
+      <div className="pat-scene"><PatternScene id={id} /></div>
+    </section>
   );
 }
 
