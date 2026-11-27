@@ -66,3 +66,8 @@
   .scanUrl { animation: chip 4s cubic-bezier(.2, .8, .2, 1) infinite; }
 }
 @keyframes chip { 0%, 12% { opacity: 0; transform: translate(-50%, 6px); } 24%, 88% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
+
+/* Narrow scene, two to a row on a phone: the display numbers step down so they fit. */
+@container scene (max-width: 239px) {
+  .total b, .bal b { font-size: 26px; }
+}

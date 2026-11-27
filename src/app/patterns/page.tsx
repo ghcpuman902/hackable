@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import SiteNav from "@/components/SiteNav";
 import { PatternScene } from "@/components/pattern-scenes";
 import { PATTERNS, type PatternId } from "@/lib/patterns";
+import PatternTabs from "./PatternTabs";
 import "./patterns.css";
 
 export const metadata: Metadata = {
@@ -20,21 +21,23 @@ const GROUPS: { title: string; ids: PatternId[] }[] = [
   { title: "Other", ids: ["qr-code-phishing", "state-spearphishing", "doxxing-swatting"] },
 ];
 
+const groupId = (title: string) => "g-" + title.toLowerCase().replace(/[^a-z]+/g, "-").replace(/-$/, "");
 const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } };
 
 export default function PatternsPage() {
   return (
     <main>
       <SiteNav activePage="patterns" />
-      <div className="app max-w-5xl">
+      <div className="app pt-app">
         <header className="mx-auto max-w-2xl pt-12 text-center sm:pt-20">
           <h1 className="m-0 text-4xl font-bold leading-[1.05] tracking-[-0.035em] text-[var(--n900)] sm:text-6xl">Scam patterns</h1>
         </header>
+        <PatternTabs groups={GROUPS.map((g) => ({ id: groupId(g.title), title: g.title }))} />
         <div className="pt-groups">
           {GROUPS.map((g) => {
             const items = g.ids.map((id) => PATTERNS[id]).filter(Boolean);
             return (
-              <section key={g.title} className="pt-group" aria-labelledby={"pt-" + g.ids[0]}>
+              <section key={g.title} id={groupId(g.title)} className="pt-group" aria-labelledby={"pt-" + g.ids[0]}>
                 <h2 id={"pt-" + g.ids[0]}>{g.title} <span className="pt-count">{items.length}</span></h2>
                 <ul className="pt-grid">
                   {items.map((p) => (

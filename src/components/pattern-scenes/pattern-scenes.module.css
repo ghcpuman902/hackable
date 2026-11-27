@@ -54,6 +54,7 @@
   min-width: 0;
   aspect-ratio: 4 / 5;
   overflow: hidden;
+  container: scene / inline-size;
   border-radius: var(--s-r-lg);
   background: var(--s-bg);
   color: var(--s-text);
@@ -62,6 +63,10 @@
   text-align: left;
 }
 .scene * { box-sizing: border-box; }
+/* Two to a row on a phone: body text keeps its real size, only the outer gaps tighten and the display numbers step down. */
+@container scene (max-width: 239px) {
+  .inner { --s-5: 10px; --s-6: 14px; --s-7: 18px; --s-8: 22px; }
+}
 .inner { position: absolute; inset: 0; }
 /* Interfaces run off the bottom of the scene, so nothing in a column squeezes to fit. */
 :where(.inner *) { flex-shrink: 0; }

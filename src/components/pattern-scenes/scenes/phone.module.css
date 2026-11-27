@@ -54,3 +54,9 @@
 .caption { margin: 0 var(--s-5); padding: var(--s-5); border-radius: var(--s-r-lg); background: var(--s-surface); }
 .caption span { font: 500 17px/1.42 var(--font); color: var(--s-text); text-wrap: pretty; }
 .caption mark { background: var(--s-highlight); color: inherit; padding: 0 var(--s-1); border-radius: var(--s-r-sm); }
+
+/* Narrow scene, two to a row on a phone: the display numbers step down so they fit. */
+@container scene (max-width: 239px) {
+  .clock b { font-size: 44px; }
+  .caller b { font-size: 22px; }
+}

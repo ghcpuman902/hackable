@@ -1,12 +1,12 @@
 /* A browsable catalogue: manglekuo.com cards (grey fill, white inset highlight, outer shadow) in a responsive grid, one
-   column on phones, three on wide screens. Each card is the pattern's scene on top, the same one the report row uses,
+   column per 360px on wide screens, two on phones. Each card is the pattern's scene on top, the same one the report row uses,
    with the name, one line and sources under it. */
-.pt-groups{max-width:1080px;margin:40px auto 0;display:grid;gap:44px}
+/* The scenes draw at real size (fixed px type), so the page is wide and each card at least 360px, never shrunk. */
+.app.pt-app{max-width:1320px;padding:0 32px 72px}
+.pt-groups{margin:40px auto 0;display:grid;gap:48px}
 .pt-group h2{margin:0 0 14px;font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--n900);display:flex;align-items:baseline;gap:8px}
 .pt-count{font-size:15px;font-weight:600;color:var(--n500)}
-.pt-grid{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:1fr}
-@media (min-width:640px){.pt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1024px){.pt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pt-grid{list-style:none;margin:0;padding:0;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr))}
 .pt-card{display:flex;flex-direction:column;gap:14px;padding:10px 10px 20px;background:var(--card-bg);border-radius:24px;box-shadow:var(--card-shadow);scroll-margin-top:88px}
 .pt-card [role="img"]{border-radius:16px;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .04)}
 .pt-tx{display:flex;flex:1;flex-direction:column;gap:6px;padding:0 10px}
@@ -16,4 +16,27 @@
 .pt-refs a{color:inherit;text-decoration:underline;text-decoration-color:rgba(0,0,0,.2);text-underline-offset:2px}
 .pt-refs a:hover{color:var(--n900)}
 .pt-refs a:focus-visible{outline:2px solid var(--n900);outline-offset:2px;border-radius:2px}
-@media (max-width:639px){.pt-groups{margin-top:32px;gap:36px}}
+@media (max-width:639px){.app.pt-app{padding:0 16px 56px}.pt-groups{margin-top:32px;gap:36px}}
+
+/* Group tabs: sticky, one row that scrolls sideways; the lit tab is the group in view. */
+.pt-tabs{position:sticky;top:0;z-index:20;isolation:isolate;margin:28px -32px 0;padding:10px 32px;background:#fff}
+.pt-tabs-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.pt-tabs-row::-webkit-scrollbar{display:none}
+.pt-tab{flex:none;padding:9px 16px;border-radius:999px;background:var(--card-bg);color:var(--n500);font-size:15px;font-weight:600;line-height:1.2;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}
+.pt-tab:hover{color:var(--n900)}
+.pt-tab[aria-current="true"]{background:var(--n900);color:#fff}
+.pt-tab:focus-visible{outline:2px solid var(--n900);outline-offset:2px}
+.pt-group{scroll-margin-top:72px}
+@media (prefers-reduced-motion:reduce){.pt-tab{transition:none}}
+/* Phones: two cards per row. Each scene keeps its real type size and lays out at the card width, showing its top and running off the bottom. */
+@media (max-width:639px){
+  .pt-tabs{margin:20px -16px 0;padding:8px 16px}
+  .pt-tab{padding:8px 14px;font-size:14px}
+  .pt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .pt-card{gap:10px;padding:6px 6px 14px;border-radius:20px}
+  .pt-card [role="img"]{border-radius:14px;aspect-ratio:auto;height:240px}
+  .pt-tx{padding:0 6px;gap:4px}
+  .pt-card h3{font-size:15px}
+  .pt-card p{font-size:13px;line-height:1.4}
+  .pt-refs{font-size:12px}
+}

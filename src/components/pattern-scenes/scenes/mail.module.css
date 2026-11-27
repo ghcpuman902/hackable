@@ -58,3 +58,9 @@
 .para { margin: 0; font: 450 14px/1.5 var(--font); color: var(--s-text); text-wrap: pretty; }
 .pay { display: flex; align-items: center; gap: var(--s-5); padding: var(--s-4); border: 1.5px solid #1f3a5f; /* brand: council navy */ border-radius: var(--s-r-sm); }
 .pay b { font: 650 13.5px/1.25 var(--font); color: #1f3a5f; /* brand: council navy */ min-width: 0; flex-shrink: 1; overflow-wrap: anywhere; }
+
+/* Narrow scene, two to a row on a phone: the display numbers step down so they fit. */
+@container scene (max-width: 239px) {
+  .amountDue { font-size: 26px; }
+  .inboxHead em { font-size: 19px; }
+}

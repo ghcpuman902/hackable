@@ -182,3 +182,8 @@
 .chat b { font-weight: 600; color: var(--s-muted); }
 @media (prefers-reduced-motion: no-preference) { .chat { animation: scroll2 10s linear infinite; } }
 @keyframes scroll2 { to { transform: translateY(-136px); } }
+
+/* Narrow scene, two to a row on a phone: the display numbers step down so they fit. */
+@container scene (max-width: 239px) {
+  .counter { font-size: 26px; }
+}
