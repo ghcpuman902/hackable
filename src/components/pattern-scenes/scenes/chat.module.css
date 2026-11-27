@@ -55,9 +55,6 @@
 /* news hook: an SMS riding on a news story */
 .sms .in { max-width: 90%; }
 .link { color: #2f7cf6; text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
-.preview { align-self: flex-start; width: 80%; border-radius: 14px; overflow: hidden; background: #f0f1f4; }
-.previewHero { height: 76px; background: #1d70b8; display: flex; align-items: center; justify-content: center; }
-.crown { width: 34px; height: 28px; flex: none; }
 
 /* fake booking: a message with an outside link and a deadline */
 .timer { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; margin-top: 4px; padding: 7px 12px; border-radius: 99px; background: #fdecea; color: #b42318; font: 600 13px/1 var(--font); font-variant-numeric: tabular-nums; }

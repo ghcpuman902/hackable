@@ -148,7 +148,7 @@ export function DeepfakeGiveaway() {
         <span className={w.lipGlitch} />
         <span className={w.scan} />
         <div className={w.lower}>
-          <b>Send 0.1 to 1 <BtcMark size={13} />, get double back</b>
+          <b>Send 0.1 to 1 BTC, get double back</b>
           <code>bc1q9x7f…k2w4</code>
         </div>
       </div>

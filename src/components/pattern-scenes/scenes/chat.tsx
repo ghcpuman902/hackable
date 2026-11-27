@@ -74,11 +74,6 @@ export function NewsHookPhishing() {
       <Head name="GOVUK-Alert" />
       <div className={c.thread}>
         <p className={c.in}>You are owed a <span className={c.amount}>£400</span> cost of living payment. Claim before 23:59 tonight: <span className={c.link}>gov-uk.cost-payment.info</span></p>
-        <div className={c.preview}>
-          <div className={c.previewHero}>
-            <svg className={c.crown} viewBox="0 0 16 13" aria-hidden="true"><path d="M1 11 0 3l4 3 4-6 4 6 4-3-1 8Z" fill="#fff" /><rect x="1" y="11.5" width="14" height="1.5" rx=".5" fill="#fff" /></svg>
-          </div>
-        </div>
       </div>
     </div>
   );
