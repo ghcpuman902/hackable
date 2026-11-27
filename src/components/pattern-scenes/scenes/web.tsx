@@ -1,6 +1,6 @@
 /* Scenes drawn as web pages: an address bar across the top and the page below it, running off the bottom. */
 import w from "./web.module.css";
-import { Avatar, UrlBar, cx, type Hue } from "./kit";
+import { Avatar, UrlBar, WarnGlyph, cx, type Hue } from "./kit";
 
 const Laptop = () => <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect x="3" y="1" width="12" height="9" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M1 12.5h16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
 const Desktop = () => <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect x="1.5" y="1" width="15" height="9.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M6 13.3h6M9 10.5v2.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>;
@@ -9,21 +9,23 @@ const Mobile = () => <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden
 export function PassTheCookie() {
   return (
     <div className={w.page}>
-      <UrlBar url="myaccount.northmail.com/devices" />
+      <UrlBar url="myaccount.northmail.com" />
       <div className={w.body}>
         <div className={w.h}>Where you&rsquo;re signed in</div>
-        <div className={w.alert}>
-          <b>Your session is open in two places</b>
-          <span>No password or code was entered for the second one.</span>
-        </div>
         <ul className={w.devices}>
-          <li><span className={w.devIcon}><Laptop /></span><span><b>MacBook Air</b><small>London · This device</small></span><i className={w.ok}>Now</i></li>
-          <li className={w.bad}><span className={w.devIcon}><Desktop /></span><span><b>Windows · Chrome</b><small>Bucharest, Romania</small></span><i className={w.live}>Now</i></li>
-          <li><span className={w.devIcon}><Mobile /></span><span><b>iPhone 15</b><small>London · 2 days ago</small></span></li>
+          <li>
+            <span className={w.devIcon}><Laptop /></span>
+            <span><b>MacBook Air</b><small>London · This device</small><small>Signed in with password and code</small><code className={w.token}>session a91f…7c2e</code></span>
+          </li>
+          <li className={w.bad}>
+            <span className={w.devIcon}><Desktop /></span>
+            <span><b>Windows · Chrome <i className={w.live}>now</i></b><small>Bucharest, Romania</small><small className={w.how}>Saved session, no password, no code</small><code className={w.token}>session a91f…7c2e</code></span>
+          </li>
+          <li>
+            <span className={w.devIcon}><Mobile /></span>
+            <span><b>iPhone 15</b><small>London · 2 days ago</small><small>Signed in with password and code</small><code className={w.tokenOther}>session 5d03…e18b</code></span>
+          </li>
         </ul>
-        <div className={w.cookieRow}>
-          <code>session_id</code><code className={w.same}>a91f…7c2e</code><code>same token</code>
-        </div>
       </div>
     </div>
   );
@@ -83,24 +85,20 @@ export function FakeCharity() {
   return (
     <div className={w.page}>
       <UrlBar url="floodrelief-appeal.org/donate" />
+      <div className={w.siteInfo}><WarnGlyph />Site registered 3 days ago</div>
       <div className={w.hero}>
-        <svg viewBox="0 0 280 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <rect width="280" height="96" fill="#9db6c9" />
-          <rect y="58" width="280" height="38" fill="#7d8f86" />
-          <path d="M20 58V34l22-16 22 16v24ZM150 58V28l28-20 28 20v30Z" fill="#e9e1d4" />
-          <path d="M16 36l26-20 26 20M146 30l32-24 32 24" stroke="#8a4b3a" strokeWidth="5" fill="none" />
-          <rect x="34" y="40" width="10" height="10" fill="#5a6b77" /><rect x="168" y="34" width="12" height="12" fill="#5a6b77" />
-          <path d="M0 66c20-5 40 5 60 0s40-5 60 0 40 5 60 0 40-5 60 0 40 5 40 0v30H0Z" fill="#6f8278" opacity=".9" />
-        </svg>
+        <span className={w.heroPhoto} />
+        <span className={w.match}><i />Matched donations end tonight</span>
       </div>
       <div className={w.body}>
         <div className={w.h}>Emergency flood appeal</div>
         <div className={w.raised}><b>£48,210</b><small>raised of £50,000</small></div>
         <div className={w.bar}><i /></div>
-        <div className={w.amounts}><span>£10</span><span>£25</span><span className={w.pick}>£50</span><span>£100</span></div>
-        <div className={w.payWith}><small>Pay by</small><span>Bank transfer</span><span>Gift card</span><span>Bitcoin</span></div>
-        <span className={cx(w.btn, w.red)}>Donate £50</span>
-        <p className={w.foot}>Charity number pending</p>
+        <dl className={w.facts}>
+          <div><dt>Charity number</dt><dd className={w.pending}>Pending</dd></div>
+          <div className={w.payRow}><dt>Pay by</dt><dd><span>Bank transfer</span><span>Gift card</span><span>Bitcoin</span><s>Card</s></dd></div>
+        </dl>
+        <span className={cx(w.btn, w.red)}>Donate £50 now</span>
       </div>
     </div>
   );
@@ -173,24 +171,17 @@ export function DeepfakeGiveaway() {
   return (
     <div className={w.page}>
       <div className={w.video}>
-        <svg className={w.presenter} viewBox="0 0 280 158" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs><radialGradient id="dfg" cx="50%" cy="35%" r="70%"><stop offset="0" stopColor="#2b3a55" /><stop offset="1" stopColor="#0d121c" /></radialGradient></defs>
-          <rect width="280" height="158" fill="url(#dfg)" />
-          <rect x="30" y="26" width="70" height="44" rx="3" fill="#1e2a40" />
-          <path d="M38 60l12-14 10 8 14-20 18 26Z" fill="#f7b500" opacity=".55" />
-          <path d="M78 158c5-36 28-52 62-52s57 16 62 52Z" fill="#20252e" />
-          <path d="M124 104h32l-16 26Z" fill="#e9ecf1" />
-          <path d="M137 110h6l2 22-5 6-5-6Z" fill="#7f1d1d" />
-          <path d="M131 92h18v16a9 9 0 0 1-18 0Z" fill="#b5876a" />
-          <ellipse cx="117" cy="70" rx="4" ry="7" fill="#c3937a" /><ellipse cx="163" cy="70" rx="4" ry="7" fill="#c3937a" />
-          <ellipse cx="140" cy="68" rx="22" ry="27" fill="#cf9f82" />
-          <path d="M117 64c-1-19 9-29 23-29s25 9 23 29c-3-8-6-12-9-13-7 3-20 3-30-1-3 3-6 8-7 14Z" fill="#2f241e" />
-          <path d="M127 65h8M145 65h8" stroke="#3a2a22" strokeWidth="1.6" strokeLinecap="round" />
-          <ellipse cx="131" cy="70" rx="2" ry="1.4" fill="#2a1d17" /><ellipse cx="149" cy="70" rx="2" ry="1.4" fill="#2a1d17" />
-          <path d="M140 72v8l-3 1" stroke="#a9765c" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-          <path d="M133 86c4 2 10 2 14 0" stroke="#8f5a48" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-          <path d="M120 58h40" stroke="#9fd3ff" strokeWidth="1.2" opacity=".55" className={w.glitch} />
-        </svg>
+        {/* A soft focus studio frame: bokeh, then a head and shoulders built from blurred gradients. */}
+        <span className={w.studio} />
+        <span className={w.person}>
+          <i className={w.shoulders} />
+          <i className={w.neck} />
+          <i className={w.head} />
+          <i className={w.mouth} />
+        </span>
+        <span className={w.blocks} />
+        <span className={w.lipGlitch} />
+        <span className={w.scan} />
         <span className={w.liveTag}>LIVE</span>
         <span className={w.watching}><i />48,203</span>
         <div className={w.lower}>

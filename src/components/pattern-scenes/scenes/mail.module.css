@@ -19,6 +19,13 @@
 .attach small { font: 450 10.5px/1.2 var(--font); color: #6b7079; }
 .pdf { display: grid; place-items: center; width: 32px; height: 38px; border-radius: 5px; background: #e5484d; color: #fff; font: 700 9px/1 var(--font); letter-spacing: .03em; flex: none; }
 
+/* fake boss payment */
+.flag { display: inline-grid; place-items: center; width: 17px; height: 17px; margin: 0 6px 0 0; border-radius: 50%; background: #d92d20; color: #fff; font: 800 11px/1 var(--font); vertical-align: 2px; }
+.sig { color: #8a9099; font-size: 11px; }
+.reply { display: flex; align-items: center; height: 34px; padding: 0 12px; border: 1px solid #e3e5e8; border-radius: 17px; font: 450 12px/1 var(--font); color: #9aa0a8; }
+.caret { width: 1.5px; height: 14px; margin-right: 4px; background: #2f7cf6; }
+@media (prefers-reduced-motion: no-preference) { .caret { animation: tick 1s steps(2, jump-none) infinite; } }
+
 .pw { padding: 0 4px; border-radius: 5px; background: #fef3f2; color: #b42318; font: 600 .92em/1 var(--mono); letter-spacing: -.02em; }
 .wallet { display: grid; gap: 5px; padding: 10px 12px; border-radius: 10px; background: #f2f3f5; }
 .wallet small { font: 550 10px/1 var(--font); color: #6b7079; }

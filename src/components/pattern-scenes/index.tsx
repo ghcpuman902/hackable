@@ -1,8 +1,8 @@
 import styles from "./pattern-scenes.module.css";
 import { ClickFix, CredentialStuffing, DeepfakeGiveaway, DoxxingSwatting, FakeCharity, PassTheCookie, PayrollChange } from "./scenes/web";
-import { ContagiousInterview, FakeBooking, FakeBossPayment, MarketplaceFakeBuyer, NewsHookPhishing, RomanceScam, VoiceCloneFamily } from "./scenes/chat";
+import { ContagiousInterview, FakeBooking, MarketplaceFakeBuyer, NewsHookPhishing, RomanceScam, VoiceCloneFamily } from "./scenes/chat";
 import { FakeBankCall, MfaFatigue, SimSwap } from "./scenes/phone";
-import { CouncilLetter, EmailBomb, LeakedPasswordExtortion, StateSpearphishing } from "./scenes/mail";
+import { CouncilLetter, EmailBomb, FakeBossPayment, LeakedPasswordExtortion, StateSpearphishing } from "./scenes/mail";
 import { PigButchering, QrParking, TaskScam, WalletDrainer } from "./scenes/apps";
 
 /* Each pattern is drawn as the interface the scam arrives in, flat on a white 4:5 scene. */

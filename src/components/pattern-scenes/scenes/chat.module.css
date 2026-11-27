@@ -32,17 +32,6 @@
 .out + .out { border-top-right-radius: 6px; }
 .bubbleTyping { align-self: flex-start; padding: 11px 12px; border-radius: 17px; background: #f0f1f4; }
 
-.notice {
-  align-self: center;
-  max-width: 92%;
-  margin: 0 0 4px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: #fff6d6;
-  color: #6b5205;
-  font: 500 10.5px/1.35 var(--font);
-  text-align: center;
-}
 .mark { background: #ffe58a; color: inherit; border-radius: 3px; padding: 0 2px; }
 .strong { font-weight: 650; }
 
@@ -58,8 +47,6 @@
 .term i { font-style: normal; color: #7ee2a8; }
 .term em { font-style: normal; color: #ffc46b; }
 
-/* fake boss payment: an unknown number claiming to be the CEO */
-.wa .out { background: #d9fdd3; color: #102a12; }
 .amount { font-weight: 650; }
 
 /* romance */

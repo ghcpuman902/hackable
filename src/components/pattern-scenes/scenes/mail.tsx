@@ -32,6 +32,30 @@ export function StateSpearphishing() {
   );
 }
 
+export function FakeBossPayment() {
+  return (
+    <div className={m.mail}>
+      <StatusBar />
+      <MailTop />
+      <div className={m.msg}>
+        <div className={m.subject}><span className={m.flag}>!</span>Urgent supplier payment today</div>
+        <div className={m.from}>
+          <Avatar initials="OC" hue="green" size={32} />
+          <span><b>Olivia Chen</b><small>olivia.chen@<mark>northvale-labs.co</mark></small></span>
+          <em>10:52</em>
+        </div>
+        <div className={m.text}>
+          <p>Sam,</p>
+          <p>I&rsquo;m with the board all afternoon. Please pay a new supplier <b>£18,400</b> before 3pm, details below.</p>
+          <p>Keep this confidential until the deal is announced. Email only, I can&rsquo;t take calls.</p>
+          <p className={m.sig}>Sent from my iPhone</p>
+        </div>
+        <div className={m.reply}><span className={m.caret} />Reply to Olivia</div>
+      </div>
+    </div>
+  );
+}
+
 export function LeakedPasswordExtortion() {
   return (
     <div className={m.mail}>

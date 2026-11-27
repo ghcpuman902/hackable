@@ -34,23 +34,6 @@ export function ContagiousInterview() {
   );
 }
 
-export function FakeBossPayment() {
-  return (
-    <div className={cx(c.screen, c.wa)}>
-      <StatusBar />
-      <Head avatar={<Avatar initials="OC" hue="green" />} name="+44 7700 900461" sub="~ Olivia Chen" />
-      <div className={c.thread}>
-        <p className={c.notice}>This number is not in your contacts</p>
-        <p className={c.in}>Hi, it&rsquo;s Olivia. Are you at your desk?</p>
-        <p className={c.in}>I&rsquo;m in the board meeting and can&rsquo;t talk. A supplier needs <span className={c.amount}>£18,400</span> paid today.</p>
-        <p className={c.in}>Please keep this between us until it&rsquo;s announced.</p>
-        <p className={c.out}>Of course. Which account should I use?</p>
-        <span className={c.bubbleTyping}><Typing /></span>
-      </div>
-    </div>
-  );
-}
-
 export function RomanceScam() {
   return (
     <div className={cx(c.screen, c.dating)}>
