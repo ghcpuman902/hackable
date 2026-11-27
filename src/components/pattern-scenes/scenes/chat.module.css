@@ -29,7 +29,23 @@
 .amount { font-weight: 650; }
 
 /* romance */
-.dating .out { background: #c8336b; /* accent: romance app pink, dark enough for white text (AA) */ }
+/* romance: the reply bubble is a deep dating app pink, about 6.5:1 with white text (AA). */
+.dating .out { background: #b0245a; /* accent: dating app pink */ }
+.pics { align-self: flex-start; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-1); width: 78%; }
+.pic { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--s-r); background: var(--s-surface-2); }
+.pic:first-child { border-top-left-radius: var(--s-r-sm); }
+/* Abstract colour only: soft blobs under a heavy blur, no shapes. */
+.blob { position: absolute; inset: -20%; filter: blur(calc(14 * var(--s-u)));
+  background:
+    radial-gradient(40% 35% at 35% 40%, #f4a07a 0 60%, transparent 70%), /* accent: warm photo tone */
+    radial-gradient(35% 40% at 65% 65%, #d9668f 0 55%, transparent 70%), /* accent: pink photo tone */
+    radial-gradient(45% 40% at 60% 25%, #8e6cc9 0 50%, transparent 70%), /* accent: violet photo tone */
+    #f0c4a8; /* accent: base photo tone */ }
+.pic:nth-child(2) .blob { transform: rotate(120deg) scale(1.1); }
+.pic:nth-child(3) .blob { transform: rotate(230deg); }
+.adult { position: absolute; top: var(--s-1); left: var(--s-1); padding: calc(2 * var(--s-u)) var(--s-2); border-radius: var(--s-pill); background: rgb(0 0 0 / .62); /* accent: photo scrim */ color: #fff; /* accent: text on scrim */ font: 700 calc(10 * var(--s-u))/1.2 var(--font); letter-spacing: .02em; }
+.hide { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; /* accent: icon on scrim */ }
+.hide svg { padding: calc(6 * var(--s-u)); box-sizing: content-box; border-radius: 50%; background: rgb(0 0 0 / .45); /* accent: photo scrim */ }
 
 /* marketplace: a fake payment link */
 .market .out { background: #1877f2; /* brand: Facebook Marketplace blue */ }
@@ -54,7 +70,7 @@
 
 /* news hook: an SMS riding on a news story */
 .sms .in { max-width: 90%; }
-.link { color: var(--s-blue); text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
+.link { color: var(--s-blue); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 
 /* fake booking: a message with an outside link and a deadline */
 .timer { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-1); padding: var(--s-3) var(--s-4); border-radius: var(--s-pill); background: var(--s-danger-bg); color: var(--s-danger-ink); font: 600 calc(13 * var(--s-u))/1 var(--font); font-variant-numeric: tabular-nums; }

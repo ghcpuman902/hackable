@@ -22,14 +22,22 @@ export function ContagiousInterview() {
   );
 }
 
+/* Three blurred tiles stand in for the "suggestive" photos: abstract colour only, marked 18+ and hidden. */
+const EyeOff = () => (
+  <svg width="16" height="16" style={{ width: "calc(16 * var(--s-u))", height: "calc(16 * var(--s-u))" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10.7 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-2.6 3.6M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20" /></svg>
+);
 export function RomanceScam() {
   return (
     <div className={cx(c.screen, c.dating)}>
-      <Head name="Alex, 44" />
+      <Head name="Alex, 34" />
       <div className={c.thread}>
-        <p className={c.in}>The camera on the rig is still broken, I&rsquo;m so sorry.</p>
-        <p className={c.out}>Can we video call this weekend?</p>
-        <p className={c.in}>My bank card is blocked out here. Could you send <span className={c.amount}>£1,200</span> for my flight home?</p>
+        <p className={c.in}>A few just for you x</p>
+        <div className={c.pics}>
+          {[0, 1, 2].map((i) => <span key={i} className={c.pic}><i className={c.blob} /><b className={c.adult}>18+</b><span className={c.hide}><EyeOff /></span></span>)}
+        </div>
+        <p className={c.out}>Video call tonight?</p>
+        <p className={c.in}>My camera&rsquo;s broken again, sorry.</p>
+        <p className={c.in}>Stuck at the airport and my card&rsquo;s blocked. Can you send <span className={c.amount}>£1,200</span>?</p>
       </div>
     </div>
   );
@@ -59,7 +67,7 @@ export function VoiceCloneFamily() {
       <div className={c.thread}>
         <div className={cx(c.in, c.voice)}>
           <span className={c.play}><svg width="8" height="9" style={{ width: "calc(8 * var(--s-u))", height: "calc(9 * var(--s-u))" }} viewBox="0 0 8 9" aria-hidden="true"><path d="M1 .8v7.4L7.4 4.5Z" fill="currentColor" /></svg></span>
-          <span className={c.wave}>{WAVE.map((h, i) => <i key={i} className={i < 8 ? c.played : undefined} style={{ height: h }} />)}</span>
+          <span className={c.wave}>{WAVE.map((h, i) => <i key={i} className={i < 8 ? c.played : undefined} style={{ height: `calc(${h} * var(--s-u))` }} />)}</span>
         </div>
         <p className={c.in}>Mum it&rsquo;s me, I dropped my phone. This is my new number.</p>
         <p className={c.in}>I need <span className={c.amount}>£950</span> for the deposit today. Please don&rsquo;t call.</p>
@@ -73,7 +81,7 @@ export function NewsHookPhishing() {
     <div className={cx(c.screen, c.sms)}>
       <Head name="GOVUK-Alert" />
       <div className={c.thread}>
-        <p className={c.in}>After yesterday&rsquo;s Budget, you are owed a <span className={c.amount}>£400</span> cost of living payment. Claim before 23:59 tonight: <span className={c.link}>gov-uk.cost-payment.info</span></p>
+        <p className={c.in}>After yesterday&rsquo;s Budget, you are owed a <span className={c.amount}>£400</span> cost of living payment. Claim before 23:59 tonight: <span className={c.link}>govuk-claim.info</span></p>
       </div>
     </div>
   );
