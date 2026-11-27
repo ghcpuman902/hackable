@@ -8,7 +8,7 @@ describe("scan address", () => {
   });
 
   it("keeps several chips, commas and odd characters", () => {
-    const chips = ["manglekuo@gmail.com", "ghcpuman902", "O'Brien, Jr & Co"];
+    const chips = ["noravale@gmail.com", "nvale902", "O'Brien, Jr & Co"];
     expect(chipsFromSearch(scanSearch(chips))).toEqual(chips);
   });
 

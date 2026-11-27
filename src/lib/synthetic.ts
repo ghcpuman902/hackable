@@ -79,14 +79,17 @@ export const PEOPLE: { n: string; av: string; img?: string; found: Found[]; q: s
   { n: "Mark Reynolds", av: "#bbf7d0", img: "/avatars/mark-reynolds.webp", found: ["linkedin", "web"], q: "Mark Reynolds, linkedin.com/in/markreynolds" },
 ];
 
-export const SOURCES: { n: string; c: string; icon: { brand: Brand } | { lucide: string } }[] = [
-  { n: "Web", c: "#00a5ef", icon: { lucide: "globe" } },
-  { n: "LinkedIn", c: "#0A66C2", icon: { brand: "linkedin" } },
-  { n: "GitHub", c: "#181717", icon: { brand: "github" } },
-  { n: "LeakCheck", c: "#171717", icon: { lucide: "key-round" } },
-  { n: "Have I Been Pwned", c: "#2A6379", icon: { brand: "hibp" } },
-  { n: "Public records", c: "#737373", icon: { lucide: "landmark" } },
-  { n: "Forums", c: "#FF6600", icon: { lucide: "messages-square" } },
+/* The services a live report really asks, shown on the landing page as logos. LinkedIn is read through web search
+   results, never fetched. Have I Been Pwned is left out: it is only a local cache for consenting test emails. */
+export const SOURCES: { n: string; logo: { brand: Brand } | { src: string } }[] = [
+  { n: "GitHub", logo: { brand: "github" } },
+  { n: "LinkedIn", logo: { brand: "linkedin" } },
+  { n: "Hacker News", logo: { brand: "hackernews" } },
+  { n: "Gravatar", logo: { brand: "gravatar" } },
+  { n: "Keybase", logo: { brand: "keybase" } },
+  { n: "LeakCheck", logo: { src: "/brand/sources/leakcheck.svg" } },
+  { n: "XposedOrNot", logo: { src: "/brand/sources/xposedornot.svg" } },
+  { n: "Hudson Rock", logo: { src: "/brand/sources/hudson-rock.png" } },
 ];
 
 /* ---- report ---- */

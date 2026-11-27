@@ -8,7 +8,6 @@ const TOLERANCE = 1;
 const PEOPLE: { name: string; chips: string[] }[] = [
   { name: "Tim Cook", chips: ["Tim Cook"] },
   { name: "Jensen Huang", chips: ["Jensen Huang"] },
-  { name: "Mangle Kuo", chips: ["Mangle Kuo"] },
   { name: "Jane Doe Smith", chips: ["Jane Doe Smith", "jane@hibp-integration-tests.com", "linkedin.com/in/janedoe-demo"] },
   { name: "Kai Mercer", chips: ["Kai Mercer"] },
   { name: "Rose Hart", chips: ["Rose Hart"] },

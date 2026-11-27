@@ -8,7 +8,7 @@ const answer = (text: string) => new MockLanguageModelV4({
   doGenerate: async () => ({ content: [{ type: "text", text }], finishReason: { unified: "stop", raw: undefined }, usage, warnings: [] }),
 });
 
-/* Mangle's live data: a GitHub profile with his email in public commits and a Gravatar. No breaches, no public role. */
+/* A typical developer: a GitHub profile with their email in public commits and a Gravatar. No breaches, no public role. */
 const DEVELOPER: Findings = {
   github: { found: "Found: email in commits", hit: true, source: "live", facts: { emails: ["dev@example.com"], repos: ["dev/app"], urls: ["https://github.com/dev", "https://github.com/dev/app"] } },
   social: { found: "Found: Gravatar", hit: true, source: "live", facts: { profiles: ["Gravatar"], urls: ["https://gravatar.com/dev"] } },

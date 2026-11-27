@@ -1,26 +1,28 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { makeLiveContext } from "@/lib/live-sources";
-import { LIVE_DEMO_CHIPS, PRESETS } from "@/lib/presets";
+import { PRESETS } from "@/lib/presets";
 import type { QaExpect, QaKey, QaTarget } from "@/lib/qa";
 import { networkFlags } from "@/lib/detectors";
 import { ALL_FLAGS, FLAG_LABEL, flagAsResult, outputFlags, type FlagHit } from "@/lib/flags";
-import { tokenize } from "@/lib/chips";
 import { fanFor, type ScanResult, type ScanTool } from "@/lib/synthetic";
 
-/* QA data for /test. Targets are Mangle's four live chips (one row each) and every preset. Expected values are hand
+/* QA data for /test. Live targets are the consenting test identities named in _agent/test-targets.json (one row each,
+   never committed) and every preset. Expected values are hand
    written in _agent/test-targets.json (gitignored); without that file the Expected column is empty.
    POST runs every live source tool directly for one target: no model, no wording, nothing logged. The flags come
    after the sources as their own rows; the last live row runs all four chips together, as the report would. */
 const EXPECT_PATH = path.join(process.cwd(), "_agent", "test-targets.json");
 type ExpectFile = Record<string, Partial<Record<QaKey, QaExpect>>>;
 
+const ALL = "All four chips";
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 async function targets(): Promise<QaTarget[]> {
   const exp = (await readFile(EXPECT_PATH, "utf8").then((t) => JSON.parse(t) as ExpectFile, () => null)) ?? {};
+  const live = Object.keys(exp).filter((k) => k !== ALL && !PRESETS.some((p) => p.name === k));
   return [
-    ...tokenize(LIVE_DEMO_CHIPS).map((q): QaTarget => ({ id: "live-" + slug(q), label: q, query: q, kind: "live", expected: exp[q] ?? null })),
-    { id: "live-all", label: "All four chips", query: LIVE_DEMO_CHIPS, kind: "live", expected: exp["All four chips"] ?? null },
+    ...live.map((q): QaTarget => ({ id: "live-" + slug(q), label: q, query: q, kind: "live", expected: exp[q] ?? null })),
+    ...(live.length > 1 ? [{ id: "live-all", label: ALL, query: live.join(", "), kind: "live" as const, expected: exp[ALL] ?? null }] : []),
     ...PRESETS.map((p): QaTarget => ({ id: "preset-" + slug(p.name), label: p.name, query: p.name, kind: "preset", expected: exp[p.name] ?? null })),
   ];
 }

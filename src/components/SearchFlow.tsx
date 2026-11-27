@@ -30,7 +30,7 @@ import { TavilyCredit } from "./Credits";
 import { sourceGroupsFrom } from "@/lib/report-sources";
 import { DemoNoticeButton, DemoNoticeProvider } from "./DemoNoticeDialog";
 import { DEMO_REPORT, PRESET_REPORTS } from "@/lib/preset-reports";
-import { LIVE_DEMO_CHIPS, PRESETS, presetFor } from "@/lib/presets";
+import { PRESETS, presetFor } from "@/lib/presets";
 import { CAT_PREFIX, isNameQuery, normUrl, prefixOf, SITES, sitesFor, SUG_MIN, type SugCat, type SugExtra, type SugGroup } from "@/lib/suggest";
 import { Suggest, type Opt } from "./Suggest";
 import type { Brand } from "./brand-icons";
@@ -50,9 +50,11 @@ const MINI: Record<Found, { c: string; icon: ReactNode }> = {
 };
 /* Source pills with a profile prefix insert it into the search box when tapped. */
 const SRC_PREFIX: Record<string, string> = { LinkedIn: "linkedin.com/in/", GitHub: "github.com/" };
-const srcBody = (s: (typeof SOURCES)[number]) => (
-  <><span className="ti" style={{ "--c": s.c } as CSSProperties}>{"brand" in s.icon ? <BrandIcon name={s.icon.brand} /> : <Lucide name={s.icon.lucide} w={2} />}</span>{s.n}</>
-);
+/* A source is its logo alone; the name is the tooltip and the accessible name. */
+const srcBody = (s: (typeof SOURCES)[number]) => "brand" in s.logo
+  ? <span className="ti" style={{ "--c": BRAND_BG[s.logo.brand] } as CSSProperties}><BrandIcon name={s.logo.brand} /></span>
+  // eslint-disable-next-line @next/next/no-img-element -- a tiny static logo, no optimisation needed
+  : <img className="ti img" src={s.logo.src} alt="" width={20} height={20} />;
 
 /* What the suggestion list does for the text in the box.
    sites: a partial site name ("link") offers that site's prefix. complete: a prefix with no live search (x.com/...) offers itself.
@@ -309,8 +311,8 @@ function SearchFlowInner({ live }: { live: boolean }) {
   }, [chips, live, busy]);
 
   const pill = (s: (typeof SOURCES)[number]) => SRC_PREFIX[s.n]
-    ? <button key={s.n} type="button" className="src" onClick={() => insertPrefix(SRC_PREFIX[s.n])}>{srcBody(s)}</button>
-    : <span key={s.n} className="src">{srcBody(s)}</span>;
+    ? <button key={s.n} type="button" className="src" title={s.n} aria-label={s.n} onClick={() => insertPrefix(SRC_PREFIX[s.n])}>{srcBody(s)}</button>
+    : <span key={s.n} className="src" title={s.n} role="img" aria-label={s.n}>{srcBody(s)}</span>;
 
   /* Shown flags: only "yes". A namesake in the news or an undated new role stays out. */
   const flagHits = [...(netFlags ?? []), ...outputFlags(outputs)].filter((f) => f.state === "yes");
@@ -391,7 +393,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
   useEffect(() => {
     const boot = setTimeout(() => {
       if (restore()) return;
-      if (new URLSearchParams(location.search).has("demo")) add(live ? LIVE_DEMO_CHIPS : DEMO_CHIPS);
+      if (new URLSearchParams(location.search).has("demo")) add(DEMO_CHIPS);
       entryRef.current?.focus();
     }, 0);
     addEventListener("popstate", restore);
@@ -684,15 +686,8 @@ function SearchFlowInner({ live }: { live: boolean }) {
               ); })}
             </div>
             <div className="srcs">
-              <div className="srow"><span className="slbl">Sources we check</span>{SOURCES.slice(0, 4).map(pill)}</div>
-              <div className="srow">{SOURCES.slice(4).map(pill)}</div>
-            </div>
-            {/* Phones: one source at a time beside the label. Every pill shares one grid cell, so the slot is as wide as the widest. */}
-            <div className="srcs-m">
               <span className="slbl">Sources we check</span>
-              <span className="sslot">
-                {SOURCES.map((s, i) => <span key={s.n} className="sitem" style={{ "--i": i } as CSSProperties}>{pill(s)}</span>)}
-              </span>
+              <span className="srow">{SOURCES.map(pill)}</span>
             </div>
             <TavilyCredit />
             <a className="pill report-link" href="#report" onClick={openReport} aria-hidden={reportSeen} tabIndex={reportSeen ? -1 : undefined}

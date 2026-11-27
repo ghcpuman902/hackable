@@ -1,11 +1,6 @@
 import type { FlagId } from "./flags";
 import type { Profile } from "./patterns";
 import type { ScanResult, ScanTool } from "./synthetic";
-/* Mangle's own details, used for live tests with his consent. LIVE_DEMO_CHIPS fills the search box for /?demo in
-   live mode, and the cached HIBP results (_agent/data/hibp-cache.json, never committed) are read only for these emails. */
-export const HIBP_CACHE_EMAILS = ["manglekuo@gmail.com", "ghcpuman902@gmail.com"];
-export const LIVE_DEMO_CHIPS = "manglekuo@gmail.com, ghcpuman902@gmail.com, ghcpuman902, Mangle Kuo";
-
 /* ---- GTA style presets (approved by Mangle on 24 Nov). Each opens a cached report and never runs a live scan.
    profile and flags are labels the person may or may not have; together they pick the report's patterns
    (patternsFor in patterns.ts). Ellis Grey has no profile and no flags.
@@ -41,11 +36,6 @@ export const PRESETS: Preset[] = [
         rest: " Anyone who learns early which chips may be sold where can trade on it or pass it on, so attackers look for those plans too." },
     ],
     flags: ["in-the-news"] },
-  { name: "Mangle Kuo", profile: "Crypto Worker", av: "#e0f2fe",
-    results: { hibpTest: r("Clear: no breaches for manglekuo@gmail.com"), github: r("Found: public profile, open to work", true), linkedin: NOT, hudsonRock: r("Clear: no infected device"),
-      web: r("Found: personal site and CV", true), leakCheck: NOT, social: r("Found: same name on HN and X", true), forum: NOT },
-    findings: [],
-    flags: ["same-username-everywhere", "public-email-in-commits"] },
   { name: "Kai Mercer", profile: "Crypto Worker", av: "#fde68a", img: "/avatars/kai-mercer.webp",
     results: { hibpTest: r("Found: 4 breaches", true), github: r("Found: email in commits", true), linkedin: r("Found: open to work", true),
       hudsonRock: r("Found: wallet logins", true), web: r("Found: conference talks"), leakCheck: r("Found: passwords in 2 leaks", true),

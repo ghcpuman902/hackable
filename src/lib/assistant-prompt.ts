@@ -5,7 +5,7 @@ export type AssistantBrief = {
   /* The profile type shown at the top of the report, e.g. "Crypto Worker" or "No profile", and its short label. */
   type: string;
   typeLabel?: string;
-  /* Accounts and results the report matched to this person, e.g. { source: "GitHub", detail: "ghcpuman902, email in commits" }. */
+  /* Accounts and results the report matched to this person, e.g. { source: "GitHub", detail: "janedoe-dev, email in commits" }. */
   matched: { source: string; detail: string }[];
   /* Flag labels, e.g. "Passwords in breaches". */
   flags: string[];

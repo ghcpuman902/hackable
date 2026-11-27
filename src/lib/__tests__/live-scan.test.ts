@@ -15,16 +15,16 @@ describe("autoSlug", () => {
     expect(autoSlug("0123456789abcdef0123456789abcdef")).toBe(true);
   });
   it("keeps chosen slugs", () => {
-    for (const s of ["manglekuo", "ghcpuman902", "johnsmith1985", "jane.doe", "facade"]) expect(autoSlug(s)).toBe(false);
+    for (const s of ["noravale", "nvale902", "johnsmith1985", "jane.doe", "facade"]) expect(autoSlug(s)).toBe(false);
   });
 });
 
 describe("footnotes for the same page", () => {
   it("merge into one definition and one marker", () => {
-    const url = "https://github.com/ghcpuman902";
-    const md = `**You are a developer.**\n\nYour email is on GitHub[^1]. You go by Mangle Kuo[^2][^1].\n\n[^1]: [Email on GitHub](${url})\n[^2]: [Name on GitHub](${url})`;
+    const url = "https://github.com/nvale902";
+    const md = `**You are a developer.**\n\nYour email is on GitHub[^1]. You go by Nora Vale[^2][^1].\n\n[^1]: [Email on GitHub](${url})\n[^2]: [Name on GitHub](${url})`;
     const out = cleanReportMarkdown(md, [url])!;
-    expect(out).toContain("Mangle Kuo[^1].");
+    expect(out).toContain("Nora Vale[^1].");
     expect(out).not.toContain("[^2]");
     expect(out.match(/^\[\^1\]:/gm)).toHaveLength(1);
   });
@@ -76,15 +76,15 @@ describe("report tags", () => {
 });
 
 describe("pivot chips", () => {
-  const known = ["Mangle Kuo", "ghcpuman902", "manglekuo@gmail.com"];
+  const known = ["Nora Vale", "nvale902", "noravale@gmail.com"];
   it("a name or handle already known under any kind makes no chip, whatever the case", () => {
-    expect(pivotValue("MANGLE KUO", "name", known)).toBeNull();
-    expect(pivotValue("GhcPuman902", "handle", known)).toBeNull();
-    expect(pivotValue("ghcpuman902", "name", known)).toBeNull();
+    expect(pivotValue("NORA VALE", "name", known)).toBeNull();
+    expect(pivotValue("NVale902", "handle", known)).toBeNull();
+    expect(pivotValue("nvale902", "name", known)).toBeNull();
   });
   it("tidies spaces and keeps a new value", () => {
-    expect(pivotValue("  Mangle   K  ", "name", known)).toBe("Mangle K");
-    expect(pivotValue("mangle-k", "handle", known)).toBe("mangle-k");
+    expect(pivotValue("  Nora   V  ", "name", known)).toBe("Nora V");
+    expect(pivotValue("nora-v", "handle", known)).toBe("nora-v");
   });
   it("drops empty, long and malformed values", () => {
     expect(pivotValue(null, "name", [])).toBeNull();
@@ -95,11 +95,11 @@ describe("pivot chips", () => {
   });
   it("the browser shows each value once, first arrival wins", () => {
     const got = dedupePivots([
-      { from: "GitHub", kind: "handle", value: "mangle-k" },
-      { from: "Gravatar", kind: "handle", value: "Mangle-K" },
-      { from: "GitHub", kind: "name", value: "Mangle K" },
+      { from: "GitHub", kind: "handle", value: "nora-v" },
+      { from: "Gravatar", kind: "handle", value: "Nora-V" },
+      { from: "GitHub", kind: "name", value: "Nora V" },
     ]);
-    expect(got.map((p) => p.value)).toEqual(["mangle-k", "Mangle K"]);
+    expect(got.map((p) => p.value)).toEqual(["nora-v", "Nora V"]);
   });
   it("every chip is labelled with what it is and where it came from", () => {
     expect(pivotLabel({ from: "GitHub", kind: "name", value: "x" })).toBe("Name from GitHub");

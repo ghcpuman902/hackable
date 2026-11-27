@@ -9,7 +9,7 @@ const escaped = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /* Bot checks such as Cloudflare's "Just a moment..." page say nothing about the person, whatever the URL holds. */
 const INTERSTITIAL = /just a moment\.\.\.|attention required!? \| cloudflare|cf-browser-verification|challenges\.cloudflare\.com|checking your browser before accessing/i;
 export const isInterstitial = (text: string) => INTERSTITIAL.test(text);
-/* An exact email, not a longer one that ends with it (xmanglekuo@gmail.com) or carries on (manglekuo@gmail.com.au). */
+/* An exact email, not a longer one that ends with it (xnoravale@gmail.com) or carries on (noravale@gmail.com.au). */
 export const emailPattern = (email: string) => new RegExp(`(?<![\\w.+%-])${escaped(email)}(?![\\w-]|\\.[a-z])`, "i");
 
 export function verifyWebResult(result: WebResult, identifiers: WebIdentifiers): VerifiedWebResult | null {

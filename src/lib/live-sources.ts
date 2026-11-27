@@ -3,7 +3,7 @@
    throws: on any error or timeout it returns a "Could not check" result.
 
    leakCheck   LeakCheck public API (email)
-   hibpTest    cached HIBP results for Mangle's preset emails only, plus LeakCheck and XposedOrNot breach names, merged
+   hibpTest    cached HIBP results for the consenting test emails in the local cache file only, plus LeakCheck and XposedOrNot breach names, merged
    hudsonRock  Hudson Rock Cavalier free OSINT (email and username)
    github      GitHub public REST: profiles, public commit email search and public user search
    social      Gravatar public profile (email hash) and Keybase (username)
@@ -17,7 +17,6 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { HIBP_CACHE_EMAILS } from "./presets";
 import { detect, tokenize } from "./chips";
 import { pivotValue, type Pivot } from "./pivots";
 import { verifyWebResults, type WebResult } from "./verify-web";
@@ -157,7 +156,7 @@ function githubByName(name: string, signal: AbortSignal, once: Once) {
   return term ? searchGithub("users", `"${term}" in:fullname type:user`, githubUsers, signal, once) : Promise.resolve([]);
 }
 
-/* ---- HIBP: cached results from the HIBP website, read only for Mangle's preset emails. No HIBP call is made
+/* ---- HIBP: cached results from the HIBP website, read only for the consenting test emails that local file holds. No HIBP call is made
    for any other input. The file sits under the gitignored _agent/ folder; without it this source is skipped. ---- */
 type HibpCache = { source?: string; accounts?: Record<string, { breaches?: { name: string; date?: string; dataClasses?: string[] }[]; pastes?: { name: string; date?: string }[] }> };
 const HIBP_CACHE_PATH = path.join(process.cwd(), "_agent", "data", "hibp-cache.json");
@@ -230,9 +229,9 @@ const RUNNERS: Partial<Record<ScanTool, Runner>> = {
     const pastes: NonNullable<Facts["pastes"]> = [];
     const checked: string[] = [], failed: string[] = [], counts: string[] = [];
 
-    /* 1. Cached HIBP, only for the preset emails. */
-    const presets = ids.emails.filter((e) => HIBP_CACHE_EMAILS.includes(e));
-    const cache = presets.length ? await hibpCache() : null;
+    /* 1. Cached HIBP, only for the consenting test emails the local cache file holds (never committed). */
+    const cache = ids.emails.length ? await hibpCache() : null;
+    const presets = ids.emails.filter((e) => !!cache?.accounts?.[e]);
     if (cache?.accounts) {
       checked.push(checkedOn(cache.source));
       for (const e of presets) {
@@ -270,9 +269,9 @@ const RUNNERS: Partial<Record<ScanTool, Runner>> = {
   hudsonRock: async (ids, signal, once) => {
     const q = [...ids.emails.map((v) => ["email", v] as const), ...ids.usernames.map((v) => ["username", v] as const)];
     if (!q.length) return skipped("No email or username in the query", "Nothing to check");
-    /* Stealer log lists named in the cached HIBP results (preset emails only) are a hit on their own. */
-    const presets = ids.emails.filter((e) => HIBP_CACHE_EMAILS.includes(e));
-    const cache = presets.length ? await hibpCache() : null;
+    /* Stealer log lists named in the cached HIBP results (test emails in the local cache file only) are a hit on their own. */
+    const cache = ids.emails.length ? await hibpCache() : null;
+    const presets = ids.emails.filter((e) => !!cache?.accounts?.[e]);
     const lists = [...new Set(presets.flatMap((e) => (cache?.accounts?.[e]?.breaches ?? []).filter((b) => STEALER_LOG.test(b.name)).map((b) => b.name)))];
     const devices = await successful(q.map(([k, v]) => once(`hudson:${k}:${v}`, () => hudson(k, v, signal)))).then((x) => x.flat(), (e: unknown) => {
       if (!lists.length) throw e;
