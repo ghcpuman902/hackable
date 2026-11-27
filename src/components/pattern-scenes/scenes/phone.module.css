@@ -46,6 +46,7 @@
 /* in-call screen */
 .caller { display: grid; justify-items: center; padding: 40px 0 28px; }
 .caller b { font: 600 30px/1.1 var(--font); letter-spacing: -.03em; }
+.timer { margin-top: var(--s-2); font: 500 15px/1 var(--font); font-variant-numeric: tabular-nums; color: var(--s-muted); }
 .caption { margin: 0 14px; padding: 16px 16px; border-radius: 16px; background: #f2f3f5; }
 .caption span { font: 500 17px/1.42 var(--font); color: #17181b; text-wrap: pretty; }
 .caption mark { background: #ffe58a; color: inherit; padding: 0 2px; border-radius: 3px; }

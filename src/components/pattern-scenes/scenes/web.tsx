@@ -147,6 +147,7 @@ export function DeepfakeGiveaway() {
         <span className={w.blocks} />
         <span className={w.lipGlitch} />
         <span className={w.scan} />
+        <span className={w.who}><i />Ethan Cole live</span>
         <div className={w.lower}>
           <b>Send 0.1 to 1 BTC, get double back</b>
           <code>bc1q9x7f…k2w4</code>

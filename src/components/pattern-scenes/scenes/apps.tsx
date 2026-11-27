@@ -48,6 +48,7 @@ export function TaskScam() {
       <ul className={a.tasks}>
         <li className={a.combo}><span><b>Combo order</b><small>Top up £320 to continue</small></span><em>+£96</em></li>
       </ul>
+      <span className={a.locked}><svg width="13" height="15" viewBox="0 0 13 15" aria-hidden="true"><rect x="1" y="6.5" width="11" height="8" rx="2" fill="currentColor" /><path d="M3.5 6.5V4.5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>Withdraw</span>
     </div>
   );
 }
@@ -58,7 +59,7 @@ export function QrParking() {
       <div className={a.signHead}><span className={a.p}>P</span><b>Pay and display</b></div>
       <div className={a.qrZone}>
         <span className={a.orig}><QrCode size={104} seed={3} /></span>
-        <span className={a.sticker}><QrCode size={104} seed={11} /></span>
+        <span className={a.sticker}><QrCode size={104} seed={11} /><i className={a.tag}>Sticker</i></span>
         <span className={a.scanUrl}>parkfast-pay.co</span>
       </div>
     </div>

@@ -59,7 +59,7 @@ export function MfaFatigue() {
 export function FakeBankCall() {
   return (
     <div className={p.call}>
-      <div className={p.caller}><b>Halden Bank</b></div>
+      <div className={p.caller}><b>Halden Bank</b><small className={p.timer}>03:42</small></div>
       <div className={p.caption}>
         <span>We&rsquo;ve stopped a payment of £1,940. To protect your savings, please move them to the <mark>safe account</mark> we&rsquo;ve opened for you.</span>
       </div>

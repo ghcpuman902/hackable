@@ -1,14 +1,62 @@
-/* The scene frame: portrait 4:5, plain white, clipped. Each scene draws its interface edge to edge inside it. */
+/* Scene tokens. Every scene file uses these instead of its own colours, gaps and radii.
+   Colours (reused from the app's :root):
+     --s-bg, --s-text, --s-muted, --s-faint, --s-line, --s-surface, --s-surface-2
+     --s-blue / --s-blue-bg      the one default link, button and info colour
+     --s-warn / --s-warn-bg      every warning;  --s-warn-ink is the text colour on the warning background
+     --s-danger / --s-danger-bg  every alarm;    --s-danger-ink is the text colour on the alarm background
+     --s-ok / --s-ok-bg          every success;  --s-ok-ink is the text colour on the success background
+     --s-highlight               the lookalike-domain and key-phrase highlight
+   Spacing for gaps, padding and margins: --s-1 4px, --s-2 6px, --s-3 8px, --s-4 12px, --s-5 16px, --s-6 24px, --s-7 32px, --s-8 40px.
+   Radii: --s-r-sm, --s-r, --s-r-lg, --s-pill.
+   Shadows: --s-shadow (small lift), --s-shadow-lg (sheets, toasts, windows).
+   A raw colour in a scene file is only for a real brand or a deliberate accent, and carries a "brand:" or "accent:" comment. */
 .scene {
+  --s-bg: var(--bg);
+  --s-text: var(--ink);
+  --s-muted: var(--muted);
+  --s-faint: var(--faint);
+  --s-line: var(--line);
+  --s-surface: var(--surface);
+  --s-surface-2: var(--surface-2);
+  --s-blue: var(--info);
+  --s-blue-bg: var(--info-bg);
+  --s-warn: var(--warn);
+  --s-warn-bg: var(--warn-bg);
+  --s-warn-ink: color-mix(in oklch, var(--warn) 45%, black);
+  --s-danger: var(--danger);
+  --s-danger-bg: var(--danger-bg);
+  --s-danger-ink: color-mix(in oklch, var(--danger) 70%, black);
+  --s-ok: var(--ok);
+  --s-ok-bg: var(--ok-bg);
+  --s-ok-ink: color-mix(in oklch, var(--ok) 65%, black);
+  --s-highlight: color-mix(in oklch, var(--warn) 45%, white);
+
+  --s-1: 4px;
+  --s-2: 6px;
+  --s-3: 8px;
+  --s-4: 12px;
+  --s-5: 16px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+
+  --s-r-sm: 6px;
+  --s-r: 10px;
+  --s-r-lg: 16px;
+  --s-pill: 999px;
+
+  --s-shadow: 0 0 0 1px color-mix(in oklch, var(--ink) 6%, transparent), 0 4px 10px color-mix(in oklch, var(--ink) 14%, transparent);
+  --s-shadow-lg: 0 0 0 1px color-mix(in oklch, var(--ink) 6%, transparent), 0 10px 30px color-mix(in oklch, var(--ink) 16%, transparent);
+
   position: relative;
   isolation: isolate;
   width: 100%;
   min-width: 0;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: 16px;
-  background: #fff;
-  color: #17181b;
+  border-radius: var(--s-r-lg);
+  background: var(--s-bg);
+  color: var(--s-text);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
   text-align: left;
