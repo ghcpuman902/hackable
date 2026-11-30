@@ -7,7 +7,7 @@ import { SourceRoll } from "./Searching";
 export function SourceRow() {
   return (
     <span className="srow">
-      <span className="src-roll" aria-hidden="true"><SourceRoll what step={2.4} /></span>
+      <span className="src-roll" aria-hidden="true"><span className="src-clip"><SourceRoll what step={2.4} /></span></span>
       <Link className="src-all" href="/how-it-works#sources-heading" aria-label={`All ${SOURCES.length} sources we check, on How it works`}>
         All {SOURCES.length}
       </Link>
