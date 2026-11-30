@@ -69,7 +69,7 @@ export function Suggest({ opts, active, added, loading, onPick, onHover }: {
             const on = added(o);
             return row(o, <>
               <span className="sg-ic" style={{ "--c": "var(--danger)" } as CSSProperties}><Lucide name="mail" w={2} /></span>
-              <span className="sg-tx"><b>{o.value}</b><span>{/\/commit\//.test(o.source) ? `Public email, in ${o.host} commits` : `Public email, listed on ${o.host}`}</span></span>
+              <span className="sg-tx"><b>{o.value}</b><span title={o.source}>{/\/commit\//.test(o.source) ? `In public ${o.host === "github.com" ? "GitHub" : o.host} commits` : `Public on ${o.host}`}</span></span>
               <span className={"sg-add" + (on ? " ok" : "")} aria-label={on ? "Added" : "Add"}><Lucide name={on ? "check" : "plus"} /></span>
             </>, i, "email" + (on ? " added" : ""));
           }

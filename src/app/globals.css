@@ -216,7 +216,12 @@ html,body{overflow-x:clip}
    (SourceRow, SourceRoll in credits.css) and "All 8", a link to How it works laid over the roller's end. The roller's
    end padding is wider by the overlap, so its text never sits under "All 8". --pill-shadow is lighter than the cards. */
 .srow{--olap:8px;--px:14px;display:flex;align-items:center;justify-content:center}
-.src-roll{display:inline-flex;align-items:center;height:34px;padding:0 calc(var(--px) + var(--olap)) 0 var(--px);border-radius:var(--pill);overflow:hidden;background:var(--card-bg);box-shadow:var(--pill-shadow);font:600 14px/1.2 var(--font)}
+/* The pill is the roller's only window: it has the grey, the radius and the clip, and the strip's row is exactly its
+   height (34px, no vertical padding or border), so a source pushes straight out through the pill's own rounded edge.
+   The inner slot clips nothing here. isolation makes the pill its own stacking context, which Safari needs to clip a
+   transformed child to a rounded overflow; clip-path is not used because it would also cut off the pill's shadow. */
+.src-roll{--row:34px;display:inline-flex;align-items:stretch;height:var(--row);padding:0 calc(var(--px) + var(--olap)) 0 var(--px);border-radius:var(--pill);overflow:hidden;isolation:isolate;background:var(--card-bg);box-shadow:var(--pill-shadow);font:600 14px/1.2 var(--font)}
+.src-roll .srch-slot{--row:34px;height:var(--row);overflow:visible;border-radius:0}
 .srcs:hover .srch-strip,.srcs:focus-within .srch-strip{animation-play-state:paused}
 .src-all{position:relative;z-index:1;display:inline-flex;align-items:center;height:34px;margin-left:calc(-1 * var(--olap));padding:0 12px;border-radius:var(--pill);background:var(--card-bg);box-shadow:var(--pill-shadow);color:var(--n500);font:600 13px/1 var(--font);white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .srcs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 12px;max-width:100%}
