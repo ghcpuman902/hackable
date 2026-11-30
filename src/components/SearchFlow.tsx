@@ -35,8 +35,8 @@ import { sourceGroupsFrom } from "@/lib/report-sources";
 import { DemoNoticeProvider } from "./DemoNoticeDialog";
 import { DEMO_REPORT, PRESET_REPORTS } from "@/lib/preset-reports";
 import { PRESETS, presetFor } from "@/lib/presets";
-import { CAT_PREFIX, isNameQuery, normUrl, pageGroups, prefixOf, SITES, sitesFor, SUG_MIN, SUG_PAGE, SUG_PAGES, type SugCat, type SugExtra, type SugRes } from "@/lib/suggest";
-import { nextStep, toAdd, withActions, type Opt } from "@/lib/suggest-list";
+import { CAT_PREFIX, isNameQuery, normUrl, prefixOf, SITES, sitesFor, SUG_MIN, SUG_PAGE, SUG_PAGES, type SugCat, type SugExtra, type SugRes } from "@/lib/suggest";
+import { appendPage, nextStep, startList, toAdd, withActions, type Opt, type SugList } from "@/lib/suggest-list";
 import type { PublicEmail } from "@/lib/public-email";
 import { sourceHost } from "@/lib/public-email";
 import { Suggest } from "./Suggest";
@@ -208,6 +208,8 @@ function SearchFlowInner({ live }: { live: boolean }) {
   /* Rows showing per query (Show more adds SUG_PAGE), and the query whose next page is loading. */
   const [shownBy, setShownBy] = useState<Record<string, number>>({});
   const [moreFor, setMoreFor] = useState<string | null>(null);
+  /* The list after Show more fetched further pages, per query. Append only (suggest-list.ts). */
+  const [listBy, setListBy] = useState<Record<string, SugList>>({});
   /* The second search: a public email for a typed name, cached per name like the rows. */
   const [emailsBy, setEmailsBy] = useState<Record<string, PublicEmail[]>>({});
   const plan = busy ? null : planFor(sugQ, live);
@@ -237,33 +239,32 @@ function SearchFlowInner({ live }: { live: boolean }) {
 
   const data = planKey ? sugCache[planKey] ?? (res?.key === planKey ? res.data : undefined) : undefined;
   const shown = planKey ? shownBy[planKey] ?? SUG_PAGE : SUG_PAGE;
-  const total = (data?.groups ?? []).reduce((n, g) => n + g.rows.length, 0);
-  const groups = data === undefined ? undefined : data === null ? null : pageGroups(data.groups, shown);
+  const list = planKey && data ? listBy[planKey] ?? startList(data) : null;
+  const total = list?.rows.length ?? 0;
+  const visible = list ? list.rows.slice(0, shown) : [];
   const emails = planKey ? emailsBy[planKey] ?? [] : [];
 
-  /* Show more: rows already here first, then the next page from the server. */
+  /* Show more: rows already here first, then the next page from the server, whose new rows join the end. */
   const showMore = () => {
-    if (!plan || plan.kind !== "search" || !data || moreFor) return;
+    if (!plan || plan.kind !== "search" || !list || moreFor) return;
     const key = plan.key;
-    const step = nextStep(shown, total, data.page, data.more, SUG_PAGE, SUG_PAGES);
-    if (!step) return;
+    const step = nextStep(shown, total, list.page, list.more && !list.done, SUG_PAGE, SUG_PAGES);
+    if (!step) { setListBy((m) => ({ ...m, [key]: { ...list, done: true } })); return; }
     if ("reveal" in step) { setShownBy((m) => ({ ...m, [key]: step.reveal })); return; }
     setMoreFor(key);
     askSuggest(plan.q, plan.cat, step.fetch, AbortSignal.timeout(8000))
       .then((next) => {
-        const n = next.groups.reduce((k, g) => k + g.rows.length, 0);
-        /* A failed source on the next page keeps the rows we had for it. */
-        const merged: SugRes = { ...next, groups: next.groups.map((g) => (g.failed ? data.groups.find((x) => x.cat === g.cat) ?? g : g)), more: next.more && n > total };
-        setSugCache((c) => ({ ...c, [key]: merged }));
-        setShownBy((m) => ({ ...m, [key]: shown + SUG_PAGE }));
+        const grown = appendPage(list, next);
+        setListBy((m) => ({ ...m, [key]: grown }));
+        if (!grown.done) setShownBy((m) => ({ ...m, [key]: shown + SUG_PAGE }));
       })
-      .catch(() => setSugCache((c) => ({ ...c, [key]: { ...data, more: false } })))
+      .catch(() => setListBy((m) => ({ ...m, [key]: { ...list, more: false, done: true } })))
       .finally(() => setMoreFor(null));
   };
 
   /* Enrich the visible rows after they show: photos and GitHub org or top repo. Kept per row value, like the query cache. */
   const [extra, setExtra] = useState<Record<string, SugExtra>>({});
-  const want = (groups ?? []).flatMap((g) => g.rows.map((r) => r.value)).filter((v) => !(v in extra)).slice(0, 6);
+  const want = visible.map((r) => r.value).filter((v) => !(v in extra)).slice(0, 6);
   const wantKey = want.join("|");
   useEffect(() => {
     if (!wantKey) return;
@@ -278,18 +279,18 @@ function SearchFlowInner({ live }: { live: boolean }) {
     if (!plan) return [];
     if (plan.kind === "sites") return plan.sites.map((x) => ({ kind: "site", brand: brandOf(x.key), title: x.n, prefix: x.prefix }));
     if (plan.kind === "complete") return [{ kind: "prefix", cat: null, brand: plan.brand, value: plan.value, insert: false }];
-    if (groups === undefined) return plan.kind === "search" ? [{ kind: "searching" }] : [];
+    if (data === undefined) return plan.kind === "search" ? [{ kind: "searching" }] : [];
     /* A group that failed or timed out falls back quietly to its prefix (or, after a prefix, to the typed profile). */
     const fallback = (c: SugCat): Opt[] => plan.prefix ? [{ kind: "prefix", cat: c, brand: brandOf(c), value: plan.prefix + plan.q, insert: false }]
       : CAT_PREFIX[c] ? [{ kind: "prefix", cat: c, brand: brandOf(c), value: CAT_PREFIX[c], insert: true }] : [];
     /* A public email comes first: it is the finding that matters most. */
     const mail: Opt[] = emails.map((e) => ({ kind: "email", value: e.email, source: e.url, host: sourceHost(e.url) }));
-    const list: Opt[] = [...mail, ...(groups === null
+    const rows: Opt[] = !list
       ? (plan.cat ? [plan.cat] : (["linkedin", "github", "instagram"] as SugCat[])).flatMap(fallback)
-      : groups.flatMap((g): Opt[] => g.failed ? fallback(g.cat) : g.rows.map((r) => ({ kind: "add", ...r,
-        img: extra[r.value]?.img ?? r.img, detail: extra[r.value]?.detail ?? r.detail }))))];
-    if (!list.length) return plan.prefix ? fallback(plan.cat!) : [{ kind: "empty" }];
-    return withActions(list, { hidden: Math.max(0, total - shown), canFetch: !!data && data.page < SUG_PAGES && data.more, loading: moreFor === planKey });
+      : [...visible.map((r): Opt => ({ kind: "add", ...r, img: extra[r.value]?.img ?? r.img, detail: extra[r.value]?.detail ?? r.detail })), ...list.failed.flatMap(fallback)];
+    const all: Opt[] = [...mail, ...rows];
+    if (!all.length) return plan.prefix ? fallback(plan.cat!) : [{ kind: "empty" }];
+    return withActions(all, { hidden: Math.max(0, total - shown), canFetch: !!list && list.page < SUG_PAGES && list.more, loading: moreFor === planKey, done: !!list?.done });
   })();
   const open = opts.length > 0;
   const hasIn = (list: Chip[], value: string) => list.some((c) => normUrl(c.label) === normUrl(value));

@@ -3,7 +3,7 @@
    site: a typeahead site (inserts its prefix); prefix: plain prefix completion; empty: the one quiet row when nothing
    was found; searching: the loading row. more: Show more, where Add all used to be; all: Add all, the footer action. */
 import type { Brand } from "@/components/brand-icons";
-import type { SugCat } from "./suggest";
+import { normUrl, type SugCat, type SugGroup, type SugRes, type SugRow } from "./suggest";
 
 export type Opt =
   | { kind: "add"; cat: SugCat; title: string; detail: string; value: string; img?: string }
@@ -13,16 +13,45 @@ export type Opt =
   | { kind: "more"; loading: boolean }
   | { kind: "all" }
   | { kind: "empty" }
+  | { kind: "nomore" }
   | { kind: "searching" };
 
 export const addable = (o: Opt): o is Extract<Opt, { kind: "add" | "email" }> => o.kind === "add" || o.kind === "email";
 
 /* Show more shows while rows are hidden or the next page could find more (or is loading); Add all closes the list
    when there is anything to add. */
-export function withActions(rows: Opt[], { hidden, canFetch, loading }: { hidden: number; canFetch: boolean; loading: boolean }): Opt[] {
-  const more = hidden > 0 || canFetch || loading;
+/* done: Show more was pressed and found nothing new, so it gives way to a quiet "No more results found". */
+export function withActions(rows: Opt[], { hidden, canFetch, loading, done = false }: { hidden: number; canFetch: boolean; loading: boolean; done?: boolean }): Opt[] {
+  const more = hidden > 0 || (canFetch && !done) || loading;
   const adds = rows.filter(addable).length;
-  return [...rows, ...(more ? [{ kind: "more", loading } as Opt] : []), ...(adds ? [{ kind: "all" } as Opt] : [])];
+  const tail: Opt[] = more ? [{ kind: "more", loading }] : done ? [{ kind: "nomore" }] : [];
+  return [...rows, ...tail, ...(adds ? [{ kind: "all" } as Opt] : [])];
+}
+
+/* ---- The name search list: append only. Rows only ever join the end; nothing already listed moves or goes. ---- */
+export type SugList = { rows: SugRow[]; failed: SugCat[]; page: number; more: boolean; done: boolean };
+
+/* One row from each source in turn, so the first rows mix LinkedIn, GitHub and the rest. */
+export function interleave(groups: SugGroup[]): SugRow[] {
+  const live = groups.filter((g) => !g.failed);
+  const out: SugRow[] = [];
+  for (let i = 0; live.some((g) => i < g.rows.length); i++) for (const g of live) if (i < g.rows.length) out.push(g.rows[i]);
+  return out;
+}
+
+const fresh = (have: SugRow[], rows: SugRow[]) => {
+  const seen = new Set(have.map((r) => normUrl(r.value)));
+  return rows.filter((r) => { const k = normUrl(r.value); if (seen.has(k)) return false; seen.add(k); return true; });
+};
+
+export const startList = (res: SugRes): SugList =>
+  ({ rows: fresh([], interleave(res.groups)), failed: res.groups.filter((g) => g.failed).map((g) => g.cat), page: res.page, more: res.more, done: false });
+
+/* The next page joins the end. The server answers with every row found so far, possibly in a new order or missing
+   some; only rows not listed yet are added. Nothing new means done. */
+export function appendPage(list: SugList, next: SugRes): SugList {
+  const add = fresh(list.rows, interleave(next.groups));
+  return { ...list, rows: [...list.rows, ...add], page: next.page, more: next.more && add.length > 0, done: add.length === 0 };
 }
 
 /* What Show more does: reveal rows already fetched, or ask for the next page when every fetched row is showing. */

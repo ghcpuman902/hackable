@@ -36,10 +36,10 @@ export function Suggest({ opts, active, added, loading, onPick, onHover }: {
   onPick: (i: number) => void; onHover: (i: number) => void;
 }) {
   const row = (o: Opt, body: ReactNode, i: number, cls = "") => (
-    <li key={i} id={`sg-${i}`} role="option" aria-selected={i === active} aria-disabled={o.kind === "empty" || o.kind === "searching" || (o.kind === "more" && o.loading) || undefined}
+    <li key={i} id={`sg-${i}`} role="option" aria-selected={i === active} aria-disabled={o.kind === "empty" || o.kind === "nomore" || o.kind === "searching" || (o.kind === "more" && o.loading) || undefined}
       className={`sg-row ${cls}${i === active ? " on" : ""}`}
       onPointerDown={(e) => e.preventDefault()} onMouseMove={() => onHover(i)}
-      onClick={() => o.kind !== "empty" && o.kind !== "searching" && !(o.kind === "more" && o.loading) && onPick(i)}>
+      onClick={() => o.kind !== "empty" && o.kind !== "nomore" && o.kind !== "searching" && !(o.kind === "more" && o.loading) && onPick(i)}>
       {body}
     </li>
   );
@@ -81,6 +81,8 @@ export function Suggest({ opts, active, added, loading, onPick, onHover }: {
             return row(o, <Searching />, i, "quiet searching");
           case "empty":
             return row(o, <span className="sg-tx quiet">No matching profiles</span>, i, "quiet");
+          case "nomore":
+            return row(o, <span className="sg-tx quiet">No more results found</span>, i, "quiet");
         }
       })}
     </ul>

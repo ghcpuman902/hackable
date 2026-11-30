@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pageGroups, SUG_PAGE, SUG_PAGES, type SugGroup } from "../suggest";
-import { nextStep, toAdd, withActions, type Opt } from "../suggest-list";
+import { appendPage, interleave, nextStep, startList, toAdd, withActions, type Opt } from "../suggest-list";
 
 const add = (v: string): Opt => ({ kind: "add", cat: "web", title: v, detail: v, value: v });
 const rows = (cat: SugGroup["cat"], n: number) => ({ cat, rows: Array.from({ length: n }, (_, i) => ({ cat, title: `${cat}${i}`, detail: "", value: `${cat}.com/${i}` })) });
@@ -41,5 +41,30 @@ describe("pageGroups", () => {
   });
   it("shows everything when fewer rows than asked", () => {
     expect(pageGroups([rows("web", 2)], 4)[0].rows.length).toBe(2);
+  });
+});
+
+describe("Show more is append only", () => {
+  const r = (cat: SugGroup["cat"], i: number) => ({ cat, title: `${cat}${i}`, detail: "", value: `${cat}.com/${i}` });
+  const page1 = { groups: [{ cat: "linkedin" as const, rows: [r("linkedin", 0), r("linkedin", 1)] }, { cat: "github" as const, rows: [r("github", 0)] }], more: true, page: 1 };
+  it("mixes the sources one row at a time", () => {
+    expect(interleave(page1.groups).map((x) => x.value)).toEqual(["linkedin.com/0", "github.com/0", "linkedin.com/1"]);
+  });
+  it("keeps every row and its place when the next page reorders or drops rows, and adds only new ones at the end", () => {
+    const start = startList(page1);
+    /* Page 2 lists every row so far, but reordered, missing linkedin1, with one new GitHub row and a duplicate URL form. */
+    const page2 = { groups: [{ cat: "github" as const, rows: [r("github", 1), r("github", 0)] }, { cat: "linkedin" as const, rows: [{ ...r("linkedin", 0), value: "https://www.linkedin.com/0/" }] }], more: true, page: 2 };
+    const next = appendPage(start, page2);
+    expect(next.rows.slice(0, start.rows.length)).toEqual(start.rows);
+    expect(next.rows.map((x) => x.value)).toEqual(["linkedin.com/0", "github.com/0", "linkedin.com/1", "github.com/1"]);
+    expect(next).toMatchObject({ page: 2, more: true, done: false });
+  });
+  it("says No more results found when a page brings nothing new", () => {
+    const start = startList(page1);
+    const same = appendPage(start, { ...page1, page: 2 });
+    expect(same.rows).toEqual(start.rows);
+    expect(same).toMatchObject({ done: true, more: false });
+    const opts = withActions([add("a")], { hidden: 0, canFetch: true, loading: false, done: same.done });
+    expect(opts.map((o) => o.kind)).toEqual(["add", "nomore", "all"]);
   });
 });

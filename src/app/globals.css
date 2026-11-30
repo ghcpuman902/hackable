@@ -176,7 +176,10 @@ html,body{overflow-x:clip}
 .landing .field .chip .lbl{max-width:none}
 .landing .field .chip .ico{vertical-align:middle}
 .landing .field .chip-edit{height:56px;border-radius:28px}
-.landing .field input.entry{height:56px;padding:0 12px;font-size:1.0625rem}
+/* The send button sits over the field's last row, 10px in and 56px wide, which is 28px more than the field's right
+   padding (38px, kept narrow so chips on the rows above can use the full width). The text box is always last, on the
+   button's row, so it alone clears the button; typed text and the placeholder used to run under it. */
+.landing .field input.entry{height:56px;padding:0 12px;font-size:1.0625rem;margin-right:34px}
 /* Empty and unfocused: one placeholder line loops through what you can paste. Focused: the input's own static placeholder. */
 .ph{position:absolute;left:22px;right:76px;top:0;bottom:0;display:grid;align-items:center;pointer-events:none;overflow:hidden}
 .ph span{grid-area:1/1;font:600 1.0625rem var(--font);letter-spacing:-.025em;color:#a3a3a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;animation:phl 8s infinite}
