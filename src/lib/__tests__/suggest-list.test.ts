@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pageGroups, SUG_PAGE, SUG_PAGES, type SugGroup } from "../suggest";
-import { appendPage, interleave, nextStep, startList, toAdd, withActions, type Opt } from "../suggest-list";
+import { appendPage, interleave, nextStep, shownAfterFetch, startList, toAdd, withActions, type Opt, type SugList } from "../suggest-list";
 
 const add = (v: string): Opt => ({ kind: "add", cat: "web", title: v, detail: v, value: v });
 const rows = (cat: SugGroup["cat"], n: number) => ({ cat, rows: Array.from({ length: n }, (_, i) => ({ cat, title: `${cat}${i}`, detail: "", value: `${cat}.com/${i}` })) });
@@ -59,6 +59,13 @@ describe("Show more is append only", () => {
     expect(next.rows.map((x) => x.value)).toEqual(["linkedin.com/0", "github.com/0", "linkedin.com/1", "github.com/1"]);
     expect(next).toMatchObject({ page: 2, more: true, done: false });
   });
+  it("adds the last page's new rows, then says No more results found", () => {
+    const start = startList(page1);
+    const last = appendPage(start, { groups: [{ cat: "github" as const, rows: [r("github", 0), r("github", 1)] }], more: false, page: 2 });
+    expect(last.rows.slice(0, start.rows.length)).toEqual(start.rows);
+    expect(last.rows).toHaveLength(start.rows.length + 1);
+    expect(last).toMatchObject({ done: true, more: false });
+  });
   it("says No more results found when a page brings nothing new", () => {
     const start = startList(page1);
     const same = appendPage(start, { ...page1, page: 2 });
@@ -67,4 +74,38 @@ describe("Show more is append only", () => {
     const opts = withActions([add("a")], { hidden: 0, canFetch: true, loading: false, done: same.done });
     expect(opts.map((o) => o.kind)).toEqual(["add", "nomore", "all"]);
   });
+});
+
+/* The whole Show more loop as the page runs it (SearchFlow.showMore): every press shows at least one new row, keeps every
+   row already showing in its place, or ends the list with "No more results found". */
+describe("Show more, press by press", () => {
+  const r = (i: number) => ({ cat: "web" as const, title: `w${i}`, detail: "", value: `web.com/${i}` });
+  const pageOf = (n: number, page: number, more: boolean) => ({ groups: [{ cat: "web" as const, rows: Array.from({ length: n }, (_, i) => r(i)) }], more, page });
+  for (const [label, pages] of [
+    ["the last page adds one row", [pageOf(6, 1, true), pageOf(7, 2, false)]],
+    ["a page adds nothing", [pageOf(4, 1, true), pageOf(4, 2, true)]],
+    ["every page adds rows", [pageOf(5, 1, true), pageOf(9, 2, true), pageOf(12, 3, false)]],
+  ] as const) {
+    it(label, () => {
+      let list: SugList = startList(pages[0]);
+      let shown = SUG_PAGE;
+      const view = () => withActions(list.rows.slice(0, shown).map((x): Opt => ({ kind: "add", ...x })), { hidden: Math.max(0, list.rows.length - shown), canFetch: list.page < SUG_PAGES && list.more, loading: false, done: list.done });
+      for (let press = 0; press < 10 && view().some((o) => o.kind === "more"); press++) {
+        const before = view().filter((o) => o.kind === "add").map((o) => (o as { value: string }).value);
+        const step = nextStep(shown, list.rows.length, list.page, list.more && !list.done, SUG_PAGE, SUG_PAGES);
+        if (!step) list = { ...list, done: true };
+        else if ("reveal" in step) shown = step.reveal;
+        else {
+          const next = pages.find((p) => p.page === step.fetch) ?? pageOf(0, step.fetch, false);
+          const grown = appendPage(list, next);
+          shown = shownAfterFetch(shown, list.rows.length, grown.rows.length, SUG_PAGE);
+          list = grown;
+        }
+        const after = view().filter((o) => o.kind === "add").map((o) => (o as { value: string }).value);
+        expect(after.slice(0, before.length)).toEqual(before);
+        expect(after.length > before.length || view().some((o) => o.kind === "nomore")).toBe(true);
+      }
+      expect(view().some((o) => o.kind === "more")).toBe(false);
+    });
+  }
 });

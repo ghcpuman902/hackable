@@ -17,7 +17,13 @@ export type Facts = {
   devices?: string[]; stealerLists?: string[]; noDevice?: boolean; profiles?: string[]; linked?: string[]; domains?: string[]; results?: number; username?: string; urls?: string[]; webResults?: WebResultFact[]; possibleWebResults?: WebResultFact[];
   /* Emails publicly listed for the person, each with the page it is on (the second search). */
   publicEmails?: { email: string; url: string }[];
+  /* The exact lookups a check made, as links a person can open to see the same answer (a Hudson Rock search for that
+     email, the Have I Been Pwned page for it, and so on). */
+  lookups?: { label: string; url: string }[];
+  /* What the public Gravatar profile shows, for the preview in the report. */
+  gravatar?: GravatarPreview;
 };
+export type GravatarPreview = { url?: string; avatar?: string; name?: string; bio?: string; location?: string; accounts: { label: string; url?: string }[] };
 export type ScanResult = { found: string; hit: boolean; source?: "live" | "skipped" | "unavailable"; detail?: string; facts?: Facts };
 
 export type FanCard = {

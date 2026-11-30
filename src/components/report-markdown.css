@@ -29,24 +29,53 @@
 .rm-chip { display: inline-block; margin: 2px 0; padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; font-size: 14px; font-weight: 600; text-decoration: none; color: inherit; }
 .rm-chip:hover { text-decoration: underline; }
 .rm-tag { display: inline-block; margin-right: 6px; padding: 2px 10px; border-radius: 999px; background: #f1f5f9; color: #334155; font-size: 14px; font-weight: 600; }
-/* Findings (FindingCard): the shared grey card, with severity as a small tinted tile beside the headline instead of a
-   coloured border. Headline bold and dark, detail lighter, the action in its own white box, sources as small pills. */
-.fc { --fc: #64748b; --fc-bg: #eef2f6; display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 20px 22px 20px; border-radius: 24px; }
-.fc-high { --fc: #d4313a; --fc-bg: #fde8e8; }
-.fc-medium { --fc: #c26a06; --fc-bg: #fdf0dc; }
-.fc-tip { --fc: #16803c; --fc-bg: #e3f5e8; }
-.fc-top { display: flex; align-items: flex-start; gap: 12px; }
-.fc-tile { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--fc-bg); color: var(--fc); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--fc) 12%, transparent); }
-.fc-h { margin: 3px 0 0; font: 700 19px/1.3 var(--font); letter-spacing: -0.015em; color: var(--n900); text-wrap: balance; }
-.fc-d { margin: 0; padding-left: 42px; font: 500 16px/1.5 var(--font); color: var(--n500); text-wrap: pretty; }
-.fc-a { display: flex; align-items: flex-start; gap: 9px; margin: 4px 0 0 42px; padding: 11px 14px; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); font: 600 15px/1.4 var(--font); color: var(--n900); }
+/* Findings (FindingCard): the shared grey card, everything left aligned. Severity is a large glyph in its accent colour
+   with a white fill, rising from the bottom right corner and clipped by the card; it sits behind the text, which keeps
+   room on the right so a line never runs over the glyph's busiest part. */
+.fc { --fc: #64748b; position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 22px 24px; border-radius: 24px; }
+.fc-high { --fc: #e5484d; }
+.fc-medium { --fc: #e38a12; }
+.fc-tip { --fc: #22a052; }
+/* The severity glyph sits clipped in the bottom right corner, largely behind the text; faint enough that text over it stays easy to read. */
+.fc-glyph { position: absolute; z-index: -1; right: -40px; bottom: -60px; width: 210px; height: 210px; color: color-mix(in srgb, var(--fc) 60%, #fff); transform: rotate(-12deg); pointer-events: none; }
+.fc-glyph svg { display: block; width: 100%; height: 100%; }
+.fc-h { margin: 0; font: 700 20px/1.3 var(--font); letter-spacing: -0.015em; color: var(--n900); text-wrap: balance; }
+.fc-d { margin: 0; font: 500 16px/1.5 var(--font); color: var(--n500); text-wrap: pretty; }
+.fc-a { display: flex; align-items: flex-start; gap: 9px; margin: 6px 0 0; padding: 11px 14px; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); font: 600 15px/1.4 var(--font); color: var(--n900); }
 .fc-a svg { flex: none; margin-top: 2px; color: var(--fc); }
-.fc-src { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0 42px; padding: 0; list-style: none; }
-.fc-src a, .fc-src .source-sheet-open { position: relative; display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); font: 600 12.5px/1 var(--font); color: var(--n500); text-decoration: none; white-space: nowrap; }
+.fc-src { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
+.fc-src a, .fc-src .source-sheet-open { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 6px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); font: 600 12.5px/1 var(--font); color: var(--n500); text-decoration: none; white-space: nowrap; }
 .fc-src a::after, .fc-src .source-sheet-open::after { content: ""; position: absolute; inset: -6px -2px; }
 .fc-src a:hover, .fc-src .source-sheet-open:hover { color: var(--n900); }
 @media (max-width: 640px) {
-  .fc { padding: 18px; }
-  .fc-d, .fc-a, .fc-src { margin-left: 0; padding-left: 0; }
-  .fc-a { padding: 11px 14px; }
+  .fc { padding: 20px; }
+  .fc-glyph { width: 160px; height: 160px; right: -34px; bottom: -48px; }
 }
+/* Source logos, inside every source pill and reference link. */
+.src-logo { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; object-fit: contain; vertical-align: -3px; margin-right: 5px; }
+.fc-src .src-logo { margin-right: 0; }
+.src-logo.br { background: var(--c); color: #fff; }
+.src-logo.br svg { width: 10px; height: 10px; }
+.src-logo.gl { color: var(--n500); }
+.src-logo.gl svg { width: 14px; height: 14px; }
+.rm-refs a, .source-sheet-open { display: inline-flex; align-items: center; }
+/* The Gravatar preview: what the public profile shows, in a white box inside the finding card. */
+.gv { display: grid; gap: 10px; width: 100%; margin: 6px 0 0; padding: 14px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.rm-group > .gv { background: var(--card-bg); box-shadow: none; padding: 16px 18px; border-radius: 20px; }
+.rm-group > .gv .gv-acc > li > a, .rm-group > .gv .gv-acc > li > span { background: #fff; }
+.gv-cap { display: flex; align-items: center; margin: 0; font: 600 12.5px/1 var(--font); color: var(--n500); }
+.gv-cap a { color: inherit; text-decoration: none; }
+.gv-cap a:hover { color: var(--n900); }
+.rm-group > .gv { margin-top: 12px; }
+.gv-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.gv-av { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--card-bg); }
+.gv-av.none { display: grid; place-items: center; background: #1e8cbe; color: #fff; }
+.gv-av.none svg { width: 22px; height: 22px; }
+.gv-who { display: grid; gap: 2px; min-width: 0; }
+.gv-who b { font: 700 16px/1.25 var(--font); color: var(--n900); }
+.gv-who span { font: 500 13px/1.3 var(--font); color: var(--n500); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gv-bio { margin: 0; font: 500 14px/1.45 var(--font); color: var(--n700, #404040); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.gv-acc { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.gv-acc > li > a, .gv-acc > li > span { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 6px; border-radius: 999px; background: var(--card-bg); font: 600 12.5px/1 var(--font); color: var(--n500); text-decoration: none; }
+.gv-acc a:hover { color: var(--n900); }
+.gv-acc .src-logo { margin-right: 0; }

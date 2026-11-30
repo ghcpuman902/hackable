@@ -363,6 +363,7 @@ html,body{overflow-x:clip}
 /* the report opens with who it is about and what was found, as icons */
 .sum{display:grid;gap:14px;padding:4px 0 0}
 .sum h2{margin:0;font:700 26px/1.2 var(--font);letter-spacing:-.02em;color:var(--n900)}
+.sum-aka{margin:6px 0 0;font:500 16px/1.4 var(--font);color:var(--n500);overflow-wrap:anywhere}
 .sum-row{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .sum-row li{display:inline-flex;align-items:center;gap:8px;height:40px;max-width:100%;min-width:0;padding:0 14px 0 4px;border-radius:999px;background:#fff1f1;font:600 14px/1 var(--font);color:var(--n900);white-space:nowrap}
 /* a long finding (an email and its breach count) ends in an ellipsis at 390 instead of widening the page */

@@ -28,3 +28,18 @@ export const pivotLabel = ({ kind, from, url }: Pivot) => {
   if (kind === "email") { let host = from as string; try { if (url) host = new URL(url).hostname.replace(/^www\./, ""); } catch { /* keep from */ } return `Public email on ${host}`; }
   return `${kind === "name" ? "Name" : "Handle"} from ${from}`;
 };
+
+/* The other names, handles and emails a scan found for this person, for the "aka" line in the report summary:
+   pivots first, then the Gravatar display name, never one the user typed, never twice, at most four. */
+export function akaFrom(pivots: Pivot[], typed: string[], gravatarName?: string): string[] {
+  const out: string[] = [];
+  /* A typed email's own name part (manglekuo from manglekuo@gmail.com) is not news either. */
+  const known = typed.flatMap((t) => [t.replace(/^@/, ""), ...(t.includes("@") && !t.startsWith("@") ? [t.split("@")[0]] : [])]);
+  for (const v of [...pivots.map((p) => p.value), gravatarName ?? ""]) {
+    const ok = pivotValue(v.replace(/^@/, ""), "name", [...known, ...out]);
+    /* "manglekuo" is only "Mangle Kuo" written together, so it says nothing new either. */
+    const squash = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+    if (ok && ![...known, ...out].some((k) => squash(k) === squash(ok))) out.push(ok);
+  }
+  return out.slice(0, 4);
+}

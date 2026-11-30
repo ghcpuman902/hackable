@@ -3,33 +3,35 @@
    checks them against the markdown (findingsFor) and falls back to the plain cards if a report changes. */
 import type { Finding } from "./findings";
 
+/* The explainer template: a hook headline that names what happens, a lead sentence on what it means for you, a
+   sentence on how it happens, and for the tip a concrete step with a real example. */
 export const PRESET_FINDINGS: Record<string, Finding[]> = {
   "Tim Cook": [
-    { severity: "high", headline: "Anyone can pretend to be you",
-      detail: "Everyone knows how to reach you, so a fake email from \u201cTim\u201d asking a colleague to move money is a known scam. So is a cloned video selling crypto.",
+    { severity: "high", headline: "Fake bosses and cloned videos of you",
+      detail: "Anyone can find how to reach you, so impostors use your name to rush colleagues into moving money. Others clone your face and voice in videos that sell crypto.",
       sourceIds: ["s5", "s6"] },
-    { severity: "tip", headline: "Agree a secret word",
-      detail: "The FBI suggests a secret word or phrase that a fake voice or video can't know.",
-      action: "Agree one with the people who act on your requests", sourceIds: ["s6"] },
+    { severity: "tip", headline: "A secret word beats a perfect fake",
+      detail: "A cloned voice or video can copy how you look and sound, but not a word only your people know. The FBI suggests exactly this.",
+      action: "Agree a phrase with anyone who acts on your requests, and ask for it on any odd call", sourceIds: ["s6"] },
   ],
   "Jensen Huang": [
-    { severity: "high", headline: "Big news makes the best bait",
-      detail: "Phishing dressed up as a news story feeds on weeks like this. Your work address is easy to guess, because NVIDIA uses first initial plus surname.",
+    { severity: "high", headline: "Fake news alerts aimed at your inbox",
+      detail: "Big news weeks bring phishing dressed up as the latest story. Your work address is easy to guess, because NVIDIA uses first initial plus surname.",
       sourceIds: ["s3", "s4"] },
-    { severity: "tip", headline: "Check urgent hearing messages another way",
-      detail: "Treat any urgent message about the hearings as fake until you check it. Don't click the link or reply.",
-      action: "Contact the sender through a number or address you already trust", sourceIds: ["s5"] },
+    { severity: "tip", headline: "Urgent hearing emails are fake until checked",
+      detail: "Phishing copies the look of real messages about the hearings and pushes you to act fast. Don't click the link or reply.",
+      action: "Call the sender on a number you already trust, never one in the message", sourceIds: ["s5"] },
   ],
 };
 
 export const DEMO_FINDINGS: Finding[] = [
-  { severity: "medium", headline: "Your saved logins were copied",
-    detail: "A program on one of your devices copied 23 saved logins in March. Stolen logins like these are often sold on.",
-    action: "Change those passwords first", sourceIds: ["s1"] },
-  { severity: "high", headline: "A coding test may be a trap",
-    detail: "A recruiter's project can hide software that steals passwords and wallets when you run it. A paid tasks offer on WhatsApp is the same pitch.",
+  { severity: "medium", headline: "Your saved logins are up for sale",
+    detail: "A program on one of your devices copied 23 saved logins in March. Criminals sell logs like these and try each password on other sites.",
+    action: "Change those passwords first, then turn on two step sign in", sourceIds: ["s1"] },
+  { severity: "high", headline: "Take home tests that steal your logins",
+    detail: "A friendly recruiter sends a coding test and asks you to run it on your laptop. Hidden code then copies your passwords and wallets; a paid tasks offer on WhatsApp is the same pitch.",
     sourceIds: ["s2", "s3", "s4"] },
-  { severity: "tip", headline: "Keep recruiter projects off your main computer",
-    detail: "Ask for an online editor instead.",
-    action: "Open it in a throwaway virtual machine", sourceIds: [] },
+  { severity: "tip", headline: "Keep strangers' code off your laptop",
+    detail: "Run any recruiter project somewhere you can throw away, so nothing it does can reach your real logins.",
+    action: "Ask for an online editor like GitHub Codespaces, or open it in a throwaway virtual machine", sourceIds: [] },
 ];

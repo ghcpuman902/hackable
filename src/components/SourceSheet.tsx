@@ -1,13 +1,13 @@
 "use client";
 
 import { ExternalLink, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ModalDialog } from "./ModalDialog";
 import type { SourceGroup } from "@/lib/report-sources";
 import "./demo-notice-dialog.css";
 import "./source-sheet.css";
 
-export function SourceSheet({ group }: { group: SourceGroup }) {
+export function SourceSheet({ group, icon }: { group: SourceGroup; icon?: ReactNode }) {
   const [shown, setShown] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const close = () => {
@@ -15,7 +15,7 @@ export function SourceSheet({ group }: { group: SourceGroup }) {
     requestAnimationFrame(() => opener.current?.focus());
   };
   return <>
-    <button ref={opener} type="button" className="source-sheet-open" onClick={() => setShown(true)}>{group.label}</button>
+    <button ref={opener} type="button" className="source-sheet-open" onClick={() => setShown(true)}>{icon}{group.label}</button>
     <ModalDialog shown={shown} onClose={close} titleId={`source-sheet-${group.id}`} className="demo-notice source-sheet">
       <div className="demo-notice-panel source-sheet-panel">
         <button type="button" className="demo-notice-close" aria-label="Close" onClick={close}><X size={20} aria-hidden="true" /></button>

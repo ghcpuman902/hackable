@@ -4,6 +4,7 @@
    schema, the checks every answer must pass, and the deterministic findings used whenever pass two is missing or fails. */
 import { z } from "zod";
 import { parseReport } from "./report-md";
+import { sameUrl } from "./report-refs";
 
 export const SEVERITIES = ["high", "medium", "low", "tip"] as const;
 export type Severity = (typeof SEVERITIES)[number];
@@ -43,7 +44,7 @@ export function factsFrom(markdown: string): Facts {
   const { blocks } = parseReport(markdown);
   const sources: FactSource[] = [];
   const idOf = (url: string, label: string) => {
-    let s = sources.find((x) => x.url === url);
+    let s = sources.find((x) => sameUrl(x.url, url));
     if (!s) sources.push((s = { id: `s${sources.length + 1}`, label, url }));
     return s.id;
   };

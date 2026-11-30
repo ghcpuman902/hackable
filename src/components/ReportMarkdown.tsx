@@ -9,6 +9,11 @@ import { parseReport } from "@/lib/report-md";
 import { shownRefs, type ShownRef } from "@/lib/report-refs";
 import { NebiusCredit } from "./Credits";
 import { SourceSheet } from "./SourceSheet";
+import { Lucide } from "./icons";
+import { BRAND_BG, BrandIcon } from "./brand-icons";
+import { logoFor } from "@/lib/source-logo";
+import type { GravatarPreview } from "@/lib/synthetic";
+import type { CSSProperties } from "react";
 import type { SourceGroup } from "@/lib/report-sources";
 import "./report-markdown.css";
 
@@ -64,30 +69,65 @@ const components: Components = {
   },
 };
 
-/* One reference: a source sheet opens in place, our own pages stay in this tab, sources open in a new one. */
-function RefLink({ r, sourceGroups, className }: { r: ShownRef; sourceGroups: SourceGroup[]; className?: string }) {
-  const group = r.url.startsWith("source-sheet:") ? sourceGroups.find((g) => `source-sheet:${g.id}` === r.url) : undefined;
-  if (group) return <SourceSheet group={group} />;
-  return r.internal ? <a className={className} href={r.url}>{r.label}</a> : <a className={className} href={r.url} target="_blank" rel="noopener noreferrer">{r.label}</a>;
+/* A source's logo: the service's own mark, a glyph for our pages, or the site's favicon through /api/icon. */
+function SourceLogo({ url }: { url: string }) {
+  const l = logoFor(url);
+  if ("brand" in l) return <span className="src-logo br" style={{ "--c": BRAND_BG[l.brand] } as CSSProperties} aria-hidden="true"><BrandIcon name={l.brand} /></span>;
+  // eslint-disable-next-line @next/next/no-img-element -- a 16px logo, no optimisation needed
+  if ("src" in l) return <img className="src-logo" src={l.src} alt="" width={16} height={16} loading="lazy" />;
+  return <span className="src-logo gl" aria-hidden="true"><Lucide name={l.glyph} w={2.25} /></span>;
 }
 
-const SEVERITY: Record<Severity, { Icon: typeof Info; cls: string }> = {
-  high: { Icon: ShieldAlert, cls: "high" }, medium: { Icon: TriangleAlert, cls: "medium" },
-  low: { Icon: Info, cls: "low" }, tip: { Icon: Lightbulb, cls: "tip" },
+/* One reference, with its logo: a source sheet opens in place, our own pages stay in this tab, sources open in a new one. */
+function RefLink({ r, sourceGroups, className }: { r: ShownRef; sourceGroups: SourceGroup[]; className?: string }) {
+  const group = r.url.startsWith("source-sheet:") ? sourceGroups.find((g) => `source-sheet:${g.id}` === r.url) : undefined;
+  const logo = <SourceLogo url={r.url} />;
+  if (group) return <SourceSheet group={group} icon={logo} />;
+  return r.internal ? <a className={className} href={r.url}>{logo}{r.label}</a> : <a className={className} href={r.url} target="_blank" rel="noopener noreferrer">{logo}{r.label}</a>;
+}
+
+/* What the public Gravatar profile shows: photo, name, place, bio and linked accounts, linking to the profile. */
+function GravatarCard({ g }: { g: GravatarPreview }) {
+  const avatar = g.avatar ? `/api/icon?avatar=${encodeURIComponent(g.avatar.replace(/\?.*$/, "") + "?s=96&d=404")}` : null;
+  return (
+    <div className="gv">
+      <p className="gv-cap"><SourceLogo url="https://gravatar.com/" />{g.url ? <a href={g.url} target="_blank" rel="noopener noreferrer">Your public Gravatar profile</a> : "Your public Gravatar profile"}</p>
+      <div className="gv-top">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small proxied photo */}
+        {avatar ? <img className="gv-av" src={avatar} alt="" width={44} height={44} /> : <span className="gv-av none" aria-hidden="true"><BrandIcon name="gravatar" /></span>}
+        <div className="gv-who">
+          <b>{g.name ?? "Gravatar profile"}</b>
+          <span>{[g.location, g.url && g.url.replace(/^https:\/\/(www\.)?/, "")].filter(Boolean).join(" · ")}</span>
+        </div>
+      </div>
+      {g.bio && <p className="gv-bio">{g.bio}</p>}
+      {g.accounts.length > 0 && (
+        <ul className="gv-acc" aria-label="Linked accounts">
+          {g.accounts.map((a, i) => <li key={i}>{a.url ? <a href={a.url} target="_blank" rel="noopener noreferrer"><SourceLogo url={a.url} />{a.label}</a> : <span>{a.label}</span>}</li>)}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/* Each severity's big glyph (an alarm, a warning, a bulb, an info mark) and its accent class. */
+const SEVERITY: Record<Severity, { glyph: string; cls: string }> = {
+  high: { glyph: "siren", cls: "high" }, medium: { glyph: "triangle-alert", cls: "medium" },
+  low: { glyph: "info", cls: "low" }, tip: { glyph: "lightbulb", cls: "tip" },
 };
 
-/* A finding: a soft tinted tile for its severity, a short bold headline, one or two lighter sentences, the action set
-   apart in its own white box, and the sources as small pills, all inside one card in the shared card style. */
-function FindingCard({ f, sources, sourceGroups }: { f: Finding; sources: FactSource[]; sourceGroups: SourceGroup[] }) {
-  const { Icon, cls } = SEVERITY[f.severity];
+/* A finding: everything left aligned in one card in the shared card style. A short bold headline, one or two lighter
+   sentences, the action set apart in its own white box, and the sources as small pills. Severity is a large glyph in
+   its accent colour with a white fill, floating up from the bottom right corner and clipped by the card, behind the text. */
+function FindingCard({ f, sources, sourceGroups, gravatar }: { f: Finding; sources: FactSource[]; sourceGroups: SourceGroup[]; gravatar?: GravatarPreview }) {
+  const { glyph, cls } = SEVERITY[f.severity];
   const refs = shownRefs(f.sourceIds.map((id) => sources.find((s) => s.id === id)).filter((s): s is FactSource => !!s));
   return (
     <aside className={`fc mk-card fc-${cls}`}>
-      <div className="fc-top">
-        <span className="fc-tile" aria-hidden="true"><Icon size={16} strokeWidth={2.25} /></span>
-        <h3 className="fc-h">{f.headline}</h3>
-      </div>
+      <span className="fc-glyph" aria-hidden="true"><Lucide name={glyph} w={1.75} fill /></span>
+      <h3 className="fc-h">{f.headline}</h3>
       {f.detail && <p className="fc-d">{f.detail}</p>}
+      {gravatar && <GravatarCard g={gravatar} />}
       {f.action && <p className="fc-a"><ArrowRight aria-hidden size={16} strokeWidth={2.25} /><span>{f.action}</span></p>}
       {refs.length > 0 && (
         <ul className="fc-src" aria-label="Sources">
@@ -101,18 +141,25 @@ function FindingCard({ f, sources, sourceGroups }: { f: Finding; sources: FactSo
 /* Each blank line separated block is one group: the block, then its references under it, outside the card. */
 /* findings: pass two's typed cards (findings.ts). They are checked again against this markdown; without them, or if they
    no longer fit, every card is laid out from the markdown itself, so the design is the same either way. */
-export default function ReportMarkdown({ markdown, credit = false, sourceGroups = [], findings }: { markdown: string; credit?: boolean; sourceGroups?: SourceGroup[]; findings?: unknown }) {
+/* gravatar: the public profile the scan found; its preview shows in the first card that cites the Gravatar profile. */
+export default function ReportMarkdown({ markdown, credit = false, sourceGroups = [], findings, gravatar }: { markdown: string; credit?: boolean; sourceGroups?: SourceGroup[]; findings?: unknown; gravatar?: GravatarPreview }) {
   const blocks = parseReport(markdown).blocks;
   const laid = findingsFor(markdown, findings);
+  const isGravatar = (url = "") => /^https:\/\/([\w-]+\.)?gravatar\.com\//i.test(url);
+  const cited = laid.findings.findIndex((f) => f.sourceIds.some((id) => isGravatar(laid.sources.find((x) => x.id === id)?.url)));
+  const gravatarAt = !gravatar ? -1 : cited >= 0 ? cited : laid.findings.findIndex((f) => /gravatar/i.test(`${f.headline} ${f.detail}`));
   let card = 0;
   const groups = blocks.map((b) => ({ clean: b.markdown, refs: shownRefs(b.refs) }));
   /* The Nebius credit closes the first section: the lead line and the paragraph under it, or the lead alone. */
   const creditAt = credit && groups.length ? (blocks[1]?.kind === "para" && !blocks[0].markdown.startsWith(">") ? 1 : 0) : -1;
+  /* No card is about the Gravatar profile: its preview goes under the paragraph that cites it, else under the opening section. */
+  const citedPara = groups.findIndex((g, i) => blocks[i].kind !== "card" && g.refs.some((r) => isGravatar(r.url)));
+  const gravatarPara = !gravatar || gravatarAt >= 0 ? -1 : citedPara >= 0 ? citedPara : Math.max(creditAt, 0);
   return (
     <div className="rm">
       {groups.map((g, i) => blocks[i].kind === "card" && laid.findings[card] ? (
         <div className="rm-group" key={i}>
-          <FindingCard f={laid.findings[card++]} sources={laid.sources} sourceGroups={sourceGroups} />
+          <FindingCard f={laid.findings[card]} sources={laid.sources} sourceGroups={sourceGroups} gravatar={card++ === gravatarAt ? gravatar : undefined} />
           {i === creditAt && <NebiusCredit />}
         </div>
       ) : (
@@ -131,6 +178,7 @@ export default function ReportMarkdown({ markdown, credit = false, sourceGroups 
               ))}
             </div>
           )}
+          {i === gravatarPara && gravatar && <GravatarCard g={gravatar} />}
           {i === creditAt && <NebiusCredit />}
         </div>
       ))}

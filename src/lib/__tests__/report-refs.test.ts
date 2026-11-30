@@ -25,6 +25,15 @@ describe("shownRefs", () => {
     ]);
     expect(refs).toEqual([{ url: "/patterns#contagious-interview", label: PATTERNS["contagious-interview"].name, internal: true }]);
   });
+  it("merges two links to the same page, whatever their case or trailing slash", () => {
+    const refs = shownRefs([
+      { url: "https://github.com/AlexChen", label: "GitHub" },
+      { url: "https://www.github.com/alexchen/", label: "GitHub" },
+      { url: "https://news.ycombinator.com/user?id=alexchen", label: "Hacker News" },
+    ]);
+    expect(refs.map((r) => r.label)).toEqual(["GitHub", "Hacker News"]);
+    expect(refs[0].url).toBe("https://github.com/AlexChen");
+  });
   it("shortens a long label to the site name", () => {
     expect(shownRefs([{ url: "https://www.example.com/a", label: "A label that is far too long to sit here" }])[0].label).toBe("example.com");
     expect(shownRefs([{ url: "https://x.com/tim_cook", label: "@tim_cook" }])[0].label).toBe("@tim_cook");

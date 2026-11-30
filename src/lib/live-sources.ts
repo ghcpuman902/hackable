@@ -22,7 +22,7 @@ import { z } from "zod";
 import { detect, tokenize } from "./chips";
 import { pivotValue, type Pivot } from "./pivots";
 import { verifyWebResults, type WebResult } from "./verify-web";
-import type { Facts, ScanResult, ScanTool } from "./synthetic";
+import type { GravatarPreview, Facts, ScanResult, ScanTool } from "./synthetic";
 
 const TIMEOUT_MS = 4000;
 const UA = "innovators-guild-retail-ai/0.1 (local hackathon demo)";
@@ -83,8 +83,15 @@ async function leakCheckEmail(email: string, signal: AbortSignal): Promise<Leaks
 /* ---- Hudson Rock Cavalier free OSINT: infostealer logs by email or username ---- */
 type HudsonReply = { message?: string; stealers?: { date_compromised?: string; operating_system?: string }[] };
 
+/* The exact searches, as links (Facts.lookups). Hudson Rock, LeakCheck and XposedOrNot answer the same lookup the
+   check made; Have I Been Pwned deep links to its search for that account. */
+const hudsonUrl = (kind: "email" | "username", value: string) => `https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-${kind}?${kind}=${encodeURIComponent(value)}`;
+const leakCheckLookup = (email: string) => ({ label: "LeakCheck", url: `https://leakcheck.io/api/public?check=${encodeURIComponent(email)}` });
+const xonLookup = (email: string) => ({ label: "XposedOrNot", url: `https://api.xposedornot.com/v1/check-email/${encodeURIComponent(email)}` });
+const hibpLookup = (email: string) => ({ label: "Have I Been Pwned", url: `https://haveibeenpwned.com/account/${encodeURIComponent(email)}` });
+
 async function hudson(kind: "email" | "username", value: string, signal: AbortSignal) {
-  const url = `https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-${kind}?${kind}=${encodeURIComponent(value)}`;
+  const url = hudsonUrl(kind, value);
   const { status, data } = await getJson<HudsonReply>(url, signal);
   if (!data || !Array.isArray(data.stealers)) throw new Error(`Hudson Rock HTTP ${status}${data?.message ? `: ${data.message}` : ""}`);
   return data.stealers.map((s) => s.date_compromised?.slice(0, 10) ?? "unknown date");
@@ -217,7 +224,7 @@ const RUNNERS: Partial<Record<ScanTool, Runner>> = {
     if (!n) return noFindings("No leaks found", "LeakCheck found no records");
     return { found: pw ? `Found: passwords in ${n} leaks` : `Found: ${plural(n, "leak")}`, hit: true, source: "live",
       detail: `LeakCheck: ${plural(n, "record")}; fields: ${fields.join(", ") || "none listed"}`,
-      facts: { passwords: pw, breaches: leaks.flatMap((l) => l.sources) } };
+      facts: { passwords: pw, breaches: leaks.flatMap((l) => l.sources), lookups: ids.emails.map(leakCheckLookup) } };
   },
   hibpTest: async (ids, signal, once) => {
     if (!ids.emails.length) return skipped("No email in the query", "No email to check");
@@ -263,7 +270,9 @@ const RUNNERS: Partial<Record<ScanTool, Runner>> = {
     if (!checked.length) throw new Error(failed.join("; ") || "No breach source answered");
 
     const detail = `${counts.join("; ")}; merged ${merged.length}${failed.length ? `; could not check ${failed.join(", ")}` : ""}`;
-    const facts: Facts = { breaches: merged, pastes, checked };
+    /* The same searches, as pages to open: HIBP for the cached test emails, LeakCheck and XposedOrNot for every email. */
+    const lookups = [...presets.map(hibpLookup), ...(leaks.some(Boolean) ? ids.emails.map(leakCheckLookup) : []), ...xon.map((r) => xonLookup(r.e))];
+    const facts: Facts = { breaches: merged, pastes, checked, lookups };
     return merged.length
       ? { found: `Found: ${plural(merged.length, "breach", "breaches")}`, hit: true, source: "live", detail, facts }
       : noFindings("No breaches found", detail, facts);
@@ -281,9 +290,10 @@ const RUNNERS: Partial<Record<ScanTool, Runner>> = {
     });
     const hr = devices === null ? "Hudson Rock: could not check"
       : devices.length ? `Hudson Rock: compromised ${list(devices)}` : `Hudson Rock: no infected device found for ${plural(q.length, "identifier")}`;
-    if (devices?.length) return { found: `Found: ${plural(devices.length, "infected device")}`, hit: true, source: "live", detail: hr, facts: { devices, stealerLists: lists } };
+    const lookups = q.map(([k, v]) => ({ label: "Hudson Rock", url: hudsonUrl(k, v) }));
+    if (devices?.length) return { found: `Found: ${plural(devices.length, "infected device")}`, hit: true, source: "live", detail: hr, facts: { devices, stealerLists: lists, lookups } };
     if (lists.length) return { found: "Found in a stealer log list", hit: true, source: "live", detail: `${checkedOn(cache?.source)}: ${list(lists)}; ${hr}`,
-      facts: { devices: [], stealerLists: lists, noDevice: devices !== null } };
+      facts: { devices: [], stealerLists: lists, noDevice: devices !== null, lookups: [...presets.map(hibpLookup), ...lookups] } };
     return noFindings("No stealer logs found", hr);
   },
   github: async (ids, signal, once) => {
@@ -373,13 +383,17 @@ type Profile = { site: string; linked?: string[]; url?: string } | null;
 const gravatarProfile = z.object({
   display_name: z.string().nullish(),
   profile_url: z.string().nullish(),
+  avatar_url: z.string().nullish(),
+  description: z.string().nullish(),
+  location: z.string().nullish(),
   verified_accounts: z.array(z.object({
     service_label: z.string().optional(),
     service_type: z.string().optional(),
     url: z.string().optional(),
   })).default([]),
 });
-type Gravatar = NonNullable<Profile> & { name?: string; handle?: string };
+type Gravatar = NonNullable<Profile> & { name?: string; handle?: string; preview?: GravatarPreview };
+const httpsOnly = (u?: string | null) => (u && /^https:\/\/[^\s<>"]+$/.test(u) ? u : undefined);
 
 async function gravatar(email: string, signal: AbortSignal): Promise<Gravatar | null> {
   const hash = createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
@@ -398,6 +412,13 @@ async function gravatar(email: string, signal: AbortSignal): Promise<Gravatar | 
     name: profile.display_name ?? undefined,
     handle: linkedHandle ?? (slug && !autoSlug(slug) ? slug : undefined),
     url: slug ? profile.profile_url ?? undefined : undefined,
+    /* The public profile as the report previews it: photo, name, bio, place and linked accounts. */
+    preview: {
+      url: httpsOnly(profile.profile_url), avatar: httpsOnly(profile.avatar_url),
+      name: profile.display_name?.trim() || undefined, bio: profile.description?.trim().slice(0, 240) || undefined,
+      location: profile.location?.trim() || undefined,
+      accounts: profile.verified_accounts.map((a) => ({ label: a.service_label || a.service_type || "", url: httpsOnly(a.url) })).filter((a) => a.label).slice(0, 8),
+    },
   };
 }
 
@@ -430,7 +451,8 @@ function profiles(kind: "social" | "forum", checks: PromiseSettledResult<Profile
   const linked = [...new Set(found.flatMap((p) => p.linked ?? []))];
   const note = failed.length ? `; could not check ${failed.join(", ")}` : "";
   const urls = found.flatMap((p) => (p.url ? [p.url] : []));
-  const facts = { profiles: sites, linked, username: user, ...(urls.length ? { urls } : {}) };
+  const gravatar = found.find((p): p is Gravatar => p.site === "Gravatar" && "preview" in p)?.preview;
+  const facts = { profiles: sites, linked, username: user, ...(urls.length ? { urls } : {}), ...(gravatar ? { gravatar } : {}) };
   if (!sites.length) return noFindings(kind === "forum" ? "No forum profiles found" : "No public profiles found", `None found${note}`, facts);
   return { found: `Found: ${sites.join(", ")}`, hit: sites.includes("Gravatar"), source: "live",
     detail: `${sites.join(", ")}${linked.length ? ` (linked: ${linked.join(", ")})` : ""}${note}`, facts };

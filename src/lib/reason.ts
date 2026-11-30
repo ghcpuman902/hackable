@@ -17,7 +17,8 @@ const SYSTEM = `You write a short privacy report to one person, from the raw res
 Output plain GitHub flavoured markdown only, with NO headings at all.
 - The first sentence is bold and gives the person a short type name that starts with "The", then a colon and what the results show about them, as in the sample reports ("You are The Open Builder: ..."). Base the type on what the results found, never on how valuable a target they are.
 - Cards are ONLY GitHub alerts: "> [!WARNING]" for a leak, "> [!CAUTION]" for a scam pattern that fits, "> [!TIP]" for the one thing to learn, "> [!NOTE]" for a detail.
-- Each card is one bold sentence, then at most 2 plain sentences. No links and no source line inside cards or paragraphs.
+- Each card is one bold hook sentence that names what happens to the reader in at most 8 words, like a headline ("**Take home tests that steal your logins.**"), then at most 2 plain sentences: first what it means for them, then how it happens, concretely. No links and no source line inside cards or paragraphs.
+- The TIP gives one concrete step with a real example, such as signing up with yourname+shop@gmail.com, or a Hide My Email or SimpleLogin alias, or opening unknown code in a throwaway virtual machine.
 - References are footnote markers such as [^1] placed straight after the claim they support, in cards or paragraphs. Put the definitions at the very end, one per line, as [^1]: [Label](url). Use a marker only when a definition exists.
 - At most 3 cards, and the TIP is always one of them. Up to 3 loose paragraphs, alternating bold and plain.
 - Write no tag line. The tags are added afterwards from the checks.

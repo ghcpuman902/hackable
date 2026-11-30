@@ -48,10 +48,11 @@ export const startList = (res: SugRes): SugList =>
   ({ rows: fresh([], interleave(res.groups)), failed: res.groups.filter((g) => g.failed).map((g) => g.cat), page: res.page, more: res.more, done: false });
 
 /* The next page joins the end. The server answers with every row found so far, possibly in a new order or missing
-   some; only rows not listed yet are added. Nothing new means done. */
+   some; only rows not listed yet are added. Nothing new, or the last page, means done: the list ends with
+   "No more results found" instead of a Show more that would find nothing. */
 export function appendPage(list: SugList, next: SugRes): SugList {
   const add = fresh(list.rows, interleave(next.groups));
-  return { ...list, rows: [...list.rows, ...add], page: next.page, more: next.more && add.length > 0, done: add.length === 0 };
+  return { ...list, rows: [...list.rows, ...add], page: next.page, more: next.more && add.length > 0, done: add.length === 0 || !next.more };
 }
 
 /* What Show more does: reveal rows already fetched, or ask for the next page when every fetched row is showing. */
@@ -61,6 +62,11 @@ export function nextStep(shown: number, total: number, page: number, more: boole
   if (more && page < pages) return { fetch: page + 1 };
   return null;
 }
+
+/* Rows showing after a fetched page: every new row shows straight away (up to a page more), so a press of Show more
+   that found something never looks like it found nothing. Nothing new keeps the count. */
+export const shownAfterFetch = (shown: number, before: number, after: number, size: number) =>
+  after > before ? Math.max(shown, before) + size : shown;
 
 /* What Add all adds: every visible addable row, in order, once. */
 export const toAdd = (opts: Opt[]) => [...new Set(opts.filter(addable).map((o) => o.value))];

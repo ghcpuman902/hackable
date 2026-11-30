@@ -19,7 +19,7 @@ import PatternCards from "./PatternCards";
 import EmptyResult, { ScanFailed } from "./EmptyResult";
 import { scanFailed } from "@/lib/scan-outcome";
 import { chipsFromSearch, historyMode, scanSearch } from "@/lib/scan-url";
-import { dedupePivots, type Pivot } from "@/lib/pivots";
+import { akaFrom, dedupePivots, type Pivot } from "@/lib/pivots";
 import LandingBadge from "./LandingBadge";
 
 /* The one lesson shown when no check found a risk. */
@@ -36,7 +36,7 @@ import { DemoNoticeProvider } from "./DemoNoticeDialog";
 import { DEMO_REPORT, PRESET_REPORTS } from "@/lib/preset-reports";
 import { PRESETS, presetFor } from "@/lib/presets";
 import { CAT_PREFIX, isNameQuery, normUrl, prefixOf, SITES, sitesFor, SUG_MIN, SUG_PAGE, SUG_PAGES, type SugCat, type SugExtra, type SugRes } from "@/lib/suggest";
-import { appendPage, nextStep, startList, toAdd, withActions, type Opt, type SugList } from "@/lib/suggest-list";
+import { appendPage, nextStep, shownAfterFetch, startList, toAdd, withActions, type Opt, type SugList } from "@/lib/suggest-list";
 import type { PublicEmail } from "@/lib/public-email";
 import { sourceHost } from "@/lib/public-email";
 import { Suggest } from "./Suggest";
@@ -256,7 +256,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
       .then((next) => {
         const grown = appendPage(list, next);
         setListBy((m) => ({ ...m, [key]: grown }));
-        if (!grown.done) setShownBy((m) => ({ ...m, [key]: shown + SUG_PAGE }));
+        setShownBy((m) => ({ ...m, [key]: shownAfterFetch(shown, list.rows.length, grown.rows.length, SUG_PAGE) }));
       })
       .catch(() => setListBy((m) => ({ ...m, [key]: { ...list, more: false, done: true } })))
       .finally(() => setMoreFor(null));
@@ -568,9 +568,12 @@ function SearchFlowInner({ live }: { live: boolean }) {
   /* First thing in the report: who this is about and what the checks found, as icons, before any prose. */
   const hits = fan.filter((c) => states[c.tool] === "hit");
   const first = preset ? preset.name.split(" ")[0] : demo || !live ? "Jane" : who === "there" ? null : who;
+  /* Other names, handles and emails the scan found: one aka line in the summary rather than chips above it. */
+  const aka = live && !quick ? akaFrom(pivots, scanned.map((c) => c.label), outputs.social?.facts?.gravatar?.name) : [];
   const summary = (
     <section key="sum" className="sum">
       <h2>{first ? `${first}, ` : ""}{hits.length ? `${hits.length} of ${fan.length} checks found something.` : `none of ${fan.length} checks found anything.`}</h2>
+      {aka.length > 0 && <p className="sum-aka">aka {aka.join(", ")}</p>}
       {hits.length > 0 && <ul className="sum-row">
         {hits.map((c) => <li key={c.tool}><Logo card={c} /><span>{(found[c.tool] ?? c.title).replace(/^(Found|Watch for):\s*/i, "")}</span></li>)}
       </ul>}
@@ -602,7 +605,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
     mdNow === null
       ? <p key="writing" className="sum-writing" role="status">Reading what we found…</p>
       /* The tag line is built from the flags, as for presets, so Nemotron's own tags never decide it. */
-      : <ReportMarkdown key="md" markdown={withTagLine(mdNow, tagsFor(liveProfile, flags))} findings={liveMd?.findings} credit sourceGroups={sourceGroupsFrom(outputs)} />,
+      : <ReportMarkdown key="md" markdown={withTagLine(mdNow, tagsFor(liveProfile, flags))} findings={liveMd?.findings} gravatar={outputs.social?.facts?.gravatar} credit sourceGroups={sourceGroupsFrom(outputs)} />,
     mdNow ? <PatternCards key="pcards" ids={patterns} /> : null,
     <TavilyCredit key="tav" />,
     <SubscribeCard key="sub" />,
@@ -736,7 +739,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
         </div>
       </div>
       <ScanRows fan={fan} states={running ? states : undefined} found={found}
-        pivots={pivots} showPivots={running && live && !quick} />
+        pivots={pivots} showPivots={busy && live && !quick} />
       <div className="app results-area">
         {done && <div className="report" id="report">{report.map((el, i) => <div key={i} className="rise" style={rise(i)}>{el}</div>)}</div>}
       </div>

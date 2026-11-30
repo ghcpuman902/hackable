@@ -15,6 +15,12 @@ export type ShownRef = { url: string; label: string; internal: boolean };
 const LABEL_MAX = 28;
 export const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } };
 
+/* Two links to the same page (github.com/AlexChen and https://www.github.com/alexchen/) are one reference. */
+export const sameUrl = (a: string, b: string) => {
+  const k = (u: string) => u.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[/#?]+$/, "");
+  return k(a) === k(b);
+};
+
 /* A source that belongs to a scam pattern folds into one reference to that pattern's card on /patterns.
    A long label shows as the site name, unless two references in the block would then read the same. */
 export function shownRefs(refs: { url: string; label: string }[]): ShownRef[] {
@@ -23,7 +29,7 @@ export function shownRefs(refs: { url: string; label: string }[]): ShownRef[] {
     const p = PATTERN_BY_SOURCE.get(r.url);
     /* A link to one of our own pages (the picked pattern on /patterns) stays internal. */
     const ref = p ? { url: `/patterns#${p.id}`, label: p.name, internal: true } : { url: r.url, label: r.label, internal: r.url.startsWith("/") };
-    if (!out.some((o) => o.url === ref.url)) out.push(ref);
+    if (!out.some((o) => sameUrl(o.url, ref.url))) out.push(ref);
   }
   const short = (r: ShownRef) => (r.internal || r.label.length <= LABEL_MAX ? r.label : host(r.url));
   return out.map((r, _, all) => {

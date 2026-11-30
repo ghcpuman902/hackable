@@ -2,7 +2,8 @@
    Every card (the bold summary, WARNING, CAUTION, TIP, NOTE) ends up with at least one link from what the checks
    actually found: GitHub profile, repo and commit pages, the Gravatar profile, LinkedIn and Tavily result pages, news
    articles behind a flag, or the page of the breach or stealer log service that answered. Nothing here makes up a URL:
-   finding URLs are copied from the results, and the service pages are the fixed home pages below.
+   finding URLs are copied from the results, service links are the exact lookups each check made (Facts.lookups), and
+   the fixed home pages below are only a fallback.
    The CAUTION card also links the first picked pattern on /patterns. The model's own footnotes are never relied on. */
 import type { FlagHit } from "./flags";
 import type { Signal } from "../data/pattern-catalogue";
@@ -54,17 +55,25 @@ export function evidenceFrom(findings: Findings, flags: readonly FlagHit[] = [])
     for (const u of f.urls ?? []) push(u, host(u), topic);
   }
   for (const u of live("linkedin")?.facts?.urls ?? []) push(u, "LinkedIn", "linkedin");
+  /* Breach and stealer log services: the exact lookup the check made (Facts.lookups), so the link shows the same answer;
+     the service's home page only when a check recorded no lookup. */
+  const lookup = (t: keyof Findings, service: keyof typeof SERVICE_PAGES, topic: Topic) => {
+    const home = SERVICE_PAGES[service];
+    const own = (live(t)?.facts?.lookups ?? []).filter((l) => l.label === home.label);
+    if (own.length) for (const l of own) push(l.url, own.length > 1 ? `${l.label}: ${decodeURIComponent(l.url.split(/[=/]/).pop() ?? "")}` : l.label, topic);
+    else push(home.url, home.label, topic);
+  };
   const stealer = live("hudsonRock");
-  if (stealer?.hit) push(SERVICE_PAGES.hudsonrock.url, SERVICE_PAGES.hudsonrock.label, "stealer");
+  if (stealer?.hit) lookup("hudsonRock", "hudsonrock", "stealer");
   const hibp = live("hibpTest");
   if (hibp?.hit) {
     const checked = (hibp.facts?.checked ?? []).join(" ");
     const named = (hibp.facts?.breaches ?? []).length > 0;
-    if (/HIBP|Have I Been Pwned/i.test(checked) && named) push(SERVICE_PAGES.hibp.url, SERVICE_PAGES.hibp.label, "breach");
-    if (/XposedOrNot/i.test(checked)) push(SERVICE_PAGES.xposedornot.url, SERVICE_PAGES.xposedornot.label, "breach");
-    if (/LeakCheck/i.test(checked)) push(SERVICE_PAGES.leakcheck.url, SERVICE_PAGES.leakcheck.label, "breach");
+    if (/HIBP|Have I Been Pwned/i.test(checked) && named) lookup("hibpTest", "hibp", "breach");
+    if (/XposedOrNot/i.test(checked)) lookup("hibpTest", "xposedornot", "breach");
+    if (/LeakCheck/i.test(checked)) lookup("hibpTest", "leakcheck", "breach");
   }
-  if (live("leakCheck")?.hit) push(SERVICE_PAGES.leakcheck.url, SERVICE_PAGES.leakcheck.label, "breach");
+  if (live("leakCheck")?.hit) lookup("leakCheck", "leakcheck", "breach");
   /* A group opens the result sheet. One confirmed URL remains an ordinary link. */
   const group = sourceGroupsFrom(findings)[0];
   if (group) out.push({ url: `source-sheet:${group.id}`, label: group.label, topic: "web" });
