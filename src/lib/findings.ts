@@ -122,21 +122,50 @@ export function checkFindings(raw: unknown, facts: Facts): Check {
 
 const SEVERITY_OF: Record<string, Severity> = { CAUTION: "high", WARNING: "medium", NOTE: "low", TIP: "tip" };
 
-/* Pass two missing, slow or rejected: the same cards straight from the markdown, the bold sentence as the headline. */
-export function plainFindings(facts: Facts): Finding[] {
-  return facts.cards.map((c) => ({
-    severity: SEVERITY_OF[c.type] ?? "low",
-    headline: c.headline.replace(/[.!]+$/, "") || c.text,
-    detail: c.headline ? c.text : "",
-    sourceIds: c.sourceIds,
-  }));
+export const PLAIN_HEADLINE_WORDS = 8;
+const strip = (s: string) => s.replace(/[.!?]+$/, "").trim();
+const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const norm = (s: string) => strip(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/* A long bold sentence is split at its first comma, colon or semicolon when the part before it is a short headline on its
+   own (not a dangling "Because…" or "If…" clause); the rest opens the detail. Otherwise the sentence stays whole. */
+function shortHeadline(sentence: string): { headline: string; rest: string } {
+  const h = strip(sentence);
+  if (words(h) <= PLAIN_HEADLINE_WORDS) return { headline: h, rest: "" };
+  const m = h.match(/^(.+?)[,:;]\s+(.+)$/);
+  if (m && words(m[1]) >= 3 && words(m[1]) <= PLAIN_HEADLINE_WORDS && !/^(because|if|when|as|since|although|while|so)\b/i.test(m[1]))
+    return { headline: m[1], rest: cap(m[2].replace(/^(and|but|so)\s+/i, "")) + "." };
+  return { headline: h, rest: "" };
 }
 
-/* What the page shows: pass two's findings when they still check out against this markdown, else the plain ones.
+/* The detail never repeats the headline: a first sentence that is the headline again is dropped. */
+function withoutHeadline(text: string, headline: string): string {
+  const first = text.match(/^(.+?[.!?])(\s+|$)/);
+  if (first && norm(first[1]) === norm(headline)) return text.slice(first[0].length).trim();
+  if (norm(text) === norm(headline)) return "";
+  return text;
+}
+
+/* Pass two missing, slow or rejected: the same cards straight from the markdown, the bold sentence (shortened where it
+   has a natural break) as the headline, and the plain sentences as the detail, never repeating the headline. */
+export function plainFindings(facts: Facts): Finding[] {
+  return facts.cards.map((c) => {
+    const lead = c.headline || (c.text.match(/^(.+?[.!?])(\s|$)/)?.[1] ?? c.text);
+    const { headline, rest } = shortHeadline(lead);
+    const detail = withoutHeadline([rest, withoutHeadline(c.text, lead)].filter(Boolean).join(" "), headline);
+    return { severity: SEVERITY_OF[c.type] ?? "low", headline, detail, sourceIds: c.sourceIds };
+  });
+}
+
+/* Risks first, then the tip, whatever order the cards came in. Stable within each group. */
+export const tipLast = (fs: Finding[]) => [...fs.filter((f) => f.severity !== "tip"), ...fs.filter((f) => f.severity === "tip")];
+
+/* What the page shows: pass two's (or hand written) findings when they still check out against this markdown, else the plain ones.
    fromModel is the list the server sends (or the model's whole { findings } object). */
 export function findingsFor(markdown: string, fromModel?: unknown): { findings: Finding[]; sources: FactSource[]; by: "model" | "plain" } {
   const facts = factsFrom(markdown);
   const answer = Array.isArray(fromModel) ? { findings: fromModel } : fromModel;
   const checked = answer ? checkFindings(answer, facts) : null;
-  return checked?.ok ? { findings: checked.findings, sources: facts.sources, by: "model" } : { findings: plainFindings(facts), sources: facts.sources, by: "plain" };
+  /* The checks compare card by card in the markdown's order; only the layout then moves the tip after the risks. */
+  return checked?.ok ? { findings: tipLast(checked.findings), sources: facts.sources, by: "model" } : { findings: tipLast(plainFindings(facts)), sources: facts.sources, by: "plain" };
 }
