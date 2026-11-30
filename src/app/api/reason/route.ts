@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   try {
     const r = await buildLiveReport(raw);
     /* debug: why each pattern was picked. Never shown. */
-    return Response.json({ markdown: r.markdown, findings: r.findings, patterns: r.patterns, profile: r.profile, debug: { traits: r.traits, by: r.by, note: r.note, reasons: r.reasons } });
+    return Response.json({ markdown: r.markdown, findings: r.findings, patterns: r.patterns, profile: r.profile, debug: { traits: r.traits, by: r.by, note: r.note, reasons: r.reasons, format: r.formatNote } });
   } catch {
     return Response.json({ markdown: "", patterns: [] });
   }

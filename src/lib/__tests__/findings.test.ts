@@ -3,6 +3,7 @@ import { MockLanguageModelV4 } from "ai/test";
 import { britishise, checkFindings, factsFrom, findingsFor, findingSchema, plainFindings } from "../findings";
 import { formatFindings } from "../format-findings";
 import { DEMO_REPORT, PRESET_REPORTS } from "../preset-reports";
+import { withTagLine } from "../report-tags";
 
 const MD = DEMO_REPORT;
 const facts = factsFrom(MD);
@@ -83,6 +84,9 @@ describe("falling back", () => {
     expect(findingsFor(MD).by).toBe("plain");
     expect(findingsFor(MD, { findings: [] }).by).toBe("plain");
     expect(findingsFor(MD, good()).by).toBe("model");
+    /* The server sends the bare list; the tag line the page adds changes no card or source id. */
+    expect(findingsFor(MD, good().findings).by).toBe("model");
+    expect(findingsFor(withTagLine(MD, ["#Developer"]), good().findings).by).toBe("model");
     const plain = plainFindings(facts);
     expect(plain.length).toBe(facts.cards.length);
     expect(plain.find((f) => f.severity === "tip")).toBeTruthy();

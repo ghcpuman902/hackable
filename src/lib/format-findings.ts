@@ -5,7 +5,9 @@ import { generateText, NoObjectGeneratedError, Output, type LanguageModel } from
 import { nebiusModel } from "./reason";
 import { ACTION_MAX, checkFindings, DETAIL_MAX, factsFrom, HEADLINE_WORDS, looseFindings, type Facts, type Finding } from "./findings";
 
-export const FORMAT_MS = 6000;
+/* Qwen3 30B answers in about 4 to 7 seconds here; Nemotron Lightning answers in 1 but runs long and adds facts, so it fails the checks. */
+export const FORMAT_MS = 8000;
+const formatMs = () => Number(process.env.NEBIUS_FORMAT_MS) || FORMAT_MS;
 const FORMAT_DEFAULT_MODEL = "Qwen/Qwen3-30B-A3B-Instruct-2507";
 
 /* The one place that picks the pass two model. */
@@ -16,7 +18,7 @@ export function formatModel(): LanguageModel | null {
 export const FORMAT_INSTRUCTIONS = `You lay out the cards of a short privacy report. You get the cards as JSON, each with its kind, its headline, its text and the sources it may cite.
 For every card, in the same order, write one finding. Use only what that card says: never add a fact, a name, a number or a source.
 - severity: "tip" for the TIP card and only that card; "high" for a CAUTION card (a scam that fits); "medium" for a WARNING card (a leak); "low" for a NOTE card.
-- headline: the point in at most ${HEADLINE_WORDS} words, plain, no full stop.
+- headline: the point in at most ${HEADLINE_WORDS - 3} words (count them), plain, no full stop. Shorter than the card's own headline.
 - detail: one or two short sentences, at most ${DETAIL_MAX} characters, saying what it means for the reader. Write to "you".
 - action: one short step the reader can take, at most ${ACTION_MAX} characters, only if the card gives one. Otherwise leave it out.
 - sourceIds: ids from that card's own sources that back it, or an empty list.
@@ -36,25 +38,35 @@ const remember = (k: string, v: Finding[] | null) => {
   return v;
 };
 
+/* why: a short reason for the debug field when there are no findings. Never shown. */
+export type Formatted = { findings: Finding[] | null; why?: string };
+
 export async function formatFindings(markdown: string, model: LanguageModel | null = formatModel()): Promise<Finding[] | null> {
+  return (await formatFindingsDetailed(markdown, model)).findings;
+}
+
+export async function formatFindingsDetailed(markdown: string, model: LanguageModel | null = formatModel()): Promise<Formatted> {
   const facts = factsFrom(markdown);
-  if (!model || !facts.cards.length) return null;
-  if (cache.has(markdown)) return cache.get(markdown)!;
+  if (!model) return { findings: null, why: "no model" };
+  if (!facts.cards.length) return { findings: null, why: "no cards" };
+  if (cache.has(markdown)) return { findings: cache.get(markdown)!, why: "cached" };
   let raw: unknown = null;
+  const t0 = Date.now();
   try {
     const { output } = await generateText({
       model, instructions: FORMAT_INSTRUCTIONS, prompt: formatPrompt(facts),
       output: Output.object({ name: "Findings", schema: looseFindings }),
       temperature: 0, maxOutputTokens: 900, maxRetries: 0,
       providerOptions: { nebius: { chat_template_kwargs: { enable_thinking: false } } },
-      abortSignal: AbortSignal.timeout(FORMAT_MS),
+      abortSignal: AbortSignal.timeout(formatMs()),
     });
     raw = output;
   } catch (e) {
     /* A fenced or chatty answer still carries the object; anything else is a miss, which is not cached so a retry can work. */
-    if (!(NoObjectGeneratedError.isInstance(e) && e.text)) return null;
-    try { raw = JSON.parse(e.text.match(/\{[\s\S]*\}/)?.[0] ?? "null"); } catch { return null; }
+    const why = e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 200) : "error";
+    if (!(NoObjectGeneratedError.isInstance(e) && e.text)) return { findings: null, why };
+    try { raw = JSON.parse(e.text.match(/\{[\s\S]*\}/)?.[0] ?? "null"); } catch { return { findings: null, why }; }
   }
   const checked = checkFindings(raw, facts);
-  return remember(markdown, checked.ok ? checked.findings : null);
+  return { findings: remember(markdown, checked.ok ? checked.findings : null), why: `${checked.ok ? "ok" : `${checked.why}: ${JSON.stringify(raw).slice(0, 600)}`} in ${Date.now() - t0}ms` };
 }

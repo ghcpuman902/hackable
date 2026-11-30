@@ -132,9 +132,11 @@ export function plainFindings(facts: Facts): Finding[] {
   }));
 }
 
-/* What the page shows: pass two's findings when they still check out against this markdown, else the plain ones. */
+/* What the page shows: pass two's findings when they still check out against this markdown, else the plain ones.
+   fromModel is the list the server sends (or the model's whole { findings } object). */
 export function findingsFor(markdown: string, fromModel?: unknown): { findings: Finding[]; sources: FactSource[]; by: "model" | "plain" } {
   const facts = factsFrom(markdown);
-  const checked = fromModel ? checkFindings(fromModel, facts) : null;
+  const answer = Array.isArray(fromModel) ? { findings: fromModel } : fromModel;
+  const checked = answer ? checkFindings(answer, facts) : null;
   return checked?.ok ? { findings: checked.findings, sources: facts.sources, by: "model" } : { findings: plainFindings(facts), sources: facts.sources, by: "plain" };
 }
