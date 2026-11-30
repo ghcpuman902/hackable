@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { BRAND_BG, BrandIcon, type Brand } from "./brand-icons";
 import { Lucide } from "./icons";
 import { FAN, type FanCard, type ScanTool } from "@/lib/synthetic";
-import { D_FAR, D_NEAR, depths } from "@/lib/depth";
+import { layeredDepths, type Layer } from "@/lib/depth";
 import "./fan.css";
 
 export type CardState = "idle" | "checking" | "ok" | "hit";
@@ -59,12 +59,16 @@ const P: Piece[] = [
   ["icon", "key-round", 40, 48, 18, 0], ["icon", "bug", 70, 62, -10, 0], ["icon", "triangle-alert", 18, 58, 6, 0],
 ];
 
-/* Each piece's distance, drawn uniformly from a fixed seed, sets its size, blur and stacking (lib/depth). Seed 114
-   keeps the four phone cards and most desktop cards near the focal plane, so they read, with a few big blurred
-   pieces up front and small soft ones behind. */
-const DEPTH = depths(P.length, 114);
-/* Shadow strength by depth band, nearest strongest. */
-const band = (d: number) => (d < D_NEAR + (D_FAR - D_NEAR) / 3 ? 0 : d < D_NEAR + (2 * (D_FAR - D_NEAR)) / 3 ? 1 : 2);
+/* Three depth layers (lib/depth). Every card with text sits on the focal plane so it reads. Two icons sit in front,
+   big and very blurred, near the edges or the bottom: the siren at the right edge (desktop only) and the key low in the
+   scene (the one front piece on phones). Seven icons sit behind, small and slightly soft; the rest are in focus.
+   That is 20 of 29 pieces in focus. */
+const FRONT = new Set([14, 25]);
+const BACK = new Set([13, 16, 17, 21, 22, 27, 28]);
+const LAYER: Layer[] = P.map(([type], i) => type === "mock" ? "focus" : FRONT.has(i) ? "front" : BACK.has(i) ? "back" : "focus");
+const DEPTH = layeredDepths(LAYER, 114);
+/* Shadow strength: full for the in-focus and front pieces, light for the back ones. */
+const band = (layer: Layer) => (layer === "back" ? 2 : 0);
 
 const PHONE_DUR = 30;
 const CLS: Record<CardState, string> = { idle: "", checking: " chk", ok: " ok", hit: " bad" };
@@ -100,7 +104,7 @@ export function Fan({ fan = FAN, states, label }: {
         /* d: never on phones. pm: a phone check row that sits out of the phone scene. */
         const ph = m ? "" : card?.phone ? " pm" : " d";
         return (
-          <div key={i} className={`pc z${band(depth.d)}${ph}${card ? " ck" : ""}${CLS[s]}`} style={vars as CSSProperties}>
+          <div key={i} className={`pc z${band(depth.layer)}${ph}${card ? " ck" : ""}${CLS[s]}`} style={vars as CSSProperties}>
             <div className="art" aria-hidden="true">
               {type === "mock" ? MOCK[k] : <span className={"ic" + (i % 3 ? "" : " g")}>{L(k)}</span>}
             </div>
