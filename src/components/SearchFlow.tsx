@@ -85,7 +85,7 @@ const CHIP_ORDER = Array.from({ length: Math.max(PEOPLE.length, PRESETS.length) 
   ...(i < PRESETS.length ? [{ kind: "preset" as const, i }] : []),
 ]).flat();
 const PRELOAD_MS = 10 * 60 * 1000;
-const REASON_MS = 22_000;
+const REASON_MS = 28_000;
 
 const PROFILE_LABEL = Object.fromEntries(Object.entries(PROFILE_ID).map(([label, id]) => [id, label])) as Record<Exclude<ProfileId, "no-profile">, Profile>;
 /* The scoring with the deterministic classifier, for a live report the server did not write. */
@@ -353,18 +353,18 @@ function SearchFlowInner({ live }: { live: boolean }) {
 
   /* Live runs: the server picks the scam patterns (classifier, then deterministic scoring) and Nemotron writes the
      report about them; links to the findings are attached in code. "" means fall back to the rules report. */
-  const [liveMd, setLiveMd] = useState<{ key: string; md: string; patterns: PatternId[]; profile: Classification["profile"] } | null>(null);
+  const [liveMd, setLiveMd] = useState<{ key: string; md: string; findings?: unknown; patterns: PatternId[]; profile: Classification["profile"] } | null>(null);
   const liveHits = fan.filter((c) => states[c.tool] === "hit").length;
   const wantMd = done && live && !quick && !preset && liveHits > 0 && status !== "error";
   const outputsJson = wantMd ? JSON.stringify({ query: scanned.map((c) => c.label), findings: outputs, pivots, flags: flagHits, selfFlags }) : "";
   useEffect(() => {
     if (!outputsJson) return;
     let alive = true;
-    /* Longer than the server's classifier (4s) plus its model deadline (15s), so a slow model still gives the written report. */
-    type Reason = { markdown?: string; patterns?: PatternId[]; profile?: Classification["profile"] };
+    /* Longer than the server's classifier (4s), its model deadline (15s) and pass two (6s), so a slow model still gives the written report. */
+    type Reason = { markdown?: string; findings?: unknown; patterns?: PatternId[]; profile?: Classification["profile"] };
     fetch("/api/reason", { method: "POST", headers: { "content-type": "application/json" }, body: outputsJson, signal: AbortSignal.timeout(REASON_MS) })
       .then((r) => r.json() as Promise<Reason>).catch((): Reason => ({}))
-      .then((d) => { if (alive) setLiveMd({ key: outputsJson, md: d.markdown ?? "", patterns: d.patterns ?? [], profile: d.profile ?? "none" }); });
+      .then((d) => { if (alive) setLiveMd({ key: outputsJson, md: d.markdown ?? "", findings: d.findings ?? undefined, patterns: d.patterns ?? [], profile: d.profile ?? "none" }); });
     return () => { alive = false; };
   }, [outputsJson]);
   const mdNow = wantMd ? (liveMd?.key === outputsJson ? liveMd.md : null) : "";
@@ -586,20 +586,23 @@ function SearchFlowInner({ live }: { live: boolean }) {
       <PatternList key={"pats" + scanId} ids={patternsFor({ profile: preset.profile, flags: preset.flags })} who={preset.name.split(" ")[0]} open={showAll} />,
       <FinalSec key="final" both={false} />,
     ]),
+    <TavilyCredit key="tav" />,
     <SubscribeCard key="sub" />,
   ] : live && !demo && hits.length === 0 ? [
     /* Zero hits: never list web results, which are usually about someone else with the same name. */
     /* Says what was found and that no check turned up a risk, then one lesson at normal card size. */
     <EmptyResult key="empty" first={first} fan={fan} states={states} found={found} outputs={outputs} pivots={pivots} />,
     <ReportMarkdown key="safe" markdown={SAFE_ANYWAY} />,
+    <TavilyCredit key="tav" />,
     <SubscribeCard key="sub" />,
   ] : live && !demo && mdNow !== "" ? [
     summary,
     mdNow === null
       ? <p key="writing" className="sum-writing" role="status">Reading what we found…</p>
       /* The tag line is built from the flags, as for presets, so Nemotron's own tags never decide it. */
-      : <ReportMarkdown key="md" markdown={withTagLine(mdNow, tagsFor(liveProfile, flags))} credit sourceGroups={sourceGroupsFrom(outputs)} />,
+      : <ReportMarkdown key="md" markdown={withTagLine(mdNow, tagsFor(liveProfile, flags))} findings={liveMd?.findings} credit sourceGroups={sourceGroupsFrom(outputs)} />,
     mdNow ? <PatternCards key="pcards" ids={patterns} /> : null,
+    <TavilyCredit key="tav" />,
     <SubscribeCard key="sub" />,
   ] : live && !demo ? [
     summary,
@@ -609,6 +612,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
     <FinalSec key="final" both={patterns.includes("contagious-interview") && patterns.includes("email-bomb-fake-it-support")}
       rest={` The flood comes by email and the request comes by phone. ${(outputs.linkedin?.facts?.profiles?.length ?? 0) > 0
         ? "The recruiter writes on LinkedIn" : "The recruiter writes to the email in your commits"}, and the malware sits in a GitHub repo.`} />,
+    <TavilyCredit key="tav" />,
     <SubscribeCard key="sub" />,
   ] : [
     summary,
@@ -618,6 +622,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
       <PatternList key={"pats" + scanId} ids={[...new Set([...LEAD_PATTERNS, ...EXTRA_PATTERNS, ...patternsFor({ profile: null, flags: selfFlags })])]} max={2} open={showAll} />,
       <FinalSec key="final" />,
     ]),
+    <TavilyCredit key="tav" />,
     <SubscribeCard key="sub" />,
   ];
 
@@ -721,7 +726,8 @@ function SearchFlowInner({ live }: { live: boolean }) {
               <span className="slbl">Sources we check</span>
               <SourceRow />
             </div>
-            {running && !done ? <Searching /> : <TavilyCredit />}
+            {/* Searching while the checks run; once they finish, the Tavily credit moves to the end of the report. */}
+            {running && !done && <Searching />}
             <a className="pill report-link" href="#report" onClick={openReport} aria-hidden={reportSeen} tabIndex={reportSeen ? -1 : undefined}
               style={{ opacity: reportSeen ? 0 : undefined, visibility: reportSeen ? "hidden" : undefined, pointerEvents: reportSeen ? "none" : undefined, transition: still ? undefined : "opacity 200ms ease-out, visibility 0s linear 200ms" }}>Open the report</a>
           </div>

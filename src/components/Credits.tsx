@@ -3,7 +3,7 @@ import "./credits.css";
 
 /* Tavily's official full logo, unmodified, from https://tavily.com/brand (saved as public/brand/tavily-full.svg). */
 
-/* Shown on the search progress screen, in the place the "Sources we check" row takes before a search starts. */
+/* Shown at the end of a finished report, right above the subscribe card. */
 export function TavilyCredit() {
   return (
     <p className="tavily-credit">

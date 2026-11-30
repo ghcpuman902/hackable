@@ -3,9 +3,10 @@
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Info, Lightbulb, ShieldAlert, TriangleAlert } from "lucide-react";
+import { ArrowRight, Info, Lightbulb, ShieldAlert, TriangleAlert } from "lucide-react";
+import { findingsFor, type FactSource, type Finding, type Severity } from "@/lib/findings";
 import { parseReport } from "@/lib/report-md";
-import { shownRefs } from "@/lib/report-refs";
+import { shownRefs, type ShownRef } from "@/lib/report-refs";
 import { NebiusCredit } from "./Credits";
 import { SourceSheet } from "./SourceSheet";
 import type { SourceGroup } from "@/lib/report-sources";
@@ -63,15 +64,58 @@ const components: Components = {
   },
 };
 
+/* One reference: a source sheet opens in place, our own pages stay in this tab, sources open in a new one. */
+function RefLink({ r, sourceGroups, className }: { r: ShownRef; sourceGroups: SourceGroup[]; className?: string }) {
+  const group = r.url.startsWith("source-sheet:") ? sourceGroups.find((g) => `source-sheet:${g.id}` === r.url) : undefined;
+  if (group) return <SourceSheet group={group} />;
+  return r.internal ? <a className={className} href={r.url}>{r.label}</a> : <a className={className} href={r.url} target="_blank" rel="noopener noreferrer">{r.label}</a>;
+}
+
+const SEVERITY: Record<Severity, { Icon: typeof Info; cls: string }> = {
+  high: { Icon: ShieldAlert, cls: "high" }, medium: { Icon: TriangleAlert, cls: "medium" },
+  low: { Icon: Info, cls: "low" }, tip: { Icon: Lightbulb, cls: "tip" },
+};
+
+/* A finding: a soft tinted tile for its severity, a short bold headline, one or two lighter sentences, the action set
+   apart in its own white box, and the sources as small pills, all inside one card in the shared card style. */
+function FindingCard({ f, sources, sourceGroups }: { f: Finding; sources: FactSource[]; sourceGroups: SourceGroup[] }) {
+  const { Icon, cls } = SEVERITY[f.severity];
+  const refs = shownRefs(f.sourceIds.map((id) => sources.find((s) => s.id === id)).filter((s): s is FactSource => !!s));
+  return (
+    <aside className={`fc mk-card fc-${cls}`}>
+      <div className="fc-top">
+        <span className="fc-tile" aria-hidden="true"><Icon size={16} strokeWidth={2.25} /></span>
+        <h3 className="fc-h">{f.headline}</h3>
+      </div>
+      {f.detail && <p className="fc-d">{f.detail}</p>}
+      {f.action && <p className="fc-a"><ArrowRight aria-hidden size={16} strokeWidth={2.25} /><span>{f.action}</span></p>}
+      {refs.length > 0 && (
+        <ul className="fc-src" aria-label="Sources">
+          {refs.map((r, j) => <li key={`${r.url}-${j}`}><RefLink r={r} sourceGroups={sourceGroups} /></li>)}
+        </ul>
+      )}
+    </aside>
+  );
+}
+
 /* Each blank line separated block is one group: the block, then its references under it, outside the card. */
-export default function ReportMarkdown({ markdown, credit = false, sourceGroups = [] }: { markdown: string; credit?: boolean; sourceGroups?: SourceGroup[] }) {
+/* findings: pass two's typed cards (findings.ts). They are checked again against this markdown; without them, or if they
+   no longer fit, every card is laid out from the markdown itself, so the design is the same either way. */
+export default function ReportMarkdown({ markdown, credit = false, sourceGroups = [], findings }: { markdown: string; credit?: boolean; sourceGroups?: SourceGroup[]; findings?: unknown }) {
   const blocks = parseReport(markdown).blocks;
+  const laid = findingsFor(markdown, findings);
+  let card = 0;
   const groups = blocks.map((b) => ({ clean: b.markdown, refs: shownRefs(b.refs) }));
   /* The Nebius credit closes the first section: the lead line and the paragraph under it, or the lead alone. */
   const creditAt = credit && groups.length ? (blocks[1]?.kind === "para" && !blocks[0].markdown.startsWith(">") ? 1 : 0) : -1;
   return (
     <div className="rm">
-      {groups.map((g, i) => (
+      {groups.map((g, i) => blocks[i].kind === "card" && laid.findings[card] ? (
+        <div className="rm-group" key={i}>
+          <FindingCard f={laid.findings[card++]} sources={laid.sources} sourceGroups={sourceGroups} />
+          {i === creditAt && <NebiusCredit />}
+        </div>
+      ) : (
         <div className="rm-group" key={i}>
           <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>{g.clean}</ReactMarkdown>
           {g.refs.length > 0 && (
@@ -81,9 +125,7 @@ export default function ReportMarkdown({ markdown, credit = false, sourceGroups 
                   {j > 0 && " "}
                   <span className="rm-ref">
                   {j > 0 && "· "}
-                  {r.url.startsWith("source-sheet:") && sourceGroups.find((group) => `source-sheet:${group.id}` === r.url) ? <SourceSheet group={sourceGroups.find((group) => `source-sheet:${group.id}` === r.url)!} />
-                    : r.internal ? <a href={r.url}>{r.label}</a>
-                    : <a href={r.url} target="_blank" rel="noopener noreferrer">{r.label}</a>}
+                  <RefLink r={r} sourceGroups={sourceGroups} />
                   </span>
                 </Fragment>
               ))}

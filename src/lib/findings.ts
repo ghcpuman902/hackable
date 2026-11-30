@@ -1,0 +1,140 @@
+/* The second pass of a report. Pass one (reason.ts) writes markdown from the raw results: the facts, with their sources
+   as footnotes. Pass two (format-findings.ts) has a small model rewrite each card of that markdown into one typed
+   finding, which the page lays out as a designed card. This file is the pure half: the facts handed to pass two, the
+   schema, the checks every answer must pass, and the deterministic findings used whenever pass two is missing or fails. */
+import { z } from "zod";
+import { parseReport } from "./report-md";
+
+export const SEVERITIES = ["high", "medium", "low", "tip"] as const;
+export type Severity = (typeof SEVERITIES)[number];
+
+export const HEADLINE_MAX = 60;
+export const HEADLINE_WORDS = 10;
+export const DETAIL_MAX = 220;
+export const ACTION_MAX = 110;
+
+export const findingSchema = z.object({
+  severity: z.enum(SEVERITIES),
+  headline: z.string().min(3).max(HEADLINE_MAX),
+  detail: z.string().min(3).max(DETAIL_MAX),
+  action: z.string().min(3).max(ACTION_MAX).optional(),
+  sourceIds: z.array(z.string()).max(4),
+});
+export type Finding = z.infer<typeof findingSchema>;
+
+/* What the model may send back: loose, so a stray null or a missing list is tidied before the strict checks decide. */
+export const looseFindings = z.object({
+  findings: z.array(z.object({
+    severity: z.string(), headline: z.string(), detail: z.string(),
+    action: z.string().nullish(), sourceIds: z.array(z.union([z.string(), z.number()])).nullish(),
+  })),
+});
+
+export type FactSource = { id: string; label: string; url: string };
+export type FactCard = { type: string; headline: string; text: string; sourceIds: string[] };
+export type Facts = { cards: FactCard[]; sources: FactSource[] };
+
+/* Markdown to plain words: chips and links keep their label, bold marks go. */
+const plain = (s: string) => s.replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+
+/* The facts pass two may use: every card of the pass one markdown, in order, with its own sources. Sources are
+   numbered s1, s2… in the order they first appear anywhere in the report, so the same markdown always gives the same ids. */
+export function factsFrom(markdown: string): Facts {
+  const { blocks } = parseReport(markdown);
+  const sources: FactSource[] = [];
+  const idOf = (url: string, label: string) => {
+    let s = sources.find((x) => x.url === url);
+    if (!s) sources.push((s = { id: `s${sources.length + 1}`, label, url }));
+    return s.id;
+  };
+  const cards: FactCard[] = [];
+  for (const b of blocks) {
+    const ids = b.refs.map((r) => idOf(r.url, r.label));
+    if (b.kind !== "card") continue;
+    const body = b.markdown.replace(/^>[ \t]?\[!\w+\][ \t]*/, "").replace(/^>[ \t]?/gm, "").trim();
+    const lead = body.match(/^\*\*([^*]+)\*\*/);
+    cards.push({ type: b.type ?? "NOTE", headline: plain(lead ? lead[1] : ""), text: plain(lead ? body.slice(lead[0].length) : body), sourceIds: [...new Set(ids)] });
+  }
+  return { cards, sources };
+}
+
+/* ---- Wording rules every finding keeps ---- */
+
+/* American spellings the reports tend to slip into, made British. Case is kept for the first letter. */
+const SPELL: [RegExp, string][] = [
+  [/\b(organi|reali|recogni|authori|priori|minimi|maximi|summari|categori|apologi|criti|personali|monetis?i|customi)z(e|es|ed|ing|ation|ations)\b/gi, "$1s$2"],
+  [/\banalyz(e|es|ed|ing)\b/gi, "analys$1"],
+  [/\b(colo|behavio|favo|neighbo|hono|labo|rumo)r(s|ed|ing|ite|ites|hood|able)?\b/gi, "$1ur$2"],
+  [/\bcenter(s|ed)?\b/gi, "centre$1"],
+  [/\bcatalog(s)?\b/gi, "catalogue$1"],
+  [/\bdefense\b/gi, "defence"],
+  [/\benroll(ment|s)?\b/gi, "enrol$1"],
+];
+export function britishise(s: string): string {
+  return SPELL.reduce((t, [re, to]) => t.replace(re, (m, ...g) => {
+    const out = to.replace(/\$(\d)/g, (_, n) => g[+n - 1] ?? "");
+    return m[0] === m[0].toUpperCase() ? out[0].toUpperCase() + out.slice(1) : out;
+  }), s);
+}
+const AMERICAN = /\b(organiz|realiz|recogniz|authoriz|prioritiz|analyz|color|behavior|favorite|neighbor|center|catalog\b|defense)/i;
+
+/* Dashes become commas, as in report-md; hyphens inside words stay. */
+const noDashes = (t: string) => t.replace(/[ \t]*[—–][ \t]*/g, ", ").replace(/[ \t]+-[ \t]+/g, ", ");
+const tidy = (s: string) => noDashes(britishise(s.replace(/\s+/g, " ").trim()));
+const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
+const sentences = (s: string) => s.split(/(?<=[.!?])\s+(?=\S)/).filter(Boolean).length;
+const numbers = (s: string) => s.match(/\d+(?:[.,]\d+)*/g) ?? [];
+
+export type Check = { ok: true; findings: Finding[] } | { ok: false; why: string };
+
+/* The checks every pass two answer must pass, or the page uses the deterministic findings instead:
+   one finding per card, in order; the TIP card stays the tip; sources only from that card; no number, url or
+   American spelling that the facts do not have; and the length caps. */
+export function checkFindings(raw: unknown, facts: Facts): Check {
+  const loose = looseFindings.safeParse(raw);
+  if (!loose.success) return { ok: false, why: "shape" };
+  const list = loose.data.findings;
+  if (list.length !== facts.cards.length) return { ok: false, why: "count" };
+  const factText = facts.cards.map((c) => `${c.headline} ${c.text}`).join(" ");
+  const known = new Set(numbers(factText));
+  const out: Finding[] = [];
+  for (const [i, f] of list.entries()) {
+    const card = facts.cards[i];
+    const severity = f.severity.trim().toLowerCase();
+    if (!(SEVERITIES as readonly string[]).includes(severity)) return { ok: false, why: `severity ${i}` };
+    if ((severity === "tip") !== (card.type === "TIP")) return { ok: false, why: `tip ${i}` };
+    const headline = tidy(f.headline).replace(/[.!]+$/, "");
+    const detail = tidy(f.detail);
+    const action = f.action && f.action.trim() ? tidy(f.action) : undefined;
+    const sourceIds = [...new Set((f.sourceIds ?? []).map(String))];
+    if (sourceIds.some((id) => !card.sourceIds.includes(id))) return { ok: false, why: `source ${i}` };
+    const all = [headline, detail, action ?? ""].join(" ");
+    if (/https?:|www\.|\]\(/i.test(all)) return { ok: false, why: `link ${i}` };
+    if (numbers(all).some((n) => !known.has(n))) return { ok: false, why: `number ${i}` };
+    if (AMERICAN.test(all)) return { ok: false, why: `spelling ${i}` };
+    if (words(headline) > HEADLINE_WORDS || sentences(detail) > 2) return { ok: false, why: `length ${i}` };
+    const strict = findingSchema.safeParse({ severity, headline, detail, action, sourceIds });
+    if (!strict.success) return { ok: false, why: `caps ${i}` };
+    out.push(strict.data);
+  }
+  return { ok: true, findings: out };
+}
+
+const SEVERITY_OF: Record<string, Severity> = { CAUTION: "high", WARNING: "medium", NOTE: "low", TIP: "tip" };
+
+/* Pass two missing, slow or rejected: the same cards straight from the markdown, the bold sentence as the headline. */
+export function plainFindings(facts: Facts): Finding[] {
+  return facts.cards.map((c) => ({
+    severity: SEVERITY_OF[c.type] ?? "low",
+    headline: c.headline.replace(/[.!]+$/, "") || c.text,
+    detail: c.headline ? c.text : "",
+    sourceIds: c.sourceIds,
+  }));
+}
+
+/* What the page shows: pass two's findings when they still check out against this markdown, else the plain ones. */
+export function findingsFor(markdown: string, fromModel?: unknown): { findings: Finding[]; sources: FactSource[]; by: "model" | "plain" } {
+  const facts = factsFrom(markdown);
+  const checked = fromModel ? checkFindings(fromModel, facts) : null;
+  return checked?.ok ? { findings: checked.findings, sources: facts.sources, by: "model" } : { findings: plainFindings(facts), sources: facts.sources, by: "plain" };
+}

@@ -1,4 +1,4 @@
-/* Progress screen: the row is always laid out while a search runs, so nothing moves when the checks finish. */
+/* The credit sits at the end of a finished report, right above the subscribe card. */
 .tavily-credit {
   display: none;
   align-items: center;
@@ -11,10 +11,8 @@
   color: var(--n500);
 }
 
-.run .tavily-credit {
+.report .tavily-credit {
   display: flex;
-  /* The 30px logo makes the pill taller; keep a clear gap above the identity chips. */
-  margin-bottom: 12px;
 }
 
 .tavily-credit a {

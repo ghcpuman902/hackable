@@ -6,12 +6,14 @@ import type { FlagHit, SelfFlagId } from "./flags";
 import { describePick, pickPatterns, SELF_TRAITS, signalsFrom, withTraitSignals, type Classification, type Findings } from "./pattern-score";
 import { PATTERNS, type PatternId } from "./patterns";
 import { generateReportMarkdown, picksWhitelist } from "./reason";
+import { formatFindings } from "./format-findings";
+import type { Finding } from "./findings";
 import { cleanReportMarkdown } from "./report-md";
 import { attachSources, evidenceFrom } from "./report-sources";
 import type { Trait } from "../data/pattern-catalogue";
 
 export type LiveRaw = { query?: unknown; findings?: Findings; pivots?: unknown; flags?: FlagHit[]; selfFlags?: SelfFlagId[] };
-export type LiveReport = { markdown: string; patterns: PatternId[]; profile: Classification["profile"]; traits: Trait[]; by: Classification["by"]; note?: string; reasons: string[] };
+export type LiveReport = { markdown: string; findings: Finding[] | null; patterns: PatternId[]; profile: Classification["profile"]; traits: Trait[]; by: Classification["by"]; note?: string; reasons: string[] };
 
 /* Signals, classification and picks. Used by the route, and by the client (with the fallback classifier) when no report was written. */
 export async function scoreLive(raw: LiveRaw, model?: LanguageModel | null) {
@@ -25,7 +27,9 @@ export async function scoreLive(raw: LiveRaw, model?: LanguageModel | null) {
   return { findings, flags, signals, cls, picks };
 }
 
-export async function buildLiveReport(raw: LiveRaw, write: (raw: unknown, picks: string[]) => Promise<string> = generateReportMarkdown): Promise<LiveReport> {
+/* format: pass two (format-findings.ts), which turns the cards into typed findings; null keeps the plain cards. */
+export async function buildLiveReport(raw: LiveRaw, write: (raw: unknown, picks: string[]) => Promise<string> = generateReportMarkdown,
+  format: (markdown: string) => Promise<Finding[] | null> = formatFindings): Promise<LiveReport> {
   const { findings, flags, cls, picks } = await scoreLive(raw);
   const ids = picks.map((p) => p.id as PatternId);
   const reasons = picks.map(describePick);
@@ -35,5 +39,6 @@ export async function buildLiveReport(raw: LiveRaw, write: (raw: unknown, picks:
   const found = JSON.stringify({ findings, flags }).match(/https?:\/\/[^\s"\\<>]+/g) ?? [];
   const clean = md ? cleanReportMarkdown(md, [...picksWhitelist(ids), ...found]) ?? "" : "";
   const markdown = clean ? attachSources(clean, evidence, picks.map((p) => ({ id: p.id, name: PATTERNS[p.id as PatternId].name, signals: p.reasons.signals.map((s) => s.signal) }))) : "";
-  return { markdown, patterns: ids, profile: cls.profile, traits: cls.traits, by: cls.by, note: cls.note, reasons };
+  const cards = markdown ? await format(markdown).catch(() => null) : null;
+  return { markdown, findings: cards, patterns: ids, profile: cls.profile, traits: cls.traits, by: cls.by, note: cls.note, reasons };
 }
