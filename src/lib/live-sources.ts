@@ -13,6 +13,8 @@
    GITHUB_TOKEN, when set, is sent as the Authorization header to the GitHub API. Keys are never logged.
    peopleSearch and publicContact have no free source, so live mode drops their cards (LIVE_DROPPED in synthetic.ts)
    and returns "skipped" if they are ever called. Live mode never returns synthetic data. */
+import { findPublicEmail } from "./public-email-search";
+import type { PublicEmail } from "./public-email";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -191,7 +193,7 @@ const CREDS = /stealer|credential stuffing|combo|naz\.api/i;
 const STEALER_LOG = /stealer\s*log/i;
 
 type Once = <T>(key: string, f: () => Promise<T>) => Promise<T>;
-type ScanIds = Ids & { webTerms?: string[]; commitMatch?: LiveResult; githubNames?: string[] };
+type ScanIds = Ids & { webTerms?: string[]; commitMatch?: LiveResult; githubNames?: string[]; publicEmails?: PublicEmail[] };
 type Runner = (ids: ScanIds, signal: AbortSignal, once: Once) => Promise<LiveResult>;
 
 async function successful<T>(checks: Promise<T>[]): Promise<T[]> {
@@ -345,6 +347,12 @@ const RUNNERS: Partial<Record<ScanTool, Runner>> = {
     const confirmed = compact.filter((result) => result.status === "confirmed");
     const possible = compact.filter((result) => result.status === "possible");
     const domains = [...new Set(confirmed.map((r) => { try { return new URL(r.url).hostname.replace(/^www\./, ""); } catch { return ""; } }).filter(Boolean))];
+    const listed = ids.publicEmails ?? [];
+    if (listed.length) {
+      const where = listed.map((p) => `${p.email} on ${p.url}`).join("; ");
+      return { found: "Found: public email", hit: true, source: "live", detail: `Public email: ${where}${confirmed.length ? `; ${engine}: ${list(domains)}` : ""}`,
+        facts: { publicEmails: listed, emails: listed.map((p) => p.email), results: confirmed.length, domains, urls: [...listed.map((p) => p.url), ...confirmed.map((r) => r.url)], webResults: confirmed, possibleWebResults: possible } };
+    }
     return confirmed.length
       ? { found: `Found: ${plural(confirmed.length, "result")}`, hit: false, source: "live", detail: `${engine}: ${list(domains)}`, facts: { results: confirmed.length, domains, urls: confirmed.map((r) => r.url), webResults: confirmed, possibleWebResults: possible } }
       : noFindings("No results found", `${engine} found no results`);
@@ -589,8 +597,20 @@ async function expandIdentifiers(ids: ScanIds, signal: AbortSignal, once: Once, 
   }
   await Promise.allSettled([...profiles, ...avatars, ...emailSearches]);
 
+  /* No email given: the second search looks for one the person lists publicly. A found address is checked like a
+     typed one (breaches, leaks, stealer logs, Gravatar) and shows as a chip with the page it is on. */
+  let publicEmails: PublicEmail[] = [];
+  if (!email && (name || handles.length || initialLogins.length)) {
+    publicEmails = await findPublicEmail(name ? { names: [name] } : { names: [], handles: unique([...initialLogins, ...handles]) }, signal);
+    for (const p of publicEmails.slice(0, 1)) if (!signal.aborted) onPivot({ from: "Web", kind: "email", value: p.email, url: p.url });
+  }
+  /* Only the strongest listed address is checked further, so a weaker match never pulls in a stranger's breaches. */
+  const found = publicEmails.slice(0, 1).map((p) => p.email);
+
   return {
     ...ids,
+    emails: unique([...ids.emails, ...found]).slice(0, 3),
+    publicEmails,
     github: unique([...initialLogins, ...handles.filter((handle) => githubLogin.test(handle))]),
     usernames: unique([...ids.usernames, ...ids.github, ...handles]).slice(0, 5),
     webTerms: unique([...(ids.webTerms ?? []), ...names, ...handles]),
@@ -644,7 +664,8 @@ export function makeLiveContext({ quiet = false, fresh = false } = {}) {
         startSearch([pivot.value]);
       });
       return async (tool: ScanTool) => {
-        if (tool === "hibpTest" || tool === "leakCheck") return runCheck(tool, ids, deadline(abortSignal), lookup);
+        /* Breach checks start at once on a typed email; with none they wait for the public email search. */
+        if ((tool === "hibpTest" || tool === "leakCheck") && ids.emails.length) return runCheck(tool, ids, deadline(abortSignal), lookup);
         return runCheck(tool, await expanded, deadline(abortSignal), lookup);
       };
     },

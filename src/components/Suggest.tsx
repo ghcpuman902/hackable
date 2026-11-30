@@ -4,19 +4,11 @@ import type { CSSProperties, ReactNode } from "react";
 import { Lucide } from "./icons";
 import { BRAND_BG, BrandIcon, type Brand } from "./brand-icons";
 import type { SugCat } from "@/lib/suggest";
+import type { Opt } from "@/lib/suggest-list";
 import { Searching } from "./Searching";
 
-/* One row of the suggestion list under the search box.
-   add: a profile found by name search; site: a typeahead site (inserts its prefix); prefix: plain prefix completion;
-   all: adds every row; empty: the one quiet row when nothing was found; done: closes the list. */
-export type Opt =
-  | { kind: "add"; cat: SugCat; title: string; detail: string; value: string; img?: string }
-  | { kind: "site"; brand: Brand | null; title: string; prefix: string }
-  | { kind: "prefix"; cat: SugCat | null; brand: Brand | null; value: string; insert: boolean }
-  | { kind: "all" }
-  | { kind: "empty" }
-  | { kind: "searching" }
-  | { kind: "done" };
+/* The suggestion list under the search box. Rows and actions are built in lib/suggest-list.ts. */
+export type { Opt };
 
 const BRAND_OF: Record<SugCat, Brand | null> = { linkedin: "linkedin", github: "github", instagram: "instagram", web: null };
 
@@ -44,10 +36,10 @@ export function Suggest({ opts, active, added, loading, onPick, onHover }: {
   onPick: (i: number) => void; onHover: (i: number) => void;
 }) {
   const row = (o: Opt, body: ReactNode, i: number, cls = "") => (
-    <li key={i} id={`sg-${i}`} role="option" aria-selected={i === active} aria-disabled={o.kind === "empty" || o.kind === "searching" || undefined}
+    <li key={i} id={`sg-${i}`} role="option" aria-selected={i === active} aria-disabled={o.kind === "empty" || o.kind === "searching" || (o.kind === "more" && o.loading) || undefined}
       className={`sg-row ${cls}${i === active ? " on" : ""}`}
       onPointerDown={(e) => e.preventDefault()} onMouseMove={() => onHover(i)}
-      onClick={() => o.kind !== "empty" && o.kind !== "searching" && onPick(i)}>
+      onClick={() => o.kind !== "empty" && o.kind !== "searching" && !(o.kind === "more" && o.loading) && onPick(i)}>
       {body}
     </li>
   );
@@ -73,10 +65,18 @@ export function Suggest({ opts, active, added, loading, onPick, onHover }: {
               {!o.insert && <span className={"sg-add" + (on ? " ok" : "")} aria-label={on ? "Added" : "Add"}><Lucide name={on ? "check" : "plus"} /></span>}
             </>, i, on ? "added" : "");
           }
+          case "email": {
+            const on = added(o);
+            return row(o, <>
+              <span className="sg-ic" style={{ "--c": "var(--danger)" } as CSSProperties}><Lucide name="mail" w={2} /></span>
+              <span className="sg-tx"><b>{o.value}</b><span>{/\/commit\//.test(o.source) ? `Public email, in ${o.host} commits` : `Public email, listed on ${o.host}`}</span></span>
+              <span className={"sg-add" + (on ? " ok" : "")} aria-label={on ? "Added" : "Add"}><Lucide name={on ? "check" : "plus"} /></span>
+            </>, i, "email" + (on ? " added" : ""));
+          }
+          case "more":
+            return row(o, <><span className="sg-ic plain"><Lucide name="chevron-down" /></span><span className="sg-tx"><b>{o.loading ? "Finding more…" : "Show more"}</b></span></>, i, "util sg-more");
           case "all":
-            return row(o, <><span className="sg-ic plain"><Lucide name="plus" /></span><span className="sg-tx"><b>Add all</b></span></>, i, "util");
-          case "done":
-            return row(o, <span className="sg-tx"><b>Done</b></span>, i, "util done");
+            return row(o, <span className="sg-tx"><b>Add all</b></span>, i, "util sg-all");
           case "searching":
             return row(o, <Searching />, i, "quiet searching");
           case "empty":

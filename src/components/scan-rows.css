@@ -37,6 +37,9 @@
   animation: pivot-in 200ms ease-out;
 }
 
+/* A public email chip names the page it is listed on, so it takes two columns to stay readable. */
+.scan-pivots > div.email { grid-column: span 2; }
+
 @keyframes pivot-in {
   from { opacity: 0; }
 }

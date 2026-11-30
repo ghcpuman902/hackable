@@ -34,8 +34,11 @@ import { sourceGroupsFrom } from "@/lib/report-sources";
 import { DemoNoticeProvider } from "./DemoNoticeDialog";
 import { DEMO_REPORT, PRESET_REPORTS } from "@/lib/preset-reports";
 import { PRESETS, presetFor } from "@/lib/presets";
-import { CAT_PREFIX, isNameQuery, normUrl, prefixOf, SITES, sitesFor, SUG_MIN, type SugCat, type SugExtra, type SugGroup } from "@/lib/suggest";
-import { Suggest, type Opt } from "./Suggest";
+import { CAT_PREFIX, isNameQuery, normUrl, pageGroups, prefixOf, SITES, sitesFor, SUG_MIN, SUG_PAGE, SUG_PAGES, type SugCat, type SugExtra, type SugRes } from "@/lib/suggest";
+import { nextStep, toAdd, withActions, type Opt } from "@/lib/suggest-list";
+import type { PublicEmail } from "@/lib/public-email";
+import { sourceHost } from "@/lib/public-email";
+import { Suggest } from "./Suggest";
 import type { Brand } from "./brand-icons";
 import type { ScanMessage } from "@/lib/scan-tools";
 import { DEMO_CHIPS, EXTRA_PATTERNS, fanFor, isDemoQuery, LEAD_PATTERNS, PEOPLE, type Found, type ScanTool } from "@/lib/synthetic";
@@ -199,27 +202,63 @@ function SearchFlowInner({ live }: { live: boolean }) {
   /* ---- suggestions: typeahead sites, prefix search and name search (find and confirm) ---- */
   const [sugQ, setSugQ] = useState<string | null>(null);
   const [active, setActive] = useState(-1);
-  const [res, setRes] = useState<{ key: string; groups: SugGroup[] | null } | null>(null);
-  const [sugCache, setSugCache] = useState<Record<string, SugGroup[]>>({});
+  const [res, setRes] = useState<{ key: string; data: SugRes | null } | null>(null);
+  const [sugCache, setSugCache] = useState<Record<string, SugRes>>({});
+  /* Rows showing per query (Show more adds SUG_PAGE), and the query whose next page is loading. */
+  const [shownBy, setShownBy] = useState<Record<string, number>>({});
+  const [moreFor, setMoreFor] = useState<string | null>(null);
+  /* The second search: a public email for a typed name, cached per name like the rows. */
+  const [emailsBy, setEmailsBy] = useState<Record<string, PublicEmail[]>>({});
   const plan = busy ? null : planFor(sugQ, live);
   const planKey = plan?.kind === "search" ? plan.key : null;
+  const askSuggest = (q: string, cat: SugCat | null, page: number, signal: AbortSignal) =>
+    fetch("/api/suggest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q, cat, page }), signal })
+      .then((r) => (r.ok ? (r.json() as Promise<SugRes>) : Promise.reject(new Error("suggest"))));
 
-  /* Debounced 350ms, cached per query, and the request in flight is cancelled whenever the text changes. */
+  /* Debounced 350ms, cached per query, and the request in flight is cancelled whenever the text changes.
+     A plain name also starts the public email search alongside; it never holds up the rows. */
   useEffect(() => {
-    if (!plan || plan.kind !== "search" || sugCache[plan.key]) return;
-    const { q, cat, key } = plan;
+    if (!plan || plan.kind !== "search") return;
+    const { q, cat, key, prefix } = plan;
     const ctl = new AbortController();
     const t = setTimeout(() => {
-      fetch("/api/suggest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q, cat }), signal: ctl.signal })
-        .then((r) => (r.ok ? (r.json() as Promise<{ groups: SugGroup[] }>) : Promise.reject(new Error("suggest"))))
-        .then(({ groups }) => { if (groups.every((g) => !g.failed)) setSugCache((c) => ({ ...c, [key]: groups })); setRes({ key, groups }); })
-        .catch(() => { if (!ctl.signal.aborted) setRes({ key, groups: null }); });
+      if (!sugCache[key]) askSuggest(q, cat, 1, ctl.signal)
+        .then((data) => { if (data.groups.every((g) => !g.failed)) setSugCache((c) => ({ ...c, [key]: data })); setRes({ key, data }); })
+        .catch(() => { if (!ctl.signal.aborted) setRes({ key, data: null }); });
+      if (!prefix && !(key in emailsBy)) fetch("/api/suggest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ publicEmail: q }), signal: ctl.signal })
+        .then((r) => (r.ok ? (r.json() as Promise<{ emails: PublicEmail[] }>) : Promise.reject(new Error("email"))))
+        .then(({ emails }) => setEmailsBy((m) => ({ ...m, [key]: emails })))
+        .catch(() => {});
     }, 350);
     return () => { clearTimeout(t); ctl.abort(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planKey]);
 
-  const groups = planKey ? sugCache[planKey] ?? (res?.key === planKey ? res.groups : undefined) : undefined;
+  const data = planKey ? sugCache[planKey] ?? (res?.key === planKey ? res.data : undefined) : undefined;
+  const shown = planKey ? shownBy[planKey] ?? SUG_PAGE : SUG_PAGE;
+  const total = (data?.groups ?? []).reduce((n, g) => n + g.rows.length, 0);
+  const groups = data === undefined ? undefined : data === null ? null : pageGroups(data.groups, shown);
+  const emails = planKey ? emailsBy[planKey] ?? [] : [];
+
+  /* Show more: rows already here first, then the next page from the server. */
+  const showMore = () => {
+    if (!plan || plan.kind !== "search" || !data || moreFor) return;
+    const key = plan.key;
+    const step = nextStep(shown, total, data.page, data.more, SUG_PAGE, SUG_PAGES);
+    if (!step) return;
+    if ("reveal" in step) { setShownBy((m) => ({ ...m, [key]: step.reveal })); return; }
+    setMoreFor(key);
+    askSuggest(plan.q, plan.cat, step.fetch, AbortSignal.timeout(8000))
+      .then((next) => {
+        const n = next.groups.reduce((k, g) => k + g.rows.length, 0);
+        /* A failed source on the next page keeps the rows we had for it. */
+        const merged: SugRes = { ...next, groups: next.groups.map((g) => (g.failed ? data.groups.find((x) => x.cat === g.cat) ?? g : g)), more: next.more && n > total };
+        setSugCache((c) => ({ ...c, [key]: merged }));
+        setShownBy((m) => ({ ...m, [key]: shown + SUG_PAGE }));
+      })
+      .catch(() => setSugCache((c) => ({ ...c, [key]: { ...data, more: false } })))
+      .finally(() => setMoreFor(null));
+  };
 
   /* Enrich the visible rows after they show: photos and GitHub org or top repo. Kept per row value, like the query cache. */
   const [extra, setExtra] = useState<Record<string, SugExtra>>({});
@@ -242,18 +281,19 @@ function SearchFlowInner({ live }: { live: boolean }) {
     /* A group that failed or timed out falls back quietly to its prefix (or, after a prefix, to the typed profile). */
     const fallback = (c: SugCat): Opt[] => plan.prefix ? [{ kind: "prefix", cat: c, brand: brandOf(c), value: plan.prefix + plan.q, insert: false }]
       : CAT_PREFIX[c] ? [{ kind: "prefix", cat: c, brand: brandOf(c), value: CAT_PREFIX[c], insert: true }] : [];
-    const list: Opt[] = groups === null
+    /* A public email comes first: it is the finding that matters most. */
+    const mail: Opt[] = emails.map((e) => ({ kind: "email", value: e.email, source: e.url, host: sourceHost(e.url) }));
+    const list: Opt[] = [...mail, ...(groups === null
       ? (plan.cat ? [plan.cat] : (["linkedin", "github", "instagram"] as SugCat[])).flatMap(fallback)
       : groups.flatMap((g): Opt[] => g.failed ? fallback(g.cat) : g.rows.map((r) => ({ kind: "add", ...r,
-        img: extra[r.value]?.img ?? r.img, detail: extra[r.value]?.detail ?? r.detail })));
-    const adds = list.filter((o) => o.kind === "add").length;
+        img: extra[r.value]?.img ?? r.img, detail: extra[r.value]?.detail ?? r.detail }))))];
     if (!list.length) return plan.prefix ? fallback(plan.cat!) : [{ kind: "empty" }];
-    return [...list, ...(adds >= 2 ? [{ kind: "all" } as Opt] : []), { kind: "done" }];
+    return withActions(list, { hidden: Math.max(0, total - shown), canFetch: !!data && data.page < SUG_PAGES && data.more, loading: moreFor === planKey });
   })();
   const open = opts.length > 0;
   const hasIn = (list: Chip[], value: string) => list.some((c) => normUrl(c.label) === normUrl(value));
   const has = (value: string) => hasIn(chipsRef.current, value);
-  const added = (o: Opt) => (o.kind === "add" || o.kind === "prefix") && hasIn(chips, o.value);
+  const added = (o: Opt) => (o.kind === "add" || o.kind === "email" || o.kind === "prefix") && hasIn(chips, o.value);
 
   const closeSug = () => { setSugQ(null); setActive(-1); };
   const insertPrefix = (prefix: string) => {
@@ -272,11 +312,11 @@ function SearchFlowInner({ live }: { live: boolean }) {
   const pick = (i: number) => {
     const o = opts[i];
     if (!o) return;
-    if (o.kind === "add") addFound(o.value);
+    if (o.kind === "add" || o.kind === "email") addFound(o.value);
     else if (o.kind === "site") insertPrefix(o.prefix);
     else if (o.kind === "prefix") { if (o.insert) insertPrefix(o.value); else { addFound(o.value); closeSug(); } }
-    else if (o.kind === "all") opts.forEach((x) => { if (x.kind === "add") addFound(x.value); });
-    else if (o.kind === "done") closeSug();
+    else if (o.kind === "more") { showMore(); return; }
+    else if (o.kind === "all") { toAdd(opts).forEach(addFound); closeSug(); }
     entryRef.current?.focus();
   };
 

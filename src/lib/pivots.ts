@@ -1,5 +1,6 @@
 /* Pivot chips: a public name or handle a live scan found and followed. Kept free of server imports so the browser can use it. */
-export type Pivot = { from: "GitHub" | "Gravatar"; kind: "name" | "handle"; value: string };
+/* email: a publicly listed address the second search found (from "Web"), with the page it is listed on. */
+export type Pivot = { from: "GitHub" | "Gravatar" | "Web"; kind: "name" | "handle" | "email"; value: string; url?: string };
 
 /* The value a pivot chip would show, or null when it is not worth a chip: empty, too long, not a handle, or already
    known under any kind (a typed name, handle or email, or an earlier chip). Case never makes a second chip. */
@@ -23,4 +24,7 @@ export function dedupePivots(pivots: Pivot[]): Pivot[] {
 }
 
 /* The chip's own label: what it is and where it came from, the same shape for every chip. */
-export const pivotLabel = ({ kind, from }: Pivot) => `${kind === "name" ? "Name" : "Handle"} from ${from}`;
+export const pivotLabel = ({ kind, from, url }: Pivot) => {
+  if (kind === "email") { let host = from as string; try { if (url) host = new URL(url).hostname.replace(/^www\./, ""); } catch { /* keep from */ } return `Public email on ${host}`; }
+  return `${kind === "name" ? "Name" : "Handle"} from ${from}`;
+};

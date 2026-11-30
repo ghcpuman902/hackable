@@ -17,7 +17,7 @@ export function ScanRows({ fan, states, found, pivots, showPivots }: {
       {showPivots && (
         <div className="scan-pivots" aria-live="polite">
           {pivots.map((p) => (
-            <div key={p.value.toLowerCase()}>
+            <div key={p.value.toLowerCase()} className={p.kind === "email" ? "email" : undefined}>
               <span>{pivotLabel(p)}</span>
               <b>{p.value}</b>
             </div>

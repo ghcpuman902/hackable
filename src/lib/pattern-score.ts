@@ -49,8 +49,9 @@ export function signalsFrom(findings: Findings, flags: readonly Pick<FlagHit, "i
   add("address-exposed", yes.has("home-address-exposed"));
   add("job-change", yes.has("just-changed-jobs"));
   add("dev-forum-activity", forums.includes("Hacker News") || socials.includes("Keybase"));
-  /* The email is out in the open: in a breach, in public commits or on a public Gravatar profile. */
-  add("email-exposed", breachAny || yes.has("public-email-in-commits") || socials.includes("Gravatar"));
+  /* The email is out in the open: in a breach, in public commits, on a public Gravatar profile or listed on a public page. */
+  const listed = live(findings.web) && (findings.web!.facts?.publicEmails ?? []).length > 0;
+  add("email-exposed", breachAny || yes.has("public-email-in-commits") || socials.includes("Gravatar") || listed);
   /* public-role and large-following have no free, reliable check yet; they come only from the classifier's traits. */
   return [...out];
 }

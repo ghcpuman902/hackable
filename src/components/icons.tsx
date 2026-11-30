@@ -10,6 +10,7 @@ const P: Record<string, ReactNode> = {
   type: (<><path d="M12 4v16" /><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /><path d="M9 20h6" /></>),
   search: (<><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></>),
   check: (<path d="M20 6 9 17l-5-5" />),
+  "chevron-down": (<path d="m6 9 6 6 6-6" />),
   plus: (<><path d="M5 12h14" /><path d="M12 5v14" /></>),
   instagram: (<><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></>),
   "arrow-right": (<><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></>),

@@ -15,6 +15,8 @@ export type Facts = {
   breaches?: { name: string; date?: string; email?: string; passwords?: boolean; creds?: boolean }[];
   pastes?: { name: string; date?: string; email?: string; creds?: boolean }[]; checked?: string[];
   devices?: string[]; stealerLists?: string[]; noDevice?: boolean; profiles?: string[]; linked?: string[]; domains?: string[]; results?: number; username?: string; urls?: string[]; webResults?: WebResultFact[]; possibleWebResults?: WebResultFact[];
+  /* Emails publicly listed for the person, each with the page it is on (the second search). */
+  publicEmails?: { email: string; url: string }[];
 };
 export type ScanResult = { found: string; hit: boolean; source?: "live" | "skipped" | "unavailable"; detail?: string; facts?: Facts };
 
