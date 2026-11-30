@@ -5,8 +5,8 @@ import { generateText, NoObjectGeneratedError, Output, type LanguageModel } from
 import { nebiusModel } from "./reason";
 import { ACTION_MAX, checkFindings, DETAIL_MAX, factsFrom, HEADLINE_WORDS, looseFindings, type Facts, type Finding } from "./findings";
 
-/* Qwen3 30B answers in about 4 to 7 seconds here; Nemotron Lightning answers in 1 but runs long and adds facts, so it fails the checks. */
-export const FORMAT_MS = 8000;
+/* Qwen3 30B answers in about 3 to 10 seconds here; Nemotron Lightning answers in 1 but runs long and adds facts, so it fails the checks. */
+export const FORMAT_MS = 12_000;
 const formatMs = () => Number(process.env.NEBIUS_FORMAT_MS) || FORMAT_MS;
 const FORMAT_DEFAULT_MODEL = "Qwen/Qwen3-30B-A3B-Instruct-2507";
 
@@ -56,7 +56,7 @@ export async function formatFindingsDetailed(markdown: string, model: LanguageMo
     const { output } = await generateText({
       model, instructions: FORMAT_INSTRUCTIONS, prompt: formatPrompt(facts),
       output: Output.object({ name: "Findings", schema: looseFindings }),
-      temperature: 0, maxOutputTokens: 900, maxRetries: 0,
+      temperature: 0, maxOutputTokens: 600, maxRetries: 0,
       providerOptions: { nebius: { chat_template_kwargs: { enable_thinking: false } } },
       abortSignal: AbortSignal.timeout(formatMs()),
     });

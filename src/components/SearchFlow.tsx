@@ -86,7 +86,7 @@ const CHIP_ORDER = Array.from({ length: Math.max(PEOPLE.length, PRESETS.length) 
   ...(i < PRESETS.length ? [{ kind: "preset" as const, i }] : []),
 ]).flat();
 const PRELOAD_MS = 10 * 60 * 1000;
-const REASON_MS = 30_000;
+const REASON_MS = 34_000;
 
 const PROFILE_LABEL = Object.fromEntries(Object.entries(PROFILE_ID).map(([label, id]) => [id, label])) as Record<Exclude<ProfileId, "no-profile">, Profile>;
 /* The scoring with the deterministic classifier, for a live report the server did not write. */
@@ -361,7 +361,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
   useEffect(() => {
     if (!outputsJson) return;
     let alive = true;
-    /* Longer than the server's classifier (4s), its model deadline (15s) and pass two (8s), so a slow model still gives the written report. */
+    /* Longer than the server's classifier (4s), its model deadline (15s) and pass two (12s), so a slow model still gives the written report. */
     type Reason = { markdown?: string; findings?: unknown; patterns?: PatternId[]; profile?: Classification["profile"] };
     fetch("/api/reason", { method: "POST", headers: { "content-type": "application/json" }, body: outputsJson, signal: AbortSignal.timeout(REASON_MS) })
       .then((r) => r.json() as Promise<Reason>).catch((): Reason => ({}))
