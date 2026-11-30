@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Children, cloneElement, Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
 
 /* Lucide glyphs copied from the mockups (stroke 2.5). */
 const P: Record<string, ReactNode> = {
@@ -34,9 +34,26 @@ const P: Record<string, ReactNode> = {
   shield: (<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />),
 };
 
-export function Lucide({ name, w = 2.5 }: { name: string; w?: number }) {
+/* Which parts of a glyph enclose an area, by child index: those get a white fill so the scene does not show through.
+   Open strokes (a fish fin's inner line, the at sign's tail, a padlock's shackle) stay unfilled. A part that is open
+   only where it meets a filled part (the siren dome on its base, the bug's head on its body) counts as closed. */
+export const FILLABLE: Record<string, number[]> = {
+  fish: [0, 3, 4, 5], bug: [1, 10], binoculars: [1, 2, 4, 5], "key-round": [0], lock: [0], "at-sign": [0],
+  siren: [0, 1], "triangle-alert": [0],
+};
+
+const parts = (n: ReactNode): ReactElement[] => {
+  if (isValidElement<{ children?: ReactNode }>(n) && n.type === Fragment) return Children.toArray(n.props.children).filter(isValidElement) as ReactElement[];
+  return isValidElement(n) ? [n] : [];
+};
+
+/* fill: paint the glyph's closed parts white underneath its strokes, so every stroke stays on top. */
+export function Lucide({ name, w = 2.5, fill = false }: { name: string; w?: number; fill?: boolean }) {
+  const idx = fill ? FILLABLE[name] ?? [] : [];
+  const kids = parts(P[name]);
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {idx.length > 0 && <g fill="#fff" stroke="none">{idx.map((i) => kids[i] && cloneElement(kids[i] as ReactElement<Record<string, unknown>>, { key: "f" + i, fill: "#fff", stroke: "none" }))}</g>}
       {P[name]}
     </svg>
   );

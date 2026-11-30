@@ -213,23 +213,20 @@ html,body{overflow-x:clip}
 .badge.none{background:var(--ok-bg);color:var(--ok);padding-left:10px}
 .badge.flag{background:var(--n50);color:var(--n900);font-weight:600;box-shadow:inset 0 0 0 1px var(--n200)}
 .badge svg{width:14px;height:14px}
-/* Sources: the label, then two light grey pills that overlap a little: the roller pushing through every source
-   (SourceRow, SourceRoll in credits.css) and "All 8", a link to How it works laid over the roller's end. The roller's
-   end padding is wider by the overlap, so its text never sits under "All 8". --pill-shadow is lighter than the cards. */
-.srow{--olap:8px;--px:14px;display:flex;align-items:center;justify-content:center}
-/* The roller is two layers. The outer pill has the grey and the drop shadow; its light inner ring is drawn by ::after
-   ABOVE the content, because an inset box-shadow paints under an element's children, so a source pushing past the
-   top or bottom used to cover the ring and read as escaping the pill. Here the ring is the same colour as --pill-ring
-   over the grey, but opaque, so nothing under it shows through the outline. The inner .src-clip fills the pill exactly and
-   is the only clip: clip-path inset by the 1px ring with round ends, which clips every layer under it, composited
-   transforms included, so content stops inside the ring even where the pill sits on a fractional pixel.
-   The strip's row is exactly the pill's height (34px, no vertical padding or border); the inner slot clips nothing. */
-.src-roll{--row:34px;position:relative;display:inline-flex;height:var(--row);border-radius:var(--pill);background:var(--card-bg);box-shadow:var(--pill-drop);font:600 14px/1.2 var(--font)}
-.src-roll::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px color-mix(in oklch, white 85%, var(--card-bg));pointer-events:none}
-.src-clip{display:flex;align-items:stretch;height:100%;padding:0 calc(var(--px) + var(--olap)) 0 var(--px);border-radius:inherit;overflow:hidden;clip-path:inset(1px round var(--pill))}
+/* Sources: the label, then two plain grey pills with a soft, diffuse shadow and no rings: the roller pushing through
+   every source (SourceRow, SourceRoll in credits.css) and "All 8", a link to How it works. The roller sits in front and
+   "All 8" is tucked under its right end by --olap, so "All 8" carries the extra start padding and its text never sits
+   under the roller. */
+.srow{--olap:10px;--px:14px;--src-shadow:0 1px 3px rgb(0 0 0 / 0.04), 0 4px 14px rgb(0 0 0 / 0.07);display:flex;align-items:center;justify-content:center}
+/* The outer pill has the grey and the shadow. The inner .src-clip fills it exactly and is the only clip: clip-path with
+   round ends, inset 1px, which clips every layer under it, composited transforms included, so a source pushing past
+   stops inside the pill even where the pill sits on a fractional pixel. The strip's row is exactly the pill's height
+   (34px, no vertical padding or border); the inner slot clips nothing. */
+.src-roll{--row:34px;position:relative;z-index:1;display:inline-flex;height:var(--row);border-radius:var(--pill);background:var(--card-bg);box-shadow:var(--src-shadow);font:600 14px/1.2 var(--font)}
+.src-clip{display:flex;align-items:stretch;height:100%;padding:0 var(--px);border-radius:inherit;overflow:hidden;clip-path:inset(1px round var(--pill))}
 .src-roll .srch-slot{--row:34px;height:var(--row);overflow:visible;border-radius:0}
 .srcs:hover .srch-strip,.srcs:focus-within .srch-strip{animation-play-state:paused}
-.src-all{position:relative;z-index:1;display:inline-flex;align-items:center;height:34px;margin-left:calc(-1 * var(--olap));padding:0 12px;border-radius:var(--pill);background:var(--card-bg);box-shadow:var(--pill-shadow);color:var(--n500);font:600 13px/1 var(--font);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.src-all{position:relative;z-index:0;display:inline-flex;align-items:center;height:34px;margin-left:calc(-1 * var(--olap));padding:0 12px 0 calc(12px + var(--olap));border-radius:var(--pill);background:var(--card-bg);box-shadow:var(--src-shadow);color:var(--n500);font:600 13px/1 var(--font);white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .srcs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 12px;max-width:100%}
 .srcs .slbl{font:600 14px var(--font);color:var(--n500);white-space:nowrap;flex:none}
 /* Name search and typeahead: a flat list laid over the page under the search box, so nothing below moves. */
@@ -276,7 +273,8 @@ html,body{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){.glow{transition:none}}
 
 /* ---- the scene: a sparse, drifting doodle field; the same pieces become the check list ---- */
-.stage{position:relative;height:440px;--travel:440px;margin-top:4px;overflow:hidden;pointer-events:none}
+/* The floating field is capped and centred, so on very wide screens (4K) the scene stays a scene instead of thinning out. */
+.stage{position:relative;height:440px;--travel:440px;width:100%;max-width:1760px;margin:4px auto 0;overflow:hidden;pointer-events:none}
 /* --s, --bl and --z come from each piece's distance (lib/depth.ts, thin lens): near pieces are big, very blurred and
    on top; far pieces small and slightly soft. --k shrinks the whole field on phones. */
 .pc{position:absolute;left:var(--l);top:100%;opacity:0;filter:blur(var(--bl));z-index:var(--z);--sc:calc(var(--s) * var(--k,1));

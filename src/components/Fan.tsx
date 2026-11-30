@@ -106,7 +106,7 @@ export function Fan({ fan = FAN, states, label }: {
         return (
           <div key={i} className={`pc z${band(depth.layer)}${ph}${card ? " ck" : ""}${CLS[s]}`} style={vars as CSSProperties}>
             <div className="art" aria-hidden="true">
-              {type === "mock" ? MOCK[k] : <span className={"ic" + (i % 3 ? "" : " g")}>{L(k)}</span>}
+              {type === "mock" ? MOCK[k] : <span className={"ic" + (i % 3 ? "" : " g")}><Lucide name={k} w={2} fill /></span>}
             </div>
             {card && (
               <div className="lrow">
