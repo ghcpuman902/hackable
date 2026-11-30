@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getStaticToolName, isStaticToolUIPart } from "ai";
 import { Lucide, Tile } from "./icons";
@@ -29,9 +28,10 @@ import { SubscribeCard } from "./SubscribeCard";
 import { TavilyCredit } from "./Credits";
 import { Searching } from "./Searching";
 import { SourceRow } from "./SourceRow";
+import SiteNav from "./SiteNav";
 import { severityOf } from "@/lib/severity";
 import { sourceGroupsFrom } from "@/lib/report-sources";
-import { DemoNoticeButton, DemoNoticeProvider } from "./DemoNoticeDialog";
+import { DemoNoticeProvider } from "./DemoNoticeDialog";
 import { DEMO_REPORT, PRESET_REPORTS } from "@/lib/preset-reports";
 import { PRESETS, presetFor } from "@/lib/presets";
 import { CAT_PREFIX, isNameQuery, normUrl, prefixOf, SITES, sitesFor, SUG_MIN, type SugCat, type SugExtra, type SugGroup } from "@/lib/suggest";
@@ -51,8 +51,6 @@ const MINI: Record<Found, { c: string; icon: ReactNode }> = {
   phone: { c: "#009767", icon: <Lucide name="phone-call" w={2} /> },
   web: { c: "#00a5ef", icon: <Lucide name="globe" w={2} /> },
 };
-/* Source pills with a profile prefix insert it into the search box when tapped. */
-const SRC_PREFIX: Record<string, string> = { LinkedIn: "linkedin.com/in/", GitHub: "github.com/" };
 
 /* What the suggestion list does for the text in the box.
    sites: a partial site name ("link") offers that site's prefix. complete: a prefix with no live search (x.com/...) offers itself.
@@ -598,11 +596,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
       <p className="sr-only" role="status" aria-live="polite">{progress}</p>
       {!running && <LandingBadge />}
       <div className="glow" aria-hidden="true"></div>
-      <nav className="nav">
-        <Link className="mark" href="/" onClick={home}><i><Lucide name="shield" /></i>Hackable</Link>
-        <div className="links"><Link href="/" aria-current="page" onClick={home}>Home</Link><Link href="/how-it-works">How it works</Link><Link href="/privacy">Privacy</Link><Link href="/patterns">Patterns</Link></div>
-        <DemoNoticeButton className="login">Subscribe</DemoNoticeButton>
-      </nav>
+      <SiteNav activePage="home" onHome={home} />
       <div className="app">
         <div className="top">
           <h1>See what’s public about you</h1>
@@ -685,7 +679,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
             </div>
             <div className="srcs">
               <span className="slbl">Sources we check</span>
-              <SourceRow prefixes={SRC_PREFIX} onPrefix={insertPrefix} />
+              <SourceRow />
             </div>
             {running && !done ? <Searching /> : <TavilyCredit />}
             <a className="pill report-link" href="#report" onClick={openReport} aria-hidden={reportSeen} tabIndex={reportSeen ? -1 : undefined}

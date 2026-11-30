@@ -74,22 +74,31 @@
 /* Searching: one line with the source rolling past, then Powered by Tavily. 1.4s per source, a 0.3s roll between. */
 .srch { display: grid; justify-items: center; gap: 10px; padding: 14px 8px 10px; }
 .srch-line { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font: 600 16px/1.2 var(--font); letter-spacing: -0.01em; color: var(--n500); }
-.srch-slot { display: grid; overflow: hidden; padding: 2px 0; }
-.srch-item { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 7px; opacity: 0; visibility: hidden;
-  animation: srch calc(var(--n) * 1.4s) linear infinite; animation-delay: calc(var(--i) * 1.4s - var(--n) * 1.4s); }
+/* The roll is a true push: every source sits in one strip, one row tall each, inside a window one row tall, and the strip
+   moves up by exactly one row per step, so the next source pushes the current one out and two never show at once. The
+   strip ends with a copy of the first source, so the loop restarts without a jump. The window is clipped to a pill. */
+.srch-slot { --row: 28px; display: block; height: var(--row); overflow: hidden; border-radius: 999px; }
+.srch-strip { display: flex; flex-direction: column; animation: srch calc(var(--n) * var(--step, 1.4s)) cubic-bezier(.3, 0, .2, 1) infinite; }
+.srch-item { display: flex; align-items: center; gap: 7px; height: var(--row); flex: none; }
+.srch-what { font-weight: 500; color: var(--n500); white-space: nowrap; }
 .srch-item b { font-weight: 650; color: var(--n900); white-space: nowrap; }
 .srch-ic { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; color: #fff; background: var(--c); flex: none; }
 .srch-ic svg { width: 13px; height: 13px; }
 .srch-ic.img { background: none; border-radius: 6px; object-fit: contain; }
-/* Eight sources, so one slot is 12.5% of the loop: roll in over 0.3s (2.7%), hold, then roll out while the next rolls in. */
+/* Eight sources, so one step is 12.5% of the loop: hold, then push up one row over the last 2.7% of the step. */
 @keyframes srch {
-  0% { opacity: 0; visibility: visible; transform: translateY(70%); }
-  2.7%, 12.5% { opacity: 1; visibility: visible; transform: none; }
-  15.2%, 100% { opacity: 0; visibility: hidden; transform: translateY(-70%); }
+  0%, 9.8% { transform: translateY(calc(0 * var(--row))); }
+  12.5%, 22.3% { transform: translateY(calc(-1 * var(--row))); }
+  25%, 34.8% { transform: translateY(calc(-2 * var(--row))); }
+  37.5%, 47.3% { transform: translateY(calc(-3 * var(--row))); }
+  50%, 59.8% { transform: translateY(calc(-4 * var(--row))); }
+  62.5%, 72.3% { transform: translateY(calc(-5 * var(--row))); }
+  75%, 84.8% { transform: translateY(calc(-6 * var(--row))); }
+  87.5%, 97.3% { transform: translateY(calc(-7 * var(--row))); }
+  100% { transform: translateY(calc(-8 * var(--row))); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .srch-item { animation: none; }
-  .srch-item:first-child { opacity: 1; visibility: visible; }
+  .srch-strip { animation: none; }
 }
 .srch-credit { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 13px/1 var(--font); color: var(--n500); }
 .srch-credit a { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--n200); }

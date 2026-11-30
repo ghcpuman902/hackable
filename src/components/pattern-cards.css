@@ -1,14 +1,17 @@
 /* The matched patterns under a report: one sideways row of manglekuo.com cards (grey fill, white inset highlight,
    outer shadow), each a scene on top with the name and one short line under it. Scroll snap, no scroll animation,
    so reduced motion has nothing to turn off. */
-/* contain:inline-size keeps the cards from widening the report's grid column; the row scrolls inside the column instead. */
+/* contain:inline-size keeps the cards from widening the report's grid column. */
 .pr{display:grid;gap:14px;min-width:0;contain:inline-size}
 .pr-h{margin:0;font:700 26px/1.2 var(--font);letter-spacing:-.02em;color:var(--n900)}
 @media (max-width:640px){.pr-h{font-size:22px}}
-/* The row is padded so the cards' shadows and focus rings are not clipped, and pulled back by the same amount so the
-   visible cards line up with the report column (and the section's box is what a reader sees). */
-.pr-row{list-style:none;margin:-6px;padding:6px;display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;
-  scroll-snap-type:x mandatory;scroll-padding-inline:6px;scrollbar-width:none}
+/* Full bleed: the row spans the whole window (100cqw of .landing, which leaves the scrollbar out, so the page never scrolls
+   sideways) and is padded by the report column's offset, so the first card starts on the column's left edge, cards slide
+   past it to the window edge as you scroll, and new ones come in from the right edge. Snap points sit on the column. The
+   6px top and bottom keep the shadows and focus rings from being clipped. Without a page container cqw falls back to the
+   viewport. */
+.pr-row{--edge:max(20px,(100cqw - 800px) / 2);list-style:none;width:100cqw;margin:-6px calc(50% - 50cqw);padding:6px var(--edge);
+  display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--edge);scrollbar-width:none}
 .pr-row::-webkit-scrollbar{display:none}
 .pr-row>li{flex:0 0 min(300px,80%);display:flex;scroll-snap-align:start}
 /* The last card's start lies past the end of the row, so it snaps by its end; otherwise the row snaps back to the first card. */
@@ -26,8 +29,4 @@
   .pr-row{scrollbar-width:thin;scrollbar-color:var(--n200) transparent}
   .pr-row::-webkit-scrollbar{display:block;height:6px}
   .pr-row::-webkit-scrollbar-thumb{background:var(--n200);border-radius:99px}
-}
-/* On a phone the row runs to the screen edges so the next card peeks in, while the first card stays on the column. */
-@media (max-width:700px){
-  .pr-row{margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px}
 }
