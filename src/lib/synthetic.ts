@@ -81,15 +81,16 @@ export const PEOPLE: { n: string; av: string; img?: string; found: Found[]; q: s
 
 /* The services a live report really asks, shown on the landing page as logos. LinkedIn is read through web search
    results, never fetched. Have I Been Pwned is left out: it is only a local cache for consenting test emails. */
-export const SOURCES: { n: string; logo: { brand: Brand } | { src: string } }[] = [
-  { n: "GitHub", logo: { brand: "github" } },
-  { n: "LinkedIn", logo: { brand: "linkedin" } },
-  { n: "Hacker News", logo: { brand: "hackernews" } },
-  { n: "Gravatar", logo: { brand: "gravatar" } },
-  { n: "Keybase", logo: { brand: "keybase" } },
-  { n: "LeakCheck", logo: { src: "/brand/sources/leakcheck.svg" } },
-  { n: "XposedOrNot", logo: { src: "/brand/sources/xposedornot.svg" } },
-  { n: "Hudson Rock", logo: { src: "/brand/sources/hudson-rock.png" } },
+/* what: what we look at in that source, as live-sources.ts checks it. Shown when a source opens into a pill. */
+export const SOURCES: { n: string; what: string; logo: { brand: Brand } | { src: string } }[] = [
+  { n: "GitHub", what: "public commits and profile", logo: { brand: "github" } },
+  { n: "LinkedIn", what: "profile in web results", logo: { brand: "linkedin" } },
+  { n: "Hacker News", what: "public profile", logo: { brand: "hackernews" } },
+  { n: "Gravatar", what: "your email's profile", logo: { brand: "gravatar" } },
+  { n: "Keybase", what: "public profile", logo: { brand: "keybase" } },
+  { n: "LeakCheck", what: "breached passwords", logo: { src: "/brand/sources/leakcheck.svg" } },
+  { n: "XposedOrNot", what: "data breaches", logo: { src: "/brand/sources/xposedornot.svg" } },
+  { n: "Hudson Rock", what: "infostealer logs", logo: { src: "/brand/sources/hudson-rock.png" } },
 ];
 
 /* ---- report ---- */

@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { BRAND_BG, BrandIcon, type Brand } from "./brand-icons";
 import { Lucide } from "./icons";
 import { FAN, type FanCard, type ScanTool } from "@/lib/synthetic";
+import { D_FAR, D_NEAR, depths } from "@/lib/depth";
 import "./fan.css";
 
 export type CardState = "idle" | "checking" | "ok" | "hit";
@@ -41,22 +42,29 @@ const TOOL: Record<string, ScanTool> = {
   dm: "leakCheck", people: "peopleSearch", sms: "publicContact", social: "social", forum: "forum",
 };
 
-/* [kind, key, left %, start height %, depth, tilt, phone [left, height] or 0], from 06. Cards appear once; icons repeat.
+/* [kind, key, left %, start height %, tilt, phone [left, height] or 0], from 06. Depth comes from DEPTH below. Cards appear once; icons repeat.
    Phones show four cards in two columns (26% and 74%) with small icons down the middle. Every phone piece shares
    one duration (PHONE_DUR), so the scene moves as one and the gaps between pieces never close. */
-type Piece = ["mock" | "icon", string, number, number, 0 | 1 | 2, number, [number, number] | 0];
+type Piece = ["mock" | "icon", string, number, number, number, [number, number] | 0];
 const P: Piece[] = [
-  ["mock", "email", 31, 62, 0, -6, [26, 12]], ["mock", "linkedin", 45, 26, 0, 6, [74, 37]], ["mock", "breach", 57, 74, 0, -3, [26, 62]],
-  ["mock", "site", 68, 40, 0, 4, 0], ["mock", "github", 37, 12, 1, -7, 0], ["mock", "dm", 63, 96, 1, 5, 0],
-  ["mock", "people", 52, 50, 1, -5, [74, 87]], ["mock", "sms", 22, 88, 1, 6, 0], ["mock", "social", 76, 16, 1, 8, 0],
-  ["mock", "forum", 15, 34, 2, -8, 0], ["mock", "call", 85, 66, 2, 5, 0],
-  ["icon", "fish", 41, 86, 1, -12, 0], ["icon", "triangle-alert", 48, 6, 2, 10, [50, 4]], ["icon", "bug", 60, 20, 2, 15, [50, 24]],
-  ["icon", "key-round", 73, 82, 2, -20, [50, 84]], ["icon", "lock", 27, 40, 2, -8, [50, 44]], ["icon", "at-sign", 62, 58, 1, 6, 0],
-  ["icon", "siren", 34, 30, 2, -10, [50, 64]], ["icon", "fish", 58, 36, 2, 12, 0], ["icon", "triangle-alert", 44, 64, 1, -6, 0],
-  ["icon", "bug", 50, 92, 2, -14, 0], ["icon", "binoculars", 66, 4, 2, 14, 0], ["icon", "at-sign", 24, 16, 2, -8, 0],
-  ["icon", "lock", 80, 44, 2, 10, 0], ["icon", "fish", 10, 70, 2, -6, 0], ["icon", "siren", 90, 24, 2, 8, 0],
-  ["icon", "key-round", 40, 48, 2, 18, 0], ["icon", "bug", 70, 62, 1, -10, 0], ["icon", "triangle-alert", 18, 58, 2, 6, 0],
+  ["mock", "email", 31, 62, -6, [26, 12]], ["mock", "linkedin", 45, 26, 6, [74, 37]], ["mock", "breach", 57, 74, -3, [26, 62]],
+  ["mock", "site", 68, 40, 4, 0], ["mock", "github", 37, 12, -7, 0], ["mock", "dm", 63, 96, 5, 0],
+  ["mock", "people", 52, 50, -5, [74, 87]], ["mock", "sms", 22, 88, 6, 0], ["mock", "social", 76, 16, 8, 0],
+  ["mock", "forum", 15, 34, -8, 0], ["mock", "call", 85, 66, 5, 0],
+  ["icon", "fish", 41, 86, -12, 0], ["icon", "triangle-alert", 48, 6, 10, [50, 4]], ["icon", "bug", 60, 20, 15, [50, 24]],
+  ["icon", "key-round", 73, 82, -20, [50, 84]], ["icon", "lock", 27, 40, -8, [50, 44]], ["icon", "at-sign", 62, 58, 6, 0],
+  ["icon", "siren", 34, 30, -10, [50, 64]], ["icon", "fish", 58, 36, 12, 0], ["icon", "triangle-alert", 44, 64, -6, 0],
+  ["icon", "bug", 50, 92, -14, 0], ["icon", "binoculars", 66, 4, 14, 0], ["icon", "at-sign", 24, 16, -8, 0],
+  ["icon", "lock", 80, 44, 10, 0], ["icon", "fish", 10, 70, -6, 0], ["icon", "siren", 90, 24, 8, 0],
+  ["icon", "key-round", 40, 48, 18, 0], ["icon", "bug", 70, 62, -10, 0], ["icon", "triangle-alert", 18, 58, 6, 0],
 ];
+
+/* Each piece's distance, drawn uniformly from a fixed seed, sets its size, blur and stacking (lib/depth). Seed 114
+   keeps the four phone cards and most desktop cards near the focal plane, so they read, with a few big blurred
+   pieces up front and small soft ones behind. */
+const DEPTH = depths(P.length, 114);
+/* Shadow strength by depth band, nearest strongest. */
+const band = (d: number) => (d < D_NEAR + (D_FAR - D_NEAR) / 3 ? 0 : d < D_NEAR + (2 * (D_FAR - D_NEAR)) / 3 ? 1 : 2);
 
 const PHONE_DUR = 30;
 const CLS: Record<CardState, string> = { idle: "", checking: " chk", ok: " ok", hit: " bad" };
@@ -69,7 +77,8 @@ export function Fan({ fan = FAN, states, label }: {
   const phoneTools = fan.filter((c) => c.phone);
   return (
     <>
-      {P.map(([type, k, l, t, z, r, m], i) => {
+      {P.map(([type, k, l, t, r, m], i) => {
+        const depth = DEPTH[i];
         const dur = 26 + ((i * 7) % 12);
         const tool = type === "mock" ? TOOL[k] : undefined;
         const card = tool && fan.find((c) => c.tool === tool);
@@ -77,6 +86,7 @@ export function Fan({ fan = FAN, states, label }: {
           "--l": l + "%", "--t": t + "%", "--lm": (m ? m[0] : l) + "%", "--tm": (m ? m[1] : t) + "%",
           "--r": r + "deg", "--dur": dur + "s", "--d": -(1 - t / 100) * dur * 0.92 + "s", "--dm": -(1 - (m ? m[1] : t) / 100) * PHONE_DUR * 0.92 + "s",
           "--sw": 5 + (i % 4) + "s",
+          "--s": depth.scale, "--bl": depth.blur + "px", "--z": depth.z,
         };
         let s: CardState = "idle";
         if (card) {
@@ -90,7 +100,7 @@ export function Fan({ fan = FAN, states, label }: {
         /* d: never on phones. pm: a phone check row that sits out of the phone scene. */
         const ph = m ? "" : card?.phone ? " pm" : " d";
         return (
-          <div key={i} className={`pc z${z}${ph}${card ? " ck" : ""}${CLS[s]}`} style={vars as CSSProperties}>
+          <div key={i} className={`pc z${band(depth.d)}${ph}${card ? " ck" : ""}${CLS[s]}`} style={vars as CSSProperties}>
             <div className="art" aria-hidden="true">
               {type === "mock" ? MOCK[k] : <span className={"ic" + (i % 3 ? "" : " g")}>{L(k)}</span>}
             </div>

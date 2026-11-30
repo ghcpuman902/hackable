@@ -28,6 +28,8 @@ const SAFE_ANYWAY = "> [!TIP]\n> **Stay safe anyway.** Treat any unexpected mess
 import { SubscribeCard } from "./SubscribeCard";
 import { TavilyCredit } from "./Credits";
 import { Searching } from "./Searching";
+import { SourceRow } from "./SourceRow";
+import { severityOf } from "@/lib/severity";
 import { sourceGroupsFrom } from "@/lib/report-sources";
 import { DemoNoticeButton, DemoNoticeProvider } from "./DemoNoticeDialog";
 import { DEMO_REPORT, PRESET_REPORTS } from "@/lib/preset-reports";
@@ -36,7 +38,7 @@ import { CAT_PREFIX, isNameQuery, normUrl, prefixOf, SITES, sitesFor, SUG_MIN, t
 import { Suggest, type Opt } from "./Suggest";
 import type { Brand } from "./brand-icons";
 import type { ScanMessage } from "@/lib/scan-tools";
-import { DEMO_CHIPS, EXTRA_PATTERNS, fanFor, isDemoQuery, LEAD_PATTERNS, PEOPLE, SOURCES, type Found, type ScanTool } from "@/lib/synthetic";
+import { DEMO_CHIPS, EXTRA_PATTERNS, fanFor, isDemoQuery, LEAD_PATTERNS, PEOPLE, type Found, type ScanTool } from "@/lib/synthetic";
 
 /* Where each recent person was found: one small badge on the avatar cycles through these. */
 const MINI: Record<Found, { c: string; icon: ReactNode }> = {
@@ -51,11 +53,6 @@ const MINI: Record<Found, { c: string; icon: ReactNode }> = {
 };
 /* Source pills with a profile prefix insert it into the search box when tapped. */
 const SRC_PREFIX: Record<string, string> = { LinkedIn: "linkedin.com/in/", GitHub: "github.com/" };
-/* A source is its logo alone; the name is the tooltip and the accessible name. */
-const srcBody = (s: (typeof SOURCES)[number]) => "brand" in s.logo
-  ? <span className="ti" style={{ "--c": BRAND_BG[s.logo.brand] } as CSSProperties}><BrandIcon name={s.logo.brand} /></span>
-  // eslint-disable-next-line @next/next/no-img-element -- a tiny static logo, no optimisation needed
-  : <img className="ti img" src={s.logo.src} alt="" width={20} height={20} />;
 
 /* What the suggestion list does for the text in the box.
    sites: a partial site name ("link") offers that site's prefix. complete: a prefix with no live search (x.com/...) offers itself.
@@ -311,9 +308,6 @@ function SearchFlowInner({ live }: { live: boolean }) {
     }
   }, [chips, live, busy]);
 
-  const pill = (s: (typeof SOURCES)[number]) => SRC_PREFIX[s.n]
-    ? <button key={s.n} type="button" className="src" title={s.n} aria-label={s.n} onClick={() => insertPrefix(SRC_PREFIX[s.n])}>{srcBody(s)}</button>
-    : <span key={s.n} className="src" title={s.n} role="img" aria-label={s.n}>{srcBody(s)}</span>;
 
   /* Shown flags: only "yes". A namesake in the news or an undated new role stays out. */
   const flagHits = [...(netFlags ?? []), ...outputFlags(outputs)].filter((f) => f.state === "yes");
@@ -596,8 +590,11 @@ function SearchFlowInner({ live }: { live: boolean }) {
     : done ? (hits.length ? `Checks finished. ${hits.length} of ${fan.length} found something.` : "Checks finished. Nothing risky found.")
     : `Checking sources. ${finished} of ${fan.length} done.`;
 
+  const sev = severityOf({ done, failed: Boolean(failed), hits: hits.length,
+    markdown: preset ? PRESET_REPORTS[preset.name] : demo ? DEMO_REPORT : live ? mdNow : undefined });
+
   return (
-    <div className={"landing" + (running ? " run" : "") + (done ? " done" : "") + (quick ? " quick" : "")}>
+    <div data-sev={sev} className={"landing" + (running ? " run" : "") + (done ? " done" : "") + (quick ? " quick" : "")}>
       <p className="sr-only" role="status" aria-live="polite">{progress}</p>
       {!running && <LandingBadge />}
       <div className="glow" aria-hidden="true"></div>
@@ -688,7 +685,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
             </div>
             <div className="srcs">
               <span className="slbl">Sources we check</span>
-              <span className="srow">{SOURCES.map(pill)}</span>
+              <SourceRow prefixes={SRC_PREFIX} onPrefix={insertPrefix} />
             </div>
             {running && !done ? <Searching /> : <TavilyCredit />}
             <a className="pill report-link" href="#report" onClick={openReport} aria-hidden={reportSeen} tabIndex={reportSeen ? -1 : undefined}
