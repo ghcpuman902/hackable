@@ -14,6 +14,11 @@
   margin-inline: auto;
 }
 
+/* The 86px floor only stops the page jumping while pivots stream in. Once the run is done it must not hold empty
+   rows above the report, and an empty list takes no space at all. */
+.done .scan-pivots { min-height: 0; }
+.done .scan-pivots:empty { display: none; }
+
 .scan-pivots > div {
   display: flex;
   flex-direction: column;

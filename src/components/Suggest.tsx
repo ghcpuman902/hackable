@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Lucide } from "./icons";
 import { BRAND_BG, BrandIcon, type Brand } from "./brand-icons";
 import type { SugCat } from "@/lib/suggest";
+import { Searching } from "./Searching";
 
 /* One row of the suggestion list under the search box.
    add: a profile found by name search; site: a typeahead site (inserts its prefix); prefix: plain prefix completion;
@@ -77,7 +78,7 @@ export function Suggest({ opts, active, added, loading, onPick, onHover }: {
           case "done":
             return row(o, <span className="sg-tx"><b>Done</b></span>, i, "util done");
           case "searching":
-            return row(o, <span className="sg-tx quiet" role="status">Searching</span>, i, "quiet");
+            return row(o, <Searching />, i, "quiet searching");
           case "empty":
             return row(o, <span className="sg-tx quiet">No matching profiles</span>, i, "quiet");
         }

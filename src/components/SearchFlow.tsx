@@ -27,6 +27,7 @@ import LandingBadge from "./LandingBadge";
 const SAFE_ANYWAY = "> [!TIP]\n> **Stay safe anyway.** Treat any unexpected message that asks you to log in, pay or install something as fake until you check it another way. Use a different password for every account and turn on two step sign in.";
 import { SubscribeCard } from "./SubscribeCard";
 import { TavilyCredit } from "./Credits";
+import { Searching } from "./Searching";
 import { sourceGroupsFrom } from "@/lib/report-sources";
 import { DemoNoticeButton, DemoNoticeProvider } from "./DemoNoticeDialog";
 import { DEMO_REPORT, PRESET_REPORTS } from "@/lib/preset-reports";
@@ -689,7 +690,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
               <span className="slbl">Sources we check</span>
               <span className="srow">{SOURCES.map(pill)}</span>
             </div>
-            <TavilyCredit />
+            {running && !done ? <Searching /> : <TavilyCredit />}
             <a className="pill report-link" href="#report" onClick={openReport} aria-hidden={reportSeen} tabIndex={reportSeen ? -1 : undefined}
               style={{ opacity: reportSeen ? 0 : undefined, visibility: reportSeen ? "hidden" : undefined, pointerEvents: reportSeen ? "none" : undefined, transition: still ? undefined : "opacity 200ms ease-out, visibility 0s linear 200ms" }}>Open the report</a>
           </div>
