@@ -1,0 +1,18 @@
+/* Hover preview: a small floating card in the cards' style, 320 by 220, above everything near it. */
+.pv-wrap { position: relative; display: inline-flex; }
+.pv { position: absolute; z-index: 40; width: 320px; height: 220px; overflow: hidden; border-radius: 20px; background: #fff;
+  box-shadow: var(--card-shadow), 0 20px 50px rgb(0 0 0 / 0.18); pointer-events: none; animation: pv-in .16s ease-out; }
+.pv-left { left: 0; }
+.pv-right { right: 0; }
+.pv-below { top: calc(100% + 8px); }
+.pv-above { bottom: calc(100% + 8px); }
+@keyframes pv-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .pv { animation: none; } }
+.pv-card { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 16px 18px; background: var(--card-bg); }
+.pv-site { display: inline-flex; align-items: center; gap: 6px; font: 600 12.5px/1 var(--font); color: var(--n500); }
+.pv-title { font: 650 15px/1.35 var(--font); color: var(--n900); text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
+.pv-snip { font: 500 13px/1.5 var(--font); color: var(--n500); text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
+/* The page itself, laid out 800 wide and scaled to 0.4 so more of it shows; it covers the card once it has loaded. */
+.pv-frame { position: absolute; inset: 0; opacity: 0; transition: opacity .2s; background: #fff; }
+.pv-frame.on { opacity: 1; }
+.pv-frame iframe { width: 800px; height: 550px; border: 0; transform: scale(0.4); transform-origin: 0 0; }

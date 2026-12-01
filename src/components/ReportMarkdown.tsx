@@ -3,6 +3,7 @@
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import PagePreview from "./PagePreview";
 import { ArrowRight, Info, Lightbulb, ShieldAlert, TriangleAlert } from "lucide-react";
 import { findingsFor, isFollowOn, type FactSource, type Finding, type Severity } from "@/lib/findings";
 import { parseReport } from "@/lib/report-md";
@@ -84,7 +85,10 @@ function RefLink({ r, sourceGroups, className }: { r: ShownRef; sourceGroups: So
   const group = r.url.startsWith("source-sheet:") ? sourceGroups.find((g) => `source-sheet:${g.id}` === r.url) : undefined;
   const logo = <SourceLogo url={r.url} />;
   if (group) return <SourceSheet group={group} icon={logo} />;
-  return r.internal ? <a className={className} href={r.url}>{logo}{r.label}</a> : <a className={className} href={r.url} target="_blank" rel="noopener noreferrer">{logo}{r.label}</a>;
+  if (r.internal) return <a className={className} href={r.url}>{logo}{r.label}</a>;
+  const a = <a className={className} href={r.url} target="_blank" rel="noopener noreferrer">{logo}{r.label}</a>;
+  /* A source page previews on hover like the "Is this you?" pills; a lookup address or a sample fact keeps the plain link. */
+  return /^https:\/\//.test(r.url) ? <PagePreview href={r.url} title={r.label} icon={<SourceLogo url={r.url} />}>{a}</PagePreview> : a;
 }
 
 /* What the public Gravatar profile shows: photo, name, place, bio and linked accounts, linking to the profile. */
