@@ -35,7 +35,7 @@ export function handleOf(url: string): string | undefined {
   return undefined;
 }
 
-/* The sites a snippet names (makingsoftware.com in a bio), never the page's own. */
+/* The sites a snippet names (fieldnotesbook.example in a bio), never the page's own. */
 export function linksIn(text: string, self = ""): string[] {
   const hosts = (text.match(/\b(?:https?:\/\/)?(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,24}\b/gi) ?? [])
     .filter((x) => !/^\d|\.(png|jpe?g|gif|svg|md|js|ts|html?)$/i.test(x))
@@ -106,8 +106,8 @@ export function maybePage(r: { url: string; title?: string; content?: string }, 
   };
 }
 
-/* The person's own pages: hosts the scan already ties to them, and their GitHub repo names (alcohollick.com for a repo
-   called alcohollick). A name only result on one of these is theirs, so it leaves "Is this you?" altogether. */
+/* The person's own pages: hosts the scan already ties to them, and their GitHub repo names (fieldnotes.example for a repo
+   called fieldnotes). A name only result on one of these is theirs, so it leaves "Is this you?" altogether. */
 export type Own = { hosts: readonly string[]; repos: readonly string[] };
 export function isOwn(url: string, own: Own): boolean {
   const h = hostOf(url);
