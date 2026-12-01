@@ -110,6 +110,14 @@ describe("snippet shapes seen in search results", () => {
     const b = page("https://friend.example/links/sam-field-fieldnotesbook", "Links");
     expect(groupMaybes([a, b])[0].urls).toEqual([a.url, b.url]);
   });
+  it("never joins a profile to a site only because the site is a first name", () => {
+    const a = page("https://linkedin.com/in/samuel-field-35a2", "Samuel Field", "Location: Leeds");
+    const b = page("https://www.samuel.example/links/sam-field-books", "Links", "Location: Paris");
+    expect(groupMaybes([a, b])).toHaveLength(2);
+  });
+  it("keeps an employer to its name, without the rest of the sentence", () => {
+    expect(page("https://x.example/a", "Sam Field - Director at Harbour Homes, Board Adviser").org).toBe("Harbour Homes");
+  });
   it("never reads a club name as where someone lives, or a headline about them as their role", () => {
     const p = page("https://paper.example/sport/sam-field", "Ex-Leeds United man Sam Field becomes head of year at local school");
     expect(p.place).toBeUndefined();

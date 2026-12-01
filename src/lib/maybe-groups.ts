@@ -56,7 +56,7 @@ export function maybePage(r: { url: string; title?: string; content?: string }, 
   const roleAt = (x: string) => {
     for (const sep of [/\s+at\s+/i, /\s*@\s*/, /\s+for\s+/i]) {
       const m = x.match(new RegExp(`^(.{3,60}?)${sep.source}(.{2,60})$`, "i"));
-      if (m && ROLE.test(m[1]) && !hasName(m[1])) return { role: m[1], org: m[2].replace(/^the\s+/i, "") };
+      if (m && ROLE.test(m[1]) && !hasName(m[1])) return { role: m[1], org: m[2].replace(/^the\s+/i, "").split(/,|\s+(?:with|who|where|which|since)\s/i)[0] };
     }
     return undefined;
   };
@@ -135,12 +135,13 @@ export function groupMaybes(pages: readonly MaybePage[], own: Own = { hosts: [],
   const seen = new Set<string>();
   const list = pages.filter((p) => /^https:\/\//.test(p.url) && !isOwn(p.url, own) && !seen.has(p.url) && seen.add(p.url));
   const telling = (h?: string) => (h ? squash(h) : undefined);
-  /* A page whose address names another page's small site (a links page at /dan-field-making-things for makingthings.example). */
+  /* A page whose address names another page's small site (a links page at /dan-field-making-things for makingthings.example).
+     Short site names (daniel.example) are left out: a first name in a profile address is no link. */
   const named = (x: MaybePage, hy: string) => {
     const label = squash(hy.split(".").slice(0, -1).join(""));
     let path = "";
     try { path = squash(new URL(x.url).pathname); } catch { /* not a url */ }
-    return !isPlatform(hy) && label.length >= 6 && path.includes(label);
+    return !isPlatform(hy) && label.length >= 8 && path.includes(label);
   };
   const parent = list.map((_, i) => i);
   const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
