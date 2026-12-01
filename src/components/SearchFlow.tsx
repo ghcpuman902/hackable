@@ -840,6 +840,16 @@ function SearchFlowInner({ live }: { live: boolean }) {
             </div>
             {open && <Suggest opts={opts} active={active} added={added} loading={opts[0]?.kind === "searching"} onPick={pick} onHover={setActive} />}
           </form>
+          {/* A share link that is opening or has expired says so straight under the box, above the fold. */}
+          {!running && opening === "loading" && <p className="sum-writing share-state" role="status">Opening the report…</p>}
+          {!running && opening === "gone" && (
+            <section className="er-card er-fail share-state" role="alert">
+              <div className="er-body">
+                <h2>This report has expired.</h2>
+                <p>Shared reports are kept for 12 hours. Search above to make a new one.</p>
+              </div>
+            </section>
+          )}
           <div className="under">
             {/* One set: the famous presets sit in among the made up people. */}
             <div className="people">
@@ -876,15 +886,6 @@ function SearchFlowInner({ live }: { live: boolean }) {
         pivots={pivots} showPivots={busy && live && !quick} />
       <div className="app results-area">
         {done && <div className="report" id="report">{report.map((el, i) => <div key={isValidElement(el) && el.key ? el.key : i} className="rise" style={rise(i)}>{el}</div>)}</div>}
-        {!running && opening === "loading" && <p className="sum-writing" role="status">Opening the report…</p>}
-        {!running && opening === "gone" && (
-          <section className="er-card er-fail" role="alert">
-            <div className="er-body">
-              <h2>This report has expired.</h2>
-              <p>Shared reports are kept for 12 hours. Search above to make a new one.</p>
-            </div>
-          </section>
-        )}
       </div>
     </div>
   );

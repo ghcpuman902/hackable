@@ -7,3 +7,6 @@
 .run-again { margin: 0; text-align: center; font: 500 13px/1.5 var(--font); color: var(--n500); }
 .run-again button { padding: 6px 2px; border: 0; background: none; font: inherit; color: var(--n800); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .run-again button:hover { color: var(--n900); }
+/* Opening or expired share link, under the search box. */
+.share-state { margin: 16px 0 0; text-align: left; }
+p.share-state { min-height: 0; }
