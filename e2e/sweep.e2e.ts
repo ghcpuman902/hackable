@@ -88,10 +88,11 @@ test("every visible control and link completes without browser errors", async ({
     if (internal(href, origin)) {
       expect(status, `${href} returned ${status}`).toBeLessThan(400);
       results.push({ subject: href, result: `${status}` });
-    } else if ([404, 410].includes(status) || status >= 500) {
+    /* 999 is LinkedIn turning away a bot, not a broken link, so it is checked by hand like 403 and 429. */
+    } else if ([404, 410].includes(status) || (status >= 500 && status !== 999)) {
       expect(status, `${href} returned ${status}`).not.toBe(status);
     } else {
-      results.push({ subject: href, result: [403, 429].includes(status) ? `${status}, blocked: check by hand` : `${status}` });
+      results.push({ subject: href, result: [403, 429, 999].includes(status) ? `${status}, blocked: check by hand` : `${status}` });
     }
   }
 
