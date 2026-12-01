@@ -57,4 +57,5 @@ export function makeScanTools(cached?: Partial<Record<ScanTool, ScanResult>>) {
 }
 
 export type ScanTools = InferUITools<ReturnType<typeof makeScanTools>>;
-export type ScanMessage = UIMessage<unknown, { pivot: Pivot }, ScanTools>;
+/* run: the saved report's id (report-store.ts), sent first in a live scan. */
+export type ScanMessage = UIMessage<unknown, { pivot: Pivot; run: { id: string } }, ScanTools>;

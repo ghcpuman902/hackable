@@ -1,4 +1,5 @@
 import { buildLiveMarkdown, formatLive, type LiveRaw } from "@/lib/live-report";
+import { getReport, isReportId, saveReason } from "@/lib/report-store";
 
 /* POST { query, findings, pivots, flags, selfFlags }. The answer is newline separated JSON, sent as each pass ends:
    1. { markdown, patterns, profile } as soon as pass one is written, so the page shows the report and its plain cards;
@@ -9,8 +10,13 @@ import { buildLiveMarkdown, formatLive, type LiveRaw } from "@/lib/live-report";
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
-  const raw = (await req.json().catch(() => null)) as LiveRaw | null;
-  if (!raw || typeof raw !== "object" || process.env.SCAN_MODE !== "live") return Response.json({ markdown: "", patterns: [] });
+  const sent = (await req.json().catch(() => null)) as (LiveRaw & { run?: unknown }) | null;
+  if (!sent || typeof sent !== "object" || process.env.SCAN_MODE !== "live") return Response.json({ markdown: "", patterns: [] });
+  /* A saved scan (report-store.ts): the report is built from the checks the server stored, not the copy the page sent,
+     and saved with them, so a shared report only ever holds what the server found and wrote. */
+  const run = isReportId(sent.run) ? sent.run : null;
+  const saved = run ? await getReport(run) : undefined;
+  const raw: LiveRaw = saved ? { ...sent, findings: saved.outputs, pivots: saved.pivots } : sent;
   const enc = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({
     async start(c) {
@@ -20,9 +26,11 @@ export async function POST(req: Request) {
         const r = await buildLiveMarkdown(raw);
         /* debug: why each pattern was picked. Never shown. */
         send({ markdown: r.markdown, patterns: r.patterns, profile: r.profile, debug: { traits: r.traits, by: r.by, note: r.note, reasons: r.reasons } });
+        if (saved) await saveReason(saved.id, { markdown: r.markdown, patterns: r.patterns, profile: r.profile, findings: null });
         if (r.markdown) {
           const pass2 = await formatLive(r.markdown);
           send({ findings: pass2.findings, debug: { format: pass2.why } });
+          if (saved) await saveReason(saved.id, { findings: pass2.findings });
         }
       } catch {
         send({ markdown: "", patterns: [] });

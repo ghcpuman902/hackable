@@ -6,6 +6,9 @@ import { MockLanguageModelV4 } from "ai/test";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { presetFor } from "@/lib/presets";
 import { makeLiveScan, makeScanTools, type ScanMessage } from "@/lib/scan-tools";
+import { newReportId, saveScan } from "@/lib/report-store";
+import type { Pivot } from "@/lib/pivots";
+import type { Findings } from "@/lib/pattern-score";
 import { CHECK_MS, FAN, fanFor, isDemoQuery, QUICK, START_MS, STEP_MS, type FanCard } from "@/lib/synthetic";
 
 /* Default: a mock model that calls every source tool, so the demo needs no API key.
@@ -70,12 +73,19 @@ export async function POST(req: Request) {
       originalMessages: messages,
       execute: async ({ writer }) => {
         writer.write({ type: "start" });
-        const check = makeLiveScan(query, req.signal, (data) => writer.write({ type: "data-pivot", data }));
+        /* Every live scan is saved for 12 hours under an id nobody can guess, so its report can be shared and reopened. */
+        const id = newReportId();
+        writer.write({ type: "data-run", data: { id } });
+        const pivots: Pivot[] = [];
+        const outputs: Findings = {};
+        const check = makeLiveScan(query, req.signal, (data) => { pivots.push(data); writer.write({ type: "data-pivot", data }); });
         await Promise.all(fan.map(async ({ tool }) => {
           writer.write({ type: "tool-input-available", toolCallId: tool, toolName: tool, input: { query } });
           const output = await check(tool);
+          outputs[tool] = output;
           writer.write({ type: "tool-output-available", toolCallId: tool, output });
         }));
+        if (!req.signal.aborted) await saveScan(id, { query, outputs, pivots });
         writer.write({ type: "finish", finishReason: "stop" });
       },
     });
