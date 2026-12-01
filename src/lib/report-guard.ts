@@ -1,7 +1,9 @@
 /* Code checks on pass one's markdown, before the source links go on: a card may only warn about what the scan found.
    The model reached for breach and password warnings when the results had none, and wrote advice lines between cards. */
 
-export type GuardFacts = { leaks: boolean };
+/* leaks: a breach, leak or stealer log check found something. siteEmail: an address is listed on their own website
+   (not GitHub). commitEmail: an address in their public GitHub commits or profile. */
+export type GuardFacts = { leaks: boolean; siteEmail?: boolean; commitEmail?: string | null };
 
 type Block = { text: string; card?: string; lead: boolean };
 
@@ -31,7 +33,14 @@ export function guardReport(md: string, facts: GuardFacts): string {
   const first = groups.findIndex((g) => g.card);
   const keep = groups.filter((g, i) => {
     if (!g.card) return first < 0 || i < first || /^\[\^[^\]]+\]:/.test(g.texts[0]);
-    if (g.card === "TIP") return true;
+    if (g.card === "TIP") {
+      /* "Swap it for a contact form" needs an address on their own site. When the address is only in their commits,
+         the fitting step is GitHub's private email setting, written here from the found address. */
+      if (/contact form/i.test(g.texts.join(" ")) && !facts.siteEmail && facts.commitEmail) {
+        g.texts = [`> [!TIP]\n> **Keep your email out of your commits.** ${facts.commitEmail} is in your public GitHub commits, where bots and fake recruiters copy it. Turn on GitHub's "Keep my email addresses private" and commit with the noreply address it gives you.`];
+      }
+      return true;
+    }
     const whole = g.texts.join(" ");
     if (!facts.leaks && g.card === "WARNING" && LEAK_WORDS.test(whole)) return false;
     if (!facts.leaks && LEAK_CLAIM.test(whole)) return false;

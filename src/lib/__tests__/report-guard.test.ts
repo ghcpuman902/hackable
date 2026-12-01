@@ -22,6 +22,13 @@ Your email sam@example.com is in public commits[^1].
 `;
 
 describe("guardReport", () => {
+  it("swaps a contact form tip for GitHub's private email step when the address is only in commits", () => {
+    const tip = md("**Bots can copy your email from your code.** GitHub shows sam@example.com in commits.").replace("Open any test in Codespaces.", "Swap it for a contact form on your site.");
+    const out = guardReport(tip, { leaks: false, siteEmail: false, commitEmail: "sam@example.com" });
+    expect(out).toContain("Keep my email addresses private");
+    expect(out).not.toContain("contact form");
+    expect(guardReport(tip, { leaks: false, siteEmail: true, commitEmail: "sam@example.com" })).toContain("contact form");
+  });
   it("drops a breach warning when no breach, leak or stealer check found anything", () => {
     const out = guardReport(md("**Old passwords still open other accounts.** Your email appears in breaches, so attackers reuse old logins."), { leaks: false });
     expect(out).not.toContain("[!WARNING]");

@@ -98,6 +98,7 @@ const noDashes = (t: string) => t.replace(/[ \t]*[—–][ \t]*/g, ", ").replace
 const tidy = (s: string) => noDashes(britishise(s.replace(/\s+/g, " ").trim()));
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const sentences = (s: string) => s.split(/(?<=[.!?])\s+(?=\S)/).filter(Boolean).length;
+const firstSentences = (s: string, n: number) => s.split(/(?<=[.!?])\s+(?=\S)/).filter(Boolean).slice(0, n).join(" ");
 const numbers = (s: string) => s.match(/\d+(?:[.,]\d+)*/g) ?? [];
 
 export type Check = { ok: true; findings: Finding[] } | { ok: false; why: string };
@@ -141,7 +142,8 @@ export function checkFindings(raw: unknown, facts: Facts): Check {
     const headline = tidy(f.headline).replace(/[.!]+$/, "");
     /* Advice lives in the tip alone, so a step on any other card is dropped rather than shown twice. */
     const action = severity === "tip" && f.action && f.action.trim() ? tidy(f.action).replace(/[.!]+$/, "") : undefined;
-    const detail = withoutStep(tidy(f.detail), action);
+    /* A third sentence is cut rather than failing the whole answer: cutting adds nothing the cards did not say. */
+    const detail = firstSentences(withoutStep(tidy(f.detail), action), 2);
     const sourceIds = [...new Set((f.sourceIds ?? []).map(String))];
     if (sourceIds.some((id) => !card.sourceIds.includes(id))) return { ok: false, why: `source ${i}` };
     const all = [headline, detail, action ?? ""].join(" ");

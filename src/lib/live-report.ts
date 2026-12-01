@@ -42,7 +42,10 @@ export async function buildLiveMarkdown(raw: LiveRaw, write: (raw: unknown, pick
   const tidy = md ? cleanReportMarkdown(md, [...picksWhitelist(ids), ...found]) ?? "" : "";
   /* A breach, leak or stealer log check that found something is what lets a card talk about passwords and breaches. */
   const leaks = (["hibpTest", "leakCheck", "hudsonRock"] as const).some((k) => (findings as Record<string, { hit?: boolean } | undefined>)[k]?.hit);
-  const clean = tidy ? guardReport(tidy, { leaks }) : "";
+  const f = findings as Record<string, { hit?: boolean; facts?: { emails?: string[]; publicEmails?: { email: string; url: string }[] } } | undefined>;
+  const siteEmail = (f.web?.facts?.publicEmails ?? []).some((p) => !/^https:\/\/([\w-]+\.)?github\.com\//i.test(p.url));
+  const commitEmail = f.github?.hit ? f.github.facts?.emails?.[0] ?? null : null;
+  const clean = tidy ? guardReport(tidy, { leaks, siteEmail, commitEmail }) : "";
   const markdown = clean ? attachSources(clean, evidence, picks.map((p) => ({ id: p.id, name: PATTERNS[p.id as PatternId].name, signals: p.reasons.signals.map((s) => s.signal) }))) : "";
   return { markdown, patterns: ids, profile: cls.profile, traits: cls.traits, by: cls.by, note: cls.note, reasons };
 }
