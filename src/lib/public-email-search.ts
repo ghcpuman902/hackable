@@ -100,9 +100,16 @@ async function search(person: EmailPerson, signal: AbortSignal): Promise<PublicE
     Promise.allSettled(logins.map((l) => githubPages(l, signal))).then((r) => r.flatMap((s) => (s.status === "fulfilled" ? [s.value] : []))),
   ]);
   /* Their own site: a result whose domain is their name or a handle, the GitHub profile's site, or a given domain. */
-  const marks = [name, ...handles].filter(Boolean).map((x) => squash(x!)).filter((x) => x.length >= 4);
+  /* A handle in the domain marks their site (sfbuilds.dev). A name alone only does when the domain is exactly the
+     name (manglekuo.com), never a longer one that contains it (samfieldfoundation.org could be a namesake's charity). */
+  const marks = handles.map(squash).filter((x) => x.length >= 4);
+  const exact = name ? squash(name) : "";
   const own = new Set<string>();
-  for (const p of web) { const h = sourceHost(p.url); if (marks.some((m) => squash(h).includes(m))) { const s = publicSite(h); if (s) own.add(s); } }
+  for (const p of web) {
+    const h = sourceHost(p.url);
+    const label = squash(h.split(".").slice(0, -1).join("").replace(/^www/, ""));
+    if (marks.some((m) => squash(h).includes(m)) || (exact.length >= 5 && label === exact)) { const s = publicSite(h); if (s) own.add(s); }
+  }
   for (const g of gh) { const s = publicSite(g.blog); if (s) own.add(s); }
   for (const d of person.domains ?? []) { const s = publicSite(d); if (s) own.add(s); }
   const sites = await Promise.allSettled([...own].slice(0, 2).map((u) => sitePage(u, signal)));

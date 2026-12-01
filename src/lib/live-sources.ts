@@ -278,8 +278,11 @@ const RUNNERS: Partial<Record<ScanTool, Runner>> = {
       : noFindings("No breaches found", detail, facts);
   },
   hudsonRock: async (ids, signal, once) => {
-    const q = [...ids.emails.map((v) => ["email", v] as const), ...ids.usernames.map((v) => ["username", v] as const)];
-    if (!q.length) return skipped("No email or username in the query", "Nothing to check");
+    /* A username that is only the name run together (SamField for Sam Field) is shared by namesakes, so its stealer logs could be anyone's. */
+    const nameKeys = new Set(ids.names.map((n) => n.toLowerCase().replace(/[^a-z0-9]/g, "")));
+    const users = ids.usernames.filter((v) => !nameKeys.has(v.toLowerCase().replace(/[^a-z0-9]/g, "")));
+    const q = [...ids.emails.map((v) => ["email", v] as const), ...users.map((v) => ["username", v] as const)];
+    if (!q.length) return skipped(ids.usernames.length ? "The username is just the name, which namesakes share" : "No email or username in the query", "Nothing to check");
     /* Stealer log lists named in the cached HIBP results (test emails in the local cache file only) are a hit on their own. */
     const cache = ids.emails.length ? await hibpCache() : null;
     const presets = ids.emails.filter((e) => !!cache?.accounts?.[e]);
@@ -372,11 +375,24 @@ const RUNNERS: Partial<Record<ScanTool, Runner>> = {
     if (!terms.length) return skipped("No identifier in the query", "Nothing to search");
     const results = await searchTerms(terms, signal, once);
     const li = unique(results.flatMap((result) => result.results.map((item) => item.url))).filter((u) => /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\//i.test(u));
-    return li.length
-      ? { found: "Found: public profile", hit: false, source: "live", detail: `Search result: ${list(li, 2)}`, facts: { profiles: ["LinkedIn"], urls: li.slice(0, 3) } }
+    const keep = ownLinkedin(li, [...ids.usernames, ...ids.github]);
+    if (li.length && !keep.length) return noFindings("No profile we can tie to you", "Several LinkedIn profiles share this name, so none is claimed");
+    return keep.length
+      ? { found: "Found: public profile", hit: false, source: "live", detail: `Search result: ${list(keep, 2)}`, facts: { profiles: ["LinkedIn"], urls: keep.slice(0, 3) } }
       : noFindings("Not in search results", "No LinkedIn profile in the results");
   },
 };
+
+/* The LinkedIn results that are this person's: those whose address is one of their handles (linkedin.com/in/sfbuilds);
+   with none, the results only when they are all one profile. Several different profiles for a name are namesakes. */
+export function ownLinkedin(urls: readonly string[], handles: readonly string[]): string[] {
+  const slug = (u: string) => (u.match(/\/in\/([^/?#]+)/)?.[1] ?? "").toLowerCase();
+  const sq = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const marks = handles.map(sq).filter((h) => h.length >= 4);
+  const mine = urls.filter((u) => marks.includes(sq(slug(u))));
+  if (mine.length) return mine;
+  return new Set(urls.map(slug)).size === 1 ? [...urls] : [];
+}
 
 /* ---- profile checks: each resolves to a site name when a public profile exists, or null ---- */
 type Profile = { site: string; linked?: string[]; url?: string } | null;
@@ -623,7 +639,9 @@ async function expandIdentifiers(ids: ScanIds, signal: AbortSignal, once: Once, 
      typed one (breaches, leaks, stealer logs, Gravatar) and shows as a chip with the page it is on. */
   let publicEmails: PublicEmail[] = [];
   if (!email && (name || handles.length || initialLogins.length)) {
-    publicEmails = await findPublicEmail(name ? { names: [name] } : { names: [], handles: unique([...initialLogins, ...handles]) }, signal);
+    /* Handles go along with a name: they tie a search result's address to this person rather than to a namesake. */
+    const known = unique([...initialLogins, ...handles, ...ids.usernames.filter((u) => githubLogin.test(u))]);
+    publicEmails = await findPublicEmail({ names: name ? [name] : [], handles: known }, signal);
     for (const p of publicEmails.slice(0, 1)) if (!signal.aborted) onPivot({ from: "Web", kind: "email", value: p.email, url: p.url });
   }
   /* Only the strongest listed address is checked further, so a weaker match never pulls in a stranger's breaches. */

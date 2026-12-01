@@ -10,6 +10,7 @@ import { formatFindingsDetailed, type Formatted } from "./format-findings";
 import type { Finding } from "./findings";
 import { cleanReportMarkdown } from "./report-md";
 import { attachSources, evidenceFrom } from "./report-sources";
+import { guardReport } from "./report-guard";
 import type { Trait } from "../data/pattern-catalogue";
 
 export type LiveRaw = { query?: unknown; findings?: Findings; pivots?: unknown; flags?: FlagHit[]; selfFlags?: SelfFlagId[] };
@@ -38,7 +39,10 @@ export async function buildLiveMarkdown(raw: LiveRaw, write: (raw: unknown, pick
   const evidence = evidenceFrom(findings, flags);
   /* Links the scan actually found are allowed alongside the picked patterns' sources and the learn links. */
   const found = JSON.stringify({ findings, flags }).match(/https?:\/\/[^\s"\\<>]+/g) ?? [];
-  const clean = md ? cleanReportMarkdown(md, [...picksWhitelist(ids), ...found]) ?? "" : "";
+  const tidy = md ? cleanReportMarkdown(md, [...picksWhitelist(ids), ...found]) ?? "" : "";
+  /* A breach, leak or stealer log check that found something is what lets a card talk about passwords and breaches. */
+  const leaks = (["hibpTest", "leakCheck", "hudsonRock"] as const).some((k) => (findings as Record<string, { hit?: boolean } | undefined>)[k]?.hit);
+  const clean = tidy ? guardReport(tidy, { leaks }) : "";
   const markdown = clean ? attachSources(clean, evidence, picks.map((p) => ({ id: p.id, name: PATTERNS[p.id as PatternId].name, signals: p.reasons.signals.map((s) => s.signal) }))) : "";
   return { markdown, patterns: ids, profile: cls.profile, traits: cls.traits, by: cls.by, note: cls.note, reasons };
 }

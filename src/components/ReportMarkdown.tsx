@@ -153,8 +153,16 @@ function FindingCard({ f, sources, sourceGroups, gravatar, found, upgraded = fal
 export default function ReportMarkdown({ markdown, credit = false, sourceGroups = [], findings, gravatar, found = [], upgrades = false }: { upgrades?: boolean; markdown: string; credit?: boolean; sourceGroups?: SourceGroup[]; findings?: unknown; gravatar?: GravatarPreview; found?: readonly FoundFact[] }) {
   const blocks = parseReport(markdown).blocks;
   const laid = findingsFor(markdown, findings);
-  const foundOf = (f: Finding) => f.severity === "tip" ? null
-    : foundFor(`${f.headline} ${f.detail}`, f.sourceIds.map((id) => laid.sources.find((x) => x.id === id)?.url ?? ""), found);
+  /* Each fact leads one card at most, in card order, so two cards never open with the same line. */
+  const leadFacts = new Map<Finding, FoundFact | null>();
+  const used = new Set<FoundFact>();
+  for (const f of laid.findings) {
+    const fact = f.severity === "tip" ? null
+      : foundFor(`${f.headline} ${f.detail}`, f.sourceIds.map((id) => laid.sources.find((x) => x.id === id)?.url ?? ""), found.filter((x) => !used.has(x)));
+    if (fact) used.add(fact);
+    leadFacts.set(f, fact);
+  }
+  const foundOf = (f: Finding) => leadFacts.get(f) ?? null;
   const isGravatar = (url = "") => /^https:\/\/([\w-]+\.)?gravatar\.com\//i.test(url);
   const cited = laid.findings.findIndex((f) => f.sourceIds.some((id) => isGravatar(laid.sources.find((x) => x.id === id)?.url)));
   /* The preview sits in the card that leads with the Gravatar fact, else the first card citing or naming Gravatar. */

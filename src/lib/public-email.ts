@@ -43,39 +43,62 @@ export function validEmail(raw: string): boolean {
 
 const squash = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
 
-/* Does the address look like this person's: the local part holds a handle, the full name, the surname with the
-   first initial (tcook), or the first name at a domain named after them; or it sits on one of their own domains. */
-export function belongsTo(email: string, person: EmailPerson): boolean {
+/* How the address ties to this person: it sits on one of their own domains; its local part is one of their
+   handles (sfbuilds@, or sfbuilds+git@, never a longer name that merely contains it); or it holds their name (the full
+   name, the surname with the first initial as in tcook, or the first name at a domain named after them). A name tie is
+   the weakest: many people share a name. null: not theirs. */
+export type EmailTie = "domain" | "handle" | "name";
+export function tieOf(email: string, person: EmailPerson): EmailTie | null {
   const e = email.toLowerCase();
   const local = squash(e.slice(0, e.indexOf("@")).replace(/\+.*$/, ""));
   const domain = e.slice(e.indexOf("@") + 1);
   const host = squash(domain.split(".").slice(0, -1).join(""));
-  if ((person.domains ?? []).some((d) => d && (domain === d.toLowerCase() || domain.endsWith("." + d.toLowerCase())))) return true;
+  if ((person.domains ?? []).some((d) => d && (domain === d.toLowerCase() || domain.endsWith("." + d.toLowerCase())))) return "domain";
+  /* A handle that is just the name run together (samfield for Sam Field) says no more than the name does. */
+  const nameKeys = new Set(person.names.map(squash));
   for (const h of person.handles ?? []) {
     const s = squash(h);
-    if (s.length >= 4 && (local.includes(s) || host.includes(s))) return true;
+    if (nameKeys.has(s)) continue;
+    if (s.length >= 4 && (local === s || host === s || (local.startsWith(s) && /^\d+$/.test(local.slice(s.length))))) return "handle";
   }
   for (const n of person.names) {
     const parts = n.toLowerCase().split(/\s+/).map(squash).filter((p) => p.length >= 2);
     if (!parts.length) continue;
     const full = parts.join(""), first = parts[0], last = parts.at(-1)!;
-    if (full.length >= 5 && (local.includes(full) || host.includes(full))) return true;
-    if (parts.length >= 2 && last.length >= 3 && (local === first[0] + last || local === first + last[0] || local.includes(first + last) || local.includes(last + first))) return true;
-    if (parts.length >= 2 && first.length >= 3 && local.startsWith(first) && host.includes(last)) return true;
+    if (full.length >= 5 && (local.includes(full) || host.includes(full))) return "name";
+    if (parts.length >= 2 && last.length >= 3 && (local === first[0] + last || local === first + last[0] || local.includes(first + last) || local.includes(last + first))) return "name";
+    if (parts.length >= 2 && first.length >= 3 && local.startsWith(first) && host.includes(last)) return "name";
   }
-  return false;
+  return null;
 }
+export const belongsTo = (email: string, person: EmailPerson): boolean => tieOf(email, person) !== null;
+
+/* People search and contact data sites list scraped addresses for everyone who shares a name, so an address seen
+   only there is never taken as this person's. */
+export const BROKER = /(^|\.)(contactout|rocketreach|zoominfo|apollo|signalhire|lusha|seamless|hunter|snov|clearbit|peopledatalabs|spokeo|whitepages|beenverified|192|truepeoplesearch|fastpeoplesearch|radaris|peekyou|thatsthem|nuwber|idcrawl|clustrmaps|anymailfinder|voilanorbert|getprospect|kaspr|adapt|leadiq|uplead|datanyze|contactlevel|salesintel|swordfish|aeroleads|emailsherlock|skrapp|findthatlead|prospeo|tomba|emailfinder|lead411|crunchbase|theorg|cognism)\.[a-z.]+$/i;
+
+/* A page that names one of the handles: on a search result, that is what ties a name only address to this person
+   rather than to a namesake. */
+const mentionsHandle = (text: string, handles: readonly string[]) =>
+  handles.some((h) => h.length >= 3 && new RegExp(`(?<![\\w-])@?${h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`, "i").test(text));
 
 /* Every valid address that belongs to the person, once, with the URL of its strongest public source.
    weight: how direct the source is (their own site or profile 3, a search result 2, a commit 1). The strongest
-   source ranks first, then how many pages show it, so twenty commits never outrank their own site. */
+   source ranks first, then how many pages show it, so twenty commits never outrank their own site.
+   Pages on people search sites are skipped, and a name only tie on a search result needs the page to name a handle. */
 export function pickPublicEmails(pages: { url: string; text: string; weight?: number }[], person: EmailPerson, max = 3): PublicEmail[] {
   const seen = new Map<string, { url: string; best: number; n: number }>();
   for (const p of pages) {
     if (!/^https:\/\//i.test(p.url)) continue;
     const w = p.weight ?? 2;
+    if (BROKER.test(sourceHost(p.url))) continue;
     for (const e of extractEmails(p.text)) {
-      if (!validEmail(e) || !belongsTo(e, person)) continue;
+      if (!validEmail(e)) continue;
+      const tie = tieOf(e, person);
+      if (!tie) continue;
+      /* A name only tie on a search result counts when the page also names one of their handles; with no handle
+         known (a bare name search) it stands as before. Their own site, profile and commits (weight 3 and 1) need no more. */
+      if (tie === "name" && w === 2 && (person.handles ?? []).length && !mentionsHandle(p.text, person.handles ?? [])) continue;
       const s = seen.get(e);
       if (!s) seen.set(e, { url: p.url, best: w, n: 1 });
       else { s.n++; if (w > s.best) { s.best = w; s.url = p.url; } }

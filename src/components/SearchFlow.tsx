@@ -17,13 +17,12 @@ import { fromSignals, pickPatterns, SELF_TRAITS, signalsFrom, withTraitSignals, 
 import ReportMarkdown from "./ReportMarkdown";
 import PatternCards from "./PatternCards";
 import EmptyResult, { ScanFailed } from "./EmptyResult";
-import { scanFailed } from "@/lib/scan-outcome";
+import { safeAnyway, scanFailed } from "@/lib/scan-outcome";
 import { chipsFromSearch, historyMode, scanSearch } from "@/lib/scan-url";
 import { akaFrom, dedupePivots, type Pivot } from "@/lib/pivots";
 import LandingBadge from "./LandingBadge";
 
 /* The one lesson shown when no check found a risk. */
-const SAFE_ANYWAY = "> [!TIP]\n> **Stay safe anyway.** Treat any unexpected message that asks you to log in, pay or install something as fake until you check it another way. Use a different password for every account and turn on two step sign in.";
 import { SubscribeCard } from "./SubscribeCard";
 import { DEMO_FINDINGS, DEMO_FOUND, PRESET_FINDINGS, PRESET_FOUND } from "@/lib/preset-findings";
 import { foundFacts } from "@/lib/found-facts";
@@ -625,7 +624,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
     /* Zero hits: never list web results, which are usually about someone else with the same name. */
     /* Says what was found and that no check turned up a risk, then one lesson at normal card size. */
     <EmptyResult key="empty" first={first} fan={fan} states={states} found={found} outputs={outputs} pivots={pivots} />,
-    <ReportMarkdown key="safe" markdown={SAFE_ANYWAY} />,
+    <ReportMarkdown key="safe" markdown={safeAnyway(outputs)} />,
     <TavilyCredit key="tav" />,
     <SubscribeCard key="sub" />,
   ] : live && !demo && mdNow !== "" ? [

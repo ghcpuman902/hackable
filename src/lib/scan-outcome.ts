@@ -29,3 +29,19 @@ export function clearClauses(outputs: Partial<Record<ScanTool, ScanResult>>): st
     "scam signals",
   ];
 }
+
+const SITE_OF: Partial<Record<ScanTool, string>> = { github: "GitHub", linkedin: "LinkedIn", forum: "Hacker News", social: "Keybase" };
+const joined = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+
+/* The one lesson under an all clear. When the scan did find public profiles (none of them a risk), the lesson is
+   about those profiles; with nothing found, the general habit. */
+export function safeAnyway(outputs: Partial<Record<ScanTool, ScanResult>>): string {
+  const sites = (Object.keys(SITE_OF) as ScanTool[])
+    .filter((t) => checkStatus(outputs[t]) === "checked" && (outputs[t]?.facts?.profiles?.length ?? 0) > 0)
+    .map((t) => SITE_OF[t]!);
+  /* An X account among the web results the search confirmed with a typed identifier is theirs too. */
+  if ((outputs.web?.facts?.urls ?? []).some((u) => /^https:\/\/(www\.)?(x|twitter)\.com\/\w+/i.test(u))) sites.push("X");
+  if (!sites.length) return "> [!TIP]\n> **Stay safe anyway.** Treat any unexpected message that asks you to log in, pay or install something as fake until you check it another way. Use a different password for every account and turn on two step sign in.";
+  const where = joined(sites);
+  return `> [!TIP]\n> **A message that knows your work can still be fake.** Your ${where} ${sites.length > 1 ? "are" : "is"} public, so a stranger can quote your projects to sound like someone you know. Find the sender yourself on ${sites[0]} before you open any link, file or test they send.`;
+}
