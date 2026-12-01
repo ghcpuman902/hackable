@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { scrub, snippetOf } from "@/lib/maybe-groups";
 import "./page-preview.css";
 
@@ -20,23 +21,36 @@ const frameable = (url: string) => {
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
 const canHover = () => typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-type Place = { x: "left" | "right"; y: "below" | "above" };
+/* Fixed to the viewport and drawn in document.body, so a card's rounded clipping never cuts it. */
+type Place = { left: number; top: number; above: boolean };
+const W = 320, H = 220, GAP = 8;
 
 export default function PagePreview({ href, title, snippet, icon, children }: { href: string; title: string; snippet?: string; icon: ReactNode; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [frame, setFrame] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [place, setPlace] = useState<Place>({ x: "left", y: "below" });
+  const [place, setPlace] = useState<Place>({ left: 0, top: 0, above: false });
   const wrap = useRef<HTMLSpanElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  /* A scroll would leave a fixed preview behind its pill, so it closes. */
+  useEffect(() => {
+    if (!open) return;
+    const close = () => { setOpen(false); setLoaded(false); };
+    window.addEventListener("scroll", close, { passive: true, once: true });
+    return () => window.removeEventListener("scroll", close);
+  }, [open]);
 
   const show = () => {
     if (!canHover()) return;
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       const r = wrap.current?.getBoundingClientRect();
-      if (r) setPlace({ x: r.left + 336 > window.innerWidth ? "right" : "left", y: window.innerHeight - r.bottom < 250 && r.top > 250 ? "above" : "below" });
+      if (!r) return;
+      const left = Math.max(8, Math.min(r.left, window.innerWidth - W - 8));
+      const above = window.innerHeight - r.bottom < H + GAP * 2 && r.top > H + GAP * 2;
+      const top = above ? r.top - GAP : r.bottom + GAP;
+      setPlace({ left, top, above });
       setOpen(true);
       frameable(href).then(setFrame);
     }, OPEN_MS);
@@ -52,8 +66,8 @@ export default function PagePreview({ href, title, snippet, icon, children }: { 
     <span ref={wrap} className="pv-wrap" onPointerEnter={(e) => e.pointerType === "mouse" && show()} onPointerLeave={() => hide()}
       onFocus={show} onBlur={() => hide(true)} onKeyDown={(e) => e.key === "Escape" && hide(true)}>
       {children}
-      {open && (
-        <span className={`pv pv-${place.x} pv-${place.y}`} role="tooltip" data-frame={frame ? (loaded ? "shown" : "loading") : "card"}>
+      {open && createPortal(
+        <span className="pv" style={{ left: place.left, top: place.top, transform: place.above ? "translateY(-100%)" : undefined } as CSSProperties} role="tooltip" data-frame={frame ? (loaded ? "shown" : "loading") : "card"}>
           <span className="pv-card">
             <span className="pv-site">{icon}{host(href)}</span>
             <span className="pv-title">{t}</span>
@@ -64,7 +78,7 @@ export default function PagePreview({ href, title, snippet, icon, children }: { 
               <iframe src={href} title={`Preview of ${t}`} sandbox="" referrerPolicy="no-referrer" loading="lazy" tabIndex={-1} aria-hidden="true" onLoad={() => setLoaded(true)} />
             </span>
           )}
-        </span>
+        </span>, document.body,
       )}
     </span>
   );
