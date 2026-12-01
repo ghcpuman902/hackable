@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { isValidElement, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getStaticToolName, isStaticToolUIPart } from "ai";
@@ -22,6 +22,8 @@ import { safeAnyway, scanFailed } from "@/lib/scan-outcome";
 import { chipsFromSearch, historyMode, scanSearch } from "@/lib/scan-url";
 import { akaFrom, dedupePivots, type Pivot } from "@/lib/pivots";
 import LandingBadge from "./LandingBadge";
+import { RunAgain, ShareReport } from "./ShareReport";
+import type { ReportView } from "@/app/api/report/route";
 
 /* The one lesson shown when no check found a risk. */
 import { SubscribeCard } from "./SubscribeCard";
@@ -99,6 +101,19 @@ function localPicks(findings: Findings, flags: FlagHit[], self: SelfFlagId[]): P
 }
 
 const transport = new DefaultChatTransport<ScanMessage>({ api: "/api/scan" });
+/* A saved report as the scan stream would have left it: its id, its pivots and every check's result. */
+function savedMessage(rec: ReportView): ScanMessage {
+  return {
+    id: "saved-" + rec.id, role: "assistant",
+    parts: [
+      { type: "data-run", data: { id: rec.id } },
+      ...rec.pivots.map((data) => ({ type: "data-pivot" as const, data })),
+      ...Object.entries(rec.outputs).map(([tool, output]) => ({ type: `tool-${tool}`, toolCallId: tool, state: "output-available", input: { query: rec.query }, output })),
+    ],
+  } as ScanMessage;
+}
+const SHARE_PATH = /^\/r\/([A-Za-z0-9_-]{22})\/?$/;
+const LOOKUP_MS = 2500;
 const initials = (n: string) => n.split(" ").map((w) => w[0]).slice(0, 2).join("");
 
 /* The face sits over the initials and only shows once it has loaded, so a missing file leaves the initials. */
@@ -145,6 +160,13 @@ function SearchFlowInner({ live }: { live: boolean }) {
   /* Live scans also ask /api/flags for the flags that need their own lookups (same username, in the news, job change). */
   const [netFlags, setNetFlags] = useState<FlagHit[] | null>(null);
   const flagsCtl = useRef<AbortController | null>(null);
+  /* The saved copy of this report (report-store.ts): its id once the server has it, when it ran, and whether this page
+     opened it from the cache rather than scanning. */
+  const [share, setShare] = useState<{ id: string; at: number; cached: boolean } | null>(null);
+  /* A saved report being opened: its written report, used once instead of asking /api/reason again. */
+  const restored = useRef<{ reason: ReportView["reason"] } | null>(null);
+  /* A share link that is opening, or that has expired. */
+  const [opening, setOpening] = useState<"loading" | "gone" | null>(null);
   /* A preset opens a cached profile on the live card list, in either mode. */
   const scannedText = scanned.map((c) => c.raw).join(", ");
   const preset = running ? presetFor(scannedText) : undefined;
@@ -181,8 +203,10 @@ function SearchFlowInner({ live }: { live: boolean }) {
   const found: Partial<Record<ScanTool, string>> = {};
   const outputs: Outputs = {};
   const received: Pivot[] = [];
+  let runId: string | null = null;
   for (const p of assistant?.parts ?? []) {
     if (p.type === "data-pivot") received.push(p.data);
+    if (p.type === "data-run") runId = p.data.id;
     if (!isStaticToolUIPart(p)) continue;
     const name = getStaticToolName(p) as ScanTool;
     if (p.state === "output-available") {
@@ -359,7 +383,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
   const [liveMd, setLiveMd] = useState<{ key: string; md: string; findings?: unknown; patterns: PatternId[]; profile: Classification["profile"] } | null>(null);
   const liveHits = fan.filter((c) => states[c.tool] === "hit").length;
   const wantMd = done && live && !quick && !preset && liveHits > 0 && status !== "error";
-  const outputsJson = wantMd ? JSON.stringify({ query: scanned.map((c) => c.label), findings: outputs, pivots, flags: flagHits, selfFlags }) : "";
+  const outputsJson = wantMd ? JSON.stringify({ query: scanned.map((c) => c.label), findings: outputs, pivots, flags: flagHits, selfFlags, run: runId }) : "";
   useEffect(() => {
     if (!outputsJson) return;
     let alive = true;
@@ -380,6 +404,14 @@ function SearchFlowInner({ live }: { live: boolean }) {
         setLiveMd((prev) => (prev && prev.key === outputsJson ? { ...prev, findings } : prev));
       }
     };
+    /* A saved report brings its written report with it: shown straight away, no second request. */
+    const saved = restored.current;
+    if (saved) {
+      restored.current = null;
+      const r = saved.reason;
+      take(r ? { markdown: r.markdown, findings: r.findings, patterns: r.patterns, profile: r.profile } : { markdown: "" });
+      return () => { alive = false; };
+    }
     (async () => {
       const r = await fetch("/api/reason", { method: "POST", headers: { "content-type": "application/json" }, body: outputsJson, signal: AbortSignal.any([AbortSignal.timeout(REASON_MS), stop.signal]) });
       if (!r.body) return take((await r.json()) as Reason);
@@ -401,6 +433,9 @@ function SearchFlowInner({ live }: { live: boolean }) {
   const livePicks = wantMd && liveMd?.key === outputsJson ? liveMd : null;
 
   const scan = useCallback((list: Chip[]) => {
+    restored.current = null;
+    setShare(null);
+    setOpening(null);
     setSelfFlags([]);
     setScanned(list);
     setScanId((n) => n + 1);
@@ -433,6 +468,9 @@ function SearchFlowInner({ live }: { live: boolean }) {
     setScanned([]);
     setNetFlags(null);
     setSelfFlags([]);
+    setShare(null);
+    setOpening(null);
+    restored.current = null;
     setChips([]);
     setEditing(null);
     setSel(null);
@@ -443,15 +481,55 @@ function SearchFlowInner({ live }: { live: boolean }) {
     scrollTo({ top: 0, behavior: "auto" });
   }, [stop, setMessages]);
 
-  /* Back to an address with no ?q (from a report) gives the same clean landing as the logo. */
+  /* A saved report shown as if its scan had just finished: the same chips, checks, flags and written report,
+     with no request to any source or model. */
+  const showSaved = useCallback((rec: ReportView) => {
+    void stop();
+    flagsCtl.current?.abort();
+    chipsRef.current = [];
+    add(rec.query);
+    restored.current = { reason: rec.reason };
+    setShare({ id: rec.id, at: rec.at, cached: true });
+    setOpening(null);
+    setSelfFlags(rec.selfFlags);
+    setScanned(chipsRef.current);
+    setScanId((n) => n + 1);
+    setSugQ(null);
+    setShowAll(new URLSearchParams(location.search).has("all"));
+    setNetFlags(rec.flags);
+    setMessages([savedMessage(rec)]);
+    setRunning(true);
+  }, [add, stop, setMessages]);
+
+  /* Back to an address with no ?q (from a report) gives the same clean landing as the logo.
+     A share link opens its saved report. An address with ?q (a refresh, Back, a link) first asks for a finished report
+     of the same input from the last 12 hours and scans only when there is none. The search button always scans. */
   const restore = useCallback((pop?: unknown) => {
+    const shared = location.pathname.match(SHARE_PATH)?.[1];
+    if (shared) {
+      reset();
+      setOpening("loading");
+      fetch(`/api/report?id=${shared}`, { cache: "no-store" })
+        .then((r) => (r.ok ? (r.json() as Promise<ReportView>) : null))
+        .then((rec) => { if (location.pathname.match(SHARE_PATH)?.[1] !== shared) return; if (rec) showSaved(rec); else setOpening("gone"); })
+        .catch(() => setOpening("gone"));
+      return true;
+    }
     const saved = chipsFromSearch(location.search);
     if (!saved) { if (pop) reset(); return false; }
     chipsRef.current = [];
     add(saved.join(", "));
-    scan(chipsRef.current);
+    const list = chipsRef.current;
+    const text = list.map((c) => c.raw).join(", ");
+    if (!live || presetFor(text) || isDemoQuery(text)) { scan(list); return true; }
+    const asked = location.search;
+    setOpening("loading");
+    fetch("/api/report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lookup: text }), signal: AbortSignal.timeout(LOOKUP_MS) })
+      .then((r) => (r.ok ? (r.json() as Promise<ReportView>) : null))
+      .catch(() => null)
+      .then((rec) => { if (location.search !== asked) return; if (rec) showSaved(rec); else scan(list); });
     return true;
-  }, [add, scan, reset]);
+  }, [add, scan, reset, live, showSaved]);
 
   useEffect(() => {
     const boot = setTimeout(() => {
@@ -467,8 +545,10 @@ function SearchFlowInner({ live }: { live: boolean }) {
   /* Every scan gets its own ?q entry, so the address can be shared and Back returns to the landing. */
   const start = (list: Chip[]) => {
     const next = scanSearch(list.map((c) => c.raw));
-    if (historyMode(location.search, next) === "push") history.pushState(null, "", next);
-    else history.replaceState(null, "", next);
+    /* From a share link the scan moves back to the home address. */
+    const url = location.pathname === "/" ? next : "/" + next;
+    if (location.pathname === "/" && historyMode(location.search, next) === "replace") history.replaceState(null, "", url);
+    else history.pushState(null, "", url);
     scan(list);
   };
 
@@ -501,7 +581,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     reset();
-    if (location.search || location.hash) history.pushState(null, "", "/");
+    if (location.search || location.hash || location.pathname !== "/") history.pushState(null, "", "/");
   };
 
   /* The link keeps its slot but fades out once the report is in view. */
@@ -661,6 +741,30 @@ function SearchFlowInner({ live }: { live: boolean }) {
     <SubscribeCard key="sub" />,
   ];
 
+  /* A finished live report tells the server so (with its flags): only then can the share link and the same input open it.
+     A report opened from the cache already is. */
+  const reportReady = done && !failed && live && !quick && !!runId && (!wantMd || mdNow !== null);
+  useEffect(() => {
+    if (!reportReady || !runId || share?.id === runId) return;
+    const id = runId;
+    fetch("/api/report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ finish: { id, flags: netFlags ?? [], selfFlags } }) })
+      .then((r) => (r.ok ? (r.json() as Promise<{ id: string; at: number }>) : null))
+      .then((j) => { if (j?.id === id) setShare((cur) => cur ?? { id: j.id, at: j.at, cached: false }); })
+      .catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reportReady, runId]);
+  /* Share: a live report by its saved id; a sample or famous person by their ?q address (public names only). */
+  const shareUrl = !done || failed ? null
+    : quick ? (typeof location === "undefined" ? null : location.origin + "/" + scanSearch(scanned.map((c) => c.raw)))
+    : share && share.id === runId ? (typeof location === "undefined" ? null : `${location.origin}/r/${share.id}`)
+    : null;
+  const runAgain = () => { setChips(scanned); start(scanned); scrollTo({ top: 0, behavior: "auto" }); };
+  if (done && !failed) {
+    const tav = report.findIndex((el) => isValidElement(el) && el.key === "tav");
+    if (shareUrl) report.splice(tav < 0 ? report.length : tav, 0, <ShareReport key="share" url={shareUrl} />);
+    report.push(<RunAgain key="again" at={share?.cached ? share.at : undefined} onRun={runAgain} />);
+  }
+
   /* One spoken line for the whole scan, instead of every card announcing itself. */
   const finished = fan.filter((c) => states[c.tool] === "ok" || states[c.tool] === "hit").length;
   const progress = !running ? ""
@@ -771,7 +875,16 @@ function SearchFlowInner({ live }: { live: boolean }) {
       <ScanRows fan={fan} states={running ? states : undefined} found={found}
         pivots={pivots} showPivots={busy && live && !quick} />
       <div className="app results-area">
-        {done && <div className="report" id="report">{report.map((el, i) => <div key={i} className="rise" style={rise(i)}>{el}</div>)}</div>}
+        {done && <div className="report" id="report">{report.map((el, i) => <div key={isValidElement(el) && el.key ? el.key : i} className="rise" style={rise(i)}>{el}</div>)}</div>}
+        {!running && opening === "loading" && <p className="sum-writing" role="status">Opening the report…</p>}
+        {!running && opening === "gone" && (
+          <section className="er-card er-fail" role="alert">
+            <div className="er-body">
+              <h2>This report has expired.</h2>
+              <p>Shared reports are kept for 12 hours. Search above to make a new one.</p>
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );
