@@ -3,7 +3,7 @@
    returns null, and the page falls back to the plain findings. Answers are cached by markdown. */
 import { generateText, NoObjectGeneratedError, Output, type LanguageModel } from "ai";
 import { nebiusModel } from "./reason";
-import { ACTION_MAX, checkFindings, DETAIL_MAX, factsFrom, HEADLINE_WORDS, looseFindings, type Facts, type Finding } from "./findings";
+import { ACTION_MAX, checkFindings, DETAIL_MAX, factsFrom, HEADLINE_MAX, HEADLINE_WORDS, looseFindings, type Facts, type Finding } from "./findings";
 
 /* Qwen3 30B answers in about 3 to 10 seconds here; Nemotron Lightning answers in 1 but runs long and adds facts, so it fails the checks. */
 export const FORMAT_MS = 12_000;
@@ -18,7 +18,7 @@ export function formatModel(): LanguageModel | null {
 export const FORMAT_INSTRUCTIONS = `You lay out the cards of a short privacy report. You get the cards as JSON, each with its kind, its headline, its text and the sources it may cite.
 For every card, in the same order, write one finding. Use only what that card says: never add a fact, a name, a number or a source.
 - severity: "tip" for the TIP card and only that card; "high" for a CAUTION card (a scam that fits); "medium" for a WARNING card (a leak); "low" for a NOTE card.
-- headline: a hook that names what could happen to the reader, like a magazine headline: "Take home tests that steal your logins", "Your old passwords are for sale". For the tip, the habit from that card, as a statement. Never an order to the attacker or the reader. At most ${HEADLINE_WORDS - 3} words (count them), plain, no full stop. Shorter than the card's own headline. Never a label like "Breach found".
+- headline: a hook that names what could happen to the reader, like a magazine headline: "Take home tests that steal your logins", "Your old passwords are for sale". For the tip, the habit from that card, as a statement. Never an order to the attacker or the reader. At most ${HEADLINE_WORDS - 3} words and ${HEADLINE_MAX - 10} characters (count them), plain, no full stop. Shorter than the card's own headline. Never a label like "Breach found".
 - detail: two short sentences, at most ${DETAIL_MAX} characters, written to "you". First the lead: what it means for the reader, naming the card's own detail. Then how it happens: who does what, through which channel. No advice here. For the tip, one sentence on why the habit works. Never repeat the headline.
 - action: only for the tip, the card's step as one instruction with its real example, at most ${ACTION_MAX} characters. You may name a common free tool for that step. Every other card has no action.
 - sourceIds: ids from that card's own sources that back it, or an empty list.

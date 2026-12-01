@@ -62,6 +62,16 @@ describe("checking a pass two answer", () => {
     const r = checkFindings(a, facts);
     expect(r.ok && r.findings[0]).toMatchObject({ headline: "Your favourite colour is public", detail: "People can analyse it, then use it." });
   });
+  it("keeps a step out of every card but the tip, and out of the tip's own detail", () => {
+    const a = good();
+    a.findings[0].action = "Sign up with an email alias";
+    const tip = a.findings.findIndex((f) => f.severity === "tip");
+    a.findings[tip].detail = "A stealer can only reach the machine it runs on. Use online editors like GitHub Codespaces to finish tests.";
+    a.findings[tip].action = "Use GitHub Codespaces to run untrusted code";
+    const r = checkFindings(a, facts);
+    expect(r.ok && r.findings[0].action).toBeUndefined();
+    expect(r.ok && r.findings[tip]).toMatchObject({ detail: "A stealer can only reach the machine it runs on.", action: "Use GitHub Codespaces to run untrusted code" });
+  });
   it("rejects a source the card does not have", () => {
     const a = good();
     a.findings[0].sourceIds = ["s99"];

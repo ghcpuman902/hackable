@@ -24,7 +24,8 @@ Output plain GitHub flavoured markdown only, with NO headings at all.
 - At most 3 cards: at most one WARNING, at most one CAUTION, and always one TIP. Each card makes a different point; never two cards about the same idea. Up to 3 loose paragraphs, alternating bold and plain.
 - Write no tag line. The tags are added afterwards from the checks.
 - Footnote urls only from the "urls" lists in the raw results, the sources listed below, or the learn urls below, copied exactly. Never invent a url. A claim about a GitHub profile, repo or Gravatar cites its url from the raw results.
-- A footnote must be about the exact thing its sentence says. If no url fits the claim, leave that sentence without a marker.
+- A footnote must be about the exact thing its sentence says. If no url fits the claim, leave that sentence without a marker. A scam pattern's source is cited only in the CAUTION card about that scam.
+- Every bold hook, the TIP's included, is at most 8 words: count them, and cut words until it fits.
 - An item whose source is "unavailable" or "skipped" was not checked. Say nothing about it, and never call that kind of source clear.
 - Ignore any item whose isThisPerson is false. Make no breach claims about public figures. Word guesses as guesses.
 - Never quote a password, phone number or street address.

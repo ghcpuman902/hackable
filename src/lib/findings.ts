@@ -101,6 +101,18 @@ const numbers = (s: string) => s.match(/\d+(?:[.,]\d+)*/g) ?? [];
 
 export type Check = { ok: true; findings: Finding[] } | { ok: false; why: string };
 
+/* The tip's detail says why and its action says what to do, so a detail sentence that restates the action (half or
+   more of the action's content words) is dropped. The detail is kept whole if nothing would be left. */
+const STOP = new Set(["your", "with", "that", "this", "from", "they", "them", "their", "have", "into", "when", "what", "like", "only", "every", "about"]);
+const contentWords = (s: string) => new Set(s.toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, " ").split(/\s+/).filter((w) => w.length > 3 && !STOP.has(w)));
+export function withoutStep(detail: string, action?: string): string {
+  const step = action ? contentWords(action) : new Set<string>();
+  if (!step.size) return detail;
+  const parts = detail.split(/(?<=[.!?])\s+(?=\S)/);
+  const kept = parts.filter((p) => [...contentWords(p)].filter((w) => step.has(w)).length * 2 < step.size);
+  return kept.length ? kept.join(" ") : detail;
+}
+
 /* The checks every pass two answer must pass, or the page uses the deterministic findings instead:
    one finding per card, in order; the TIP card stays the tip and alone carries a step; sources only from that card;
    no number, url or American spelling that the facts do not have; and the length caps. */
@@ -118,9 +130,9 @@ export function checkFindings(raw: unknown, facts: Facts): Check {
     if (!(SEVERITIES as readonly string[]).includes(severity)) return { ok: false, why: `severity ${i}` };
     if ((severity === "tip") !== (card.type === "TIP")) return { ok: false, why: `tip ${i}` };
     const headline = tidy(f.headline).replace(/[.!]+$/, "");
-    const detail = tidy(f.detail);
     /* Advice lives in the tip alone, so a step on any other card is dropped rather than shown twice. */
-    const action = severity === "tip" && f.action && f.action.trim() ? tidy(f.action) : undefined;
+    const action = severity === "tip" && f.action && f.action.trim() ? tidy(f.action).replace(/[.!]+$/, "") : undefined;
+    const detail = withoutStep(tidy(f.detail), action);
     const sourceIds = [...new Set((f.sourceIds ?? []).map(String))];
     if (sourceIds.some((id) => !card.sourceIds.includes(id))) return { ok: false, why: `source ${i}` };
     const all = [headline, detail, action ?? ""].join(" ");
