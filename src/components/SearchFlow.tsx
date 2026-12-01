@@ -626,7 +626,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
     /* Says what was found and that no check turned up a risk, then one lesson at normal card size. */
     <EmptyResult key="empty" first={first} fan={fan} states={states} found={found} outputs={outputs} pivots={pivots} />,
     <ReportMarkdown key="safe" markdown={safeAnyway(outputs)} />,
-    <MaybeYou key="maybe" urls={maybeYou(outputs)} />,
+    <MaybeYou key="maybe" groups={maybeYou(outputs)} />,
     <TavilyCredit key="tav" />,
     <SubscribeCard key="sub" />,
   ] : live && !demo && mdNow !== "" ? [
@@ -635,7 +635,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
       ? <p key="writing" className="sum-writing" role="status">Reading what we found…</p>
       /* The tag line is built from the flags, as for presets, so Nemotron's own tags never decide it. */
       : <ReportMarkdown key="md" markdown={withTagLine(mdNow, tagsFor(liveProfile, flags))} findings={liveMd?.findings} upgrades found={foundFacts(outputs)} gravatar={outputs.social?.facts?.gravatar} credit sourceGroups={sourceGroupsFrom(outputs)} />,
-    mdNow ? <MaybeYou key="maybe" urls={maybeYou(outputs)} /> : null,
+    mdNow ? <MaybeYou key="maybe" groups={maybeYou(outputs)} /> : null,
     mdNow ? <PatternCards key="pcards" ids={patterns} /> : null,
     <TavilyCredit key="tav" />,
     <SubscribeCard key="sub" />,

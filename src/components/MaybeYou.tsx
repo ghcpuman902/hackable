@@ -1,22 +1,29 @@
 import { SourceLogo } from "./ReportMarkdown";
+import type { MaybeGroup } from "@/lib/maybe-groups";
+import { siteLabel } from "@/lib/maybe-groups";
 import "./maybe-you.css";
 
-/* A big platform by its name; any other site only as "Web page", so a namesake's employer or charity is never spelled
-   out on the page (the favicon and the link are enough to judge it). */
-const PLATFORMS: [RegExp, string][] = [[/linkedin\.com$/, "LinkedIn profile"], [/wikipedia\.org$/, "Wikipedia"], [/youtube\.com$/, "YouTube"],
-  [/(^|\.)(x|twitter)\.com$/, "X"], [/instagram\.com$/, "Instagram"], [/facebook\.com$/, "Facebook"], [/github\.com$/, "GitHub"], [/medium\.com$/, "Medium"], [/substack\.com$/, "Substack"]];
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
-const label = (u: string) => PLATFORMS.find(([re]) => re.test(host(u)))?.[1] ?? "Web page";
+const label = (u: string) => (siteLabel(u) === "LinkedIn" ? "LinkedIn profile" : siteLabel(u));
 
-/* Pages that match the name alone (no handle, no email): maybe them, maybe a namesake. Offered as plain links under the
-   report, never as a finding, and nothing on them is used in a card. Only the platform shows (or "Web page"), never the page's title or a small site's name. */
-export default function MaybeYou({ urls }: { urls: readonly string[] }) {
-  if (!urls.length) return null;
+/* Pages that match the name alone (no handle, no email): maybe them, maybe a namesake. Grouped into the likely people
+   behind them, each row labelled only with facts from its own pages. Never a finding, and nothing on them is used in a
+   card. A pill shows the platform (or "Web page"), never a page title or a small site's name. */
+export default function MaybeYou({ groups }: { groups: readonly MaybeGroup[] }) {
+  if (!groups.length) return null;
+  const many = groups.length > 1;
   return (
     <section className="my" aria-label="Is this you?">
-      <p className="my-q"><b>Is this you?</b> These match your name but nothing else you gave us, so they are not in the report.</p>
-      <ul className="fc-src my-list">
-        {urls.map((u) => <li key={u}><a href={u} title={host(u)} target="_blank" rel="noopener noreferrer nofollow"><SourceLogo url={u} />{label(u)}</a></li>)}
+      <p className="my-q"><b>Is this you?</b> These match your name but nothing else you gave us, so they are not in the report.{many ? " Pages that look like the same person are together." : ""}</p>
+      <ul className="my-groups">
+        {groups.map((g) => (
+          <li key={g.urls[0]} className="my-group">
+            <span className="my-who">{g.label}</span>
+            <ul className="fc-src my-list">
+              {g.urls.map((u) => <li key={u}><a href={u} title={host(u)} target="_blank" rel="noopener noreferrer nofollow"><SourceLogo url={u} />{label(u)}</a></li>)}
+            </ul>
+          </li>
+        ))}
       </ul>
     </section>
   );
