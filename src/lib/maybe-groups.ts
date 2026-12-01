@@ -190,7 +190,12 @@ const andList = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, 
 /* Short labels: the role cut to its first few words, and no employer ("Vice President, Knoxville" rather than
    "Vice President of Sales and Marketing at Moorings Park Communities"). Set false for the full role and employer. */
 export const SHORT_LABELS = true;
-export const shortRole = (role: string) => role.split(/,|\s+(?:of|for|and|at|in|with|&)\s+/i)[0].split(/\s+/).slice(0, 4).join(" ");
+/* "of" cuts only after two words or more, so "Head of Finance" stays whole while "Vice President of Sales" loses its tail. */
+export const shortRole = (role: string) => {
+  const head = role.split(/,|\s+(?:for|and|at|in|with|&)\s+/i)[0];
+  const [before, ...rest] = head.split(/\s+of\s+/i);
+  return (rest.length && before.split(/\s+/).length >= 2 ? before : head).split(/\s+/).slice(0, 4).join(" ");
+};
 
 /* Groups the pages into likely people. Two pages are one person when they share a handle that is more than the name run
    together, sit on the same small site, one links to the other's site or handle, or both name the same organisation.

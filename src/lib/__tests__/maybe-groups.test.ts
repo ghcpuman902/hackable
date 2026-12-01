@@ -206,3 +206,11 @@ describe("snippets for the hover preview", () => {
     expect(g[0].snippets).toEqual(["Sam runs Harbour Homes in Leeds."]);
   });
 });
+
+describe("short roles", () => {
+  it("keep a one word role's subject and drop a longer role's tail", () => {
+    expect(shortRole("Head of Finance")).toBe("Head of Finance");
+    expect(shortRole("Vice President of Sales and Marketing at Moorings")).toBe("Vice President");
+    expect(shortRole("Director, West Midlands")).toBe("Director");
+  });
+});
