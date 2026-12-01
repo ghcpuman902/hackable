@@ -65,8 +65,10 @@ export async function buildLiveMarkdown(raw: LiveRaw, write: (raw: unknown, pick
   const siteEmail = listed.some((p) => p.own !== false && !/^https:\/\/([\w-]+\.)?github\.com\//i.test(p.url));
   /* Big platforms are named as platforms (GitHub, X), never scrubbed: only a third party's own site is. */
   const otherSites = [...new Set(listed.filter((p) => p.own === false).map((p) => { try { return new URL(p.url).hostname.replace(/^www\./, ""); } catch { return ""; } }).filter((h) => h && !PLATFORM.test(h)))];
+  /* Owners of other people's repos that hold one of their commits: named in no card or paragraph. */
+  const otherOwners = [...new Set(listed.filter((p) => p.own === false).map((p) => p.url.match(/^https:\/\/github\.com\/([^/]+)\/[^/]+\/commit\//)?.[1] ?? "").filter((o) => o.length >= 3))];
   const commitEmail = f.github?.hit ? f.github.facts?.emails?.[0] ?? null : null;
-  const clean = tidy ? guardReport(tidy, { leaks, siteEmail, commitEmail, top: topFact(foundFacts(forModel)), otherSites }) : "";
+  const clean = tidy ? guardReport(tidy, { leaks, siteEmail, commitEmail, top: topFact(foundFacts(forModel)), otherSites, otherOwners }) : "";
   const markdown = clean ? attachSources(clean, evidence, picks.map((p) => ({ id: p.id, name: PATTERNS[p.id as PatternId].name, signals: p.reasons.signals.map((s) => s.signal) }))) : "";
   return { markdown, patterns: ids, profile: cls.profile, traits: cls.traits, by: cls.by, note: cls.note, reasons };
 }

@@ -63,10 +63,10 @@ export function foundFacts(findings: Findings): FoundFact[] {
     if (!isHttps(p.url)) continue;
     const commit = /github\.com\/[^/]+\/[^/]+\/commit\//.test(p.url);
     /* A page the identity rules do not tie to them is someone else's site: the card never names it. */
-    const theirs = commit || p.own !== false;
-    out.push({ topic: commit ? "github" : "web", url: p.url, label: commit ? "Public GitHub commit" : theirs ? host(p.url) : "Public web page", keys: theirs ? [p.email, host(p.url)] : [p.email],
+    const theirs = p.own !== false;
+    out.push({ topic: commit ? "github" : "web", url: p.url, label: commit ? "Public GitHub commit" : theirs ? host(p.url) : "Public web page", keys: theirs && !commit ? [p.email, host(p.url)] : [p.email],
       own: theirs, email: p.email,
-      text: commit ? `${p.email} is in a public commit on ${page(p.url).replace(/\/commit\/.*/, "")}.` : theirs ? `${p.email} is listed on ${page(p.url)}.` : `${p.email} is listed on a public web page.` });
+      text: commit ? (theirs ? `${p.email} is in a public commit on ${page(p.url).replace(/\/commit\/.*/, "")}.` : `${p.email} is in a public commit on GitHub.`) : theirs ? `${p.email} is listed on ${page(p.url)}.` : `${p.email} is listed on a public web page.` });
   }
   const gh = live("github");
   if (gh?.hit && (gh.facts?.emails ?? []).length) {
@@ -175,8 +175,9 @@ export function clearFacts(findings: Findings): ClearFacts {
     if (k === "social" && !(r.facts?.profiles ?? []).includes("Keybase")) continue;
     if (url) profiles.push({ label, url });
   }
-  const x = (findings.web?.facts?.urls ?? []).find((u) => /^https:\/\/(www\.)?(x|twitter)\.com\/\w+\/?$/i.test(u));
-  if (x) profiles.push({ label: "X", url: x });
+  /* The X account among the confirmed web results (a profile, or one of its posts), as its profile page; safeAnyway names it too. */
+  const xs = (findings.web?.facts?.urls ?? []).map((u) => u.match(/^https:\/\/(?:www\.)?(?:x|twitter)\.com\/(\w{1,15})(?=[/?#]|$)/i)?.[1]).filter((h): h is string => !!h && !/^(i|home|search|intent|share|hashtag)$/i.test(h));
+  if (xs.length) profiles.push({ label: "X", url: `https://x.com/${xs[0]}` });
   const clean: string[] = [], unchecked: string[] = [];
   for (const [k, label] of BREACH_SOURCES) {
     const r = findings[k];

@@ -74,6 +74,9 @@ describe("an all clear says what the scan found", () => {
       clean: ["Hudson Rock"], unchecked: ["XposedOrNot", "LeakCheck"], pages: 2,
     });
   });
+  it("names the X account behind a post", () => {
+    expect(clearFacts({ web: { found: "", hit: false, source: "live", facts: { urls: ["https://x.com/sfbuilds/status/123?lang=en"] } } } as Findings).profiles).toEqual([{ label: "X", url: "https://x.com/sfbuilds" }]);
+  });
   it("offers name only results as links, and never to the model", () => {
     expect(maybeYou(findings)).toEqual(["https://linkedin.com/in/sam-field-123"]);
     expect(JSON.stringify(withoutMaybes(findings))).not.toContain("sam-field-123");
@@ -129,5 +132,19 @@ describe("whose page an address is on", () => {
   });
   it("never offers a people search page as Is this you?", () => {
     expect(maybeYou({ web: { found: "", hit: false, source: "live", facts: { maybe: ["https://rocketreach.co/sam-field", "https://firm.example/sam"] } } } as Findings)).toEqual(["https://firm.example/sam"]);
+  });
+});
+
+describe("a commit in someone else's repo", () => {
+  it("is theirs as a commit, but the repo owner is named nowhere", async () => {
+    const { pickPublicEmails } = await import("../public-email");
+    const sam = { names: ["Sam Field"], handles: ["sfbuilds"] };
+    const [e] = pickPublicEmails([{ url: "https://github.com/OtherDev/site/commit/abc", text: "sfbuilds@proton.me", weight: 1 }], sam);
+    expect(e.own).toBe(false);
+    const f = foundFacts({ web: { found: "", hit: true, source: "live", facts: { publicEmails: [e] } } } as Findings);
+    expect(f[0].text).toBe("sfbuilds@proton.me is in a public commit on GitHub.");
+    const out = guardReport(md("Your email is in a commit at github.com/OtherDev/site and on OtherDev's site.[^1]", card("TIP", "**One password per site.** Your password. Change it."), "[^1]: [Commit](https://github.com/OtherDev/site/commit/abc)"), { leaks: false, otherOwners: ["OtherDev"] });
+    expect(out).toContain("a commit at another person's GitHub repo and on another person's GitHub repo");
+    expect(out).toContain("(https://github.com/OtherDev/site/commit/abc)");
   });
 });

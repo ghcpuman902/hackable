@@ -92,11 +92,14 @@ export function pickPublicEmails(pages: { url: string; text: string; weight?: nu
   const domains = (person.domains ?? []).map((d) => d.toLowerCase()).filter(Boolean);
   const handleKeys = (person.handles ?? []).map(squash).filter((h) => h.length >= 3);
   /* Theirs: their own site, profile or commits; a page on one of their domains; or a profile page named after one of their handles (github.com/sfbuilds). */
+  const firstPart = (url: string) => { try { return squash(new URL(url).pathname.split("/").filter(Boolean)[0] ?? ""); } catch { return ""; } };
   const ownPage = (url: string, w: number) => {
+    /* A commit in someone else's repo is their own commit, but the repo (and its owner) is not theirs. */
+    if (w === 1) return !handleKeys.length || !/github\.com\/[^/]+\/[^/]+\/commit\//.test(url) || handleKeys.includes(firstPart(url));
     if (w !== 2) return true;
     const h = sourceHost(url);
     if (domains.some((d) => h === d || h.endsWith("." + d))) return true;
-    try { return handleKeys.includes(squash(new URL(url).pathname.split("/").filter(Boolean)[0] ?? "")); } catch { return false; }
+    return handleKeys.includes(firstPart(url));
   };
   for (const p of pages) {
     if (!/^https:\/\//i.test(p.url)) continue;

@@ -7,7 +7,8 @@ import { TOPIC_WORDS, tipFor, type FoundFact } from "./found-facts";
    (not GitHub). commitEmail: an address in their public GitHub commits or profile. */
 /* top: the most serious finding (found-facts.ts topFact); the TIP must be about it. otherSites: hosts of pages that list
    their email but are not theirs, which no card may name. */
-export type GuardFacts = { leaks: boolean; siteEmail?: boolean; commitEmail?: string | null; top?: FoundFact | null; otherSites?: string[] };
+/* otherOwners: GitHub users whose repos hold one of their commits; named nowhere in the report text either. */
+export type GuardFacts = { leaks: boolean; siteEmail?: boolean; commitEmail?: string | null; top?: FoundFact | null; otherSites?: string[]; otherOwners?: string[] };
 
 
 /* "tanyathehuman.com", "tanyathehuman.com/about", "TanyaTheHuman's site" all become "a public web page". */
@@ -22,6 +23,18 @@ function withoutSites(text: string, hosts: readonly string[]): string {
       .replace(new RegExp(`(?<![@\\w.-])[\\w-]*${esc(label)}[\\w-]*(?![\\w@-]|\\.\\w)(?:['’]s)?(?:\\s+(?:site|website|page|blog))?`, "gi"), "a public web page");
   }
   return out.replace(/\b(on|at|from)\s+(?:the\s+)?a public web page/gi, "$1 a public web page");
+}
+
+/* "github.com/OtherDev/site", "OtherDev's repo" and "OtherDev" become "another person's GitHub repo". */
+function withoutOwners(text: string, owners: readonly string[]): string {
+  let out = text;
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  for (const o of owners) {
+    out = out
+      .replace(new RegExp(`(?<![@\\w.-])(?:https?:\\/\\/)?(?:www\\.)?github\\.com\\/${esc(o)}(?:\\/[^\\s,;)]*)?`, "gi"), "another person's GitHub repo")
+      .replace(new RegExp(`(?<![@\\w./-])${esc(o)}(?![\\w@-])(?:['’]s)?(?:\\s+(?:site|website|repo|repository|page|project))?`, "gi"), "another person's GitHub repo");
+  }
+  return out.replace(/\b(?:the|a)\s+another person's/gi, "another person's");
 }
 
 type Block = { text: string; card?: string; lead: boolean };
@@ -51,9 +64,11 @@ export function guardReport(md: string, facts: GuardFacts): string {
   }
   const first = groups.findIndex((g) => g.card);
   const keep = groups.filter((g, i) => {
-    if (!g.card) return first < 0 || i < first || /^\[\^[^\]]+\]:/.test(g.texts[0]);
-    /* Card text only: the footnote definitions keep their real link. */
-    if (g.card && facts.otherSites?.length) g.texts = g.texts.map((t) => withoutSites(t, facts.otherSites!));
+    /* Report text only: the footnote definitions keep their real link. */
+    const isFootnote = !g.card && /^\[\^[^\]]+\]:/.test(g.texts[0]);
+    if (!isFootnote && facts.otherSites?.length) g.texts = g.texts.map((t) => withoutSites(t, facts.otherSites!));
+    if (!isFootnote && facts.otherOwners?.length) g.texts = g.texts.map((t) => withoutOwners(t, facts.otherOwners!));
+    if (!g.card) return first < 0 || i < first || isFootnote;
     if (g.card === "TIP") {
       /* The tip comes from the most serious finding: a tip about something lesser is replaced by one written from it. */
       const words = facts.top ? TOPIC_WORDS[facts.top.topic] : undefined;
