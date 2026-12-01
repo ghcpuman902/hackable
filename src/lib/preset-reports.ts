@@ -62,9 +62,64 @@ Your email appears in public code commits, and you use the same username on seve
 [^4]: [FBI: paid tasks job scams](https://www.ic3.gov/PSA/2024/PSA240604)
 `;
 
+/* The three made up presets: synthetic facts, so only the scam claims carry footnotes, to their patterns' own sources. */
+const KAI_MERCER = `**You are The Open Wallet: a crypto developer whose logins and job hunt are both out in the open.**
+
+Your GitHub commits show your email, and your GitHub and LinkedIn both say you are open to work. A stealer log holds your wallet logins, and your passwords turned up in 2 leaks.
+
+> [!WARNING]
+> **Someone may already hold your wallet logins.** A program on one of your devices copied saved logins, wallet sites among them. Buyers of these logs load the saved sessions and skip both your password and your login codes[^1].
+
+> [!CAUTION]
+> **A coding test could empty your wallet.** Open to work on two sites tells a fake recruiter exactly which test to send. You run their project and hidden software copies your passwords, browser logins and wallets[^2][^3].
+
+> [!TIP]
+> **Keep a recruiter's code away from your wallets.** Hidden software can only take what is on the machine that runs it. Open any test project in a throwaway virtual machine, or ask for an online editor such as GitHub Codespaces.
+
+#CryptoWorker #PublicCommitEmail #PasswordsInBreaches #StealerLog #TheOpenWallet
+
+[^1]: [MITRE ATT&CK: steal web session cookie](https://attack.mitre.org/techniques/T1539/)
+[^2]: [Unit 42: fake job campaigns](https://unit42.paloaltonetworks.com/two-campaigns-by-north-korea-bad-actors-target-job-hunters/)
+[^3]: [FBI: North Korean social engineering](https://www.ic3.gov/PSA/2024/PSA240903)
+`;
+
+const ELLIS_GREY = `**You are The Quiet One: almost nothing about you is online.**
+
+We found no breaches, no public profiles and one old mention on the web.
+
+> [!NOTE]
+> **A fake parking code needs nothing about you.** QR code scams only need a sign you walk past. A sticker over the real code on a car park sign opens a lookalike payment page that takes your card details[^1].
+
+> [!TIP]
+> **Pay only on an address you can read.** A fake code only works if you pay on the page it opens. After scanning, check the web address, and pay for parking in the operator's own app, such as RingGo.
+
+#NoProfile #TheQuietOne
+
+[^1]: [FBI: QR code scams](https://www.ic3.gov/PSA/2022/PSA220118)
+`;
+
+const ROSE_HART = `**You are The Open Book: your photos and hobbies are public, and they make easy small talk.**
+
+Your public photos, hobby posts and open profile can be read by anyone. One old breach includes your email, but nothing in it pairs the address with a password.
+
+> [!CAUTION]
+> **A new friend could talk you out of money.** Your hobby posts hand a stranger the perfect opening line. They chat for weeks, then hit a sudden crisis and ask for money[^1], or show you a trading app where your savings seem to grow[^2].
+
+> [!TIP]
+> **Talk to a friend before you send money.** Scammers keep you to themselves, so a second opinion is what breaks the spell. Tell someone you trust before paying anyone you have not met, and check any investment firm on the FCA register.
+
+#RomanceTarget #TheOpenBook
+
+[^1]: [FBI: romance scams](https://www.ic3.gov/PSA/2024/PSA240426)
+[^2]: [FBI: fake investment friendships](https://www.ic3.gov/PSA/2022/PSA221003)
+`;
+
 export const PRESET_REPORTS: Record<string, string> = {
   "Tim Cook": TIM_COOK,
   "Jensen Huang": JENSEN_HUANG,
+  "Kai Mercer": KAI_MERCER,
+  "Ellis Grey": ELLIS_GREY,
+  "Rose Hart": ROSE_HART,
 };
 
 export const DEMO_REPORT = JANE_DOE_SMITH;

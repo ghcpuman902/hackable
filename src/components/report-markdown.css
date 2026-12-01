@@ -36,8 +36,12 @@
 .fc-high { --fc: #e5484d; }
 .fc-medium { --fc: #e38a12; }
 .fc-tip { --fc: #22a052; }
-/* The severity glyph sits clipped in the bottom right corner, largely behind the text; faint enough that text over it stays easy to read. */
-.fc-glyph { position: absolute; z-index: -1; right: -40px; bottom: -60px; width: 210px; height: 210px; color: color-mix(in srgb, var(--fc) 60%, #fff); transform: rotate(-12deg); pointer-events: none; }
+/* The severity glyph sits clipped in the bottom right corner, largely behind the text; faint enough that text over it stays easy to read.
+   On wide cards the headline and detail stop short of it, so only the white action box and pills pass over it. */
+.fc-glyph { position: absolute; z-index: -1; right: -40px; bottom: -60px; width: 210px; height: 210px; color: color-mix(in srgb, var(--fc) 42%, #fff); transform: rotate(-12deg); pointer-events: none; }
+@media (min-width: 641px) {
+  .fc-h, .fc-d { max-width: calc(100% - 132px); }
+}
 .fc-glyph svg { display: block; width: 100%; height: 100%; }
 .fc-h { margin: 0; font: 700 20px/1.3 var(--font); letter-spacing: -0.015em; color: var(--n900); text-wrap: balance; }
 .fc-d { margin: 0; font: 500 16px/1.5 var(--font); color: var(--n500); text-wrap: pretty; }
