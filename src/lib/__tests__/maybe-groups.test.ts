@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupMaybes, handleOf, isOwn, maybePage } from "../maybe-groups";
+import { groupMaybes, handleOf, isOwn, linksIn, maybePage } from "../maybe-groups";
 import { maybeYou } from "../found-facts";
 import type { Findings } from "../pattern-score";
 
@@ -72,6 +72,10 @@ describe("the person's own sites", () => {
     expect(isOwn("https://github.com/someone", own)).toBe(false);
     expect(isOwn("https://other.example/", own)).toBe(false);
   });
+  it("include a site named in the bio of one of their confirmed profiles", () => {
+    const bio = linksIn("design engineer. writing a book at fieldnotesbook.example prev: @acme", "typefully.com");
+    expect(isOwn("https://www.fieldnotesbook.example", { hosts: bio, repos: [] })).toBe(true);
+  });
   it("leave Is this you? altogether", () => {
     const findings = {
       web: { found: "", hit: true, source: "live", facts: {
@@ -80,5 +84,35 @@ describe("the person's own sites", () => {
       github: { found: "", hit: true, source: "live", facts: { repos: ["sfbuilds/fieldnotes"] } },
     } as Findings;
     expect(maybeYou(findings)).toEqual([{ label: "Designer at Acme: 1 page", urls: ["https://acme.example/team/sam"] }]);
+  });
+});
+
+describe("snippet shapes seen in search results", () => {
+  it("reads a profile snippet's Headline and Location, and never takes time in a role for an employer", () => {
+    const p = page("https://linkedin.com/in/sam-field-88a1", "Sam Field", "# Sam Field\nHeadline: Insurance Consultant @Brightline\nLocation: Northampton, England, United Kingdom\nExperience: 2 years 6 months");
+    expect(p).toMatchObject({ role: "Insurance Consultant", org: "Brightline", place: "Northampton" });
+    expect(JSON.stringify(p)).not.toContain("years");
+  });
+  it("reads 'is a role at an organisation' from a bio, but not a town merely named in it", () => {
+    const p = page("https://team.example/sam", "Sam Field - Team", "Sam Field is Head of Sales for Harbour Homes, the region's biggest builder. Born near Leeds, he moved to Bristol later.");
+    expect(p).toMatchObject({ role: "Head of Sales", org: "Harbour Homes" });
+    expect(p.place).toBeUndefined();
+  });
+  it("puts encyclopaedia pages about one historical namesake together by the year he died", () => {
+    const a = page("https://encyclo.example/sam-field", "Sam Field", "Field, Sam (1850–1919). Rope maker.");
+    const b = page("https://quotes.example/sam-field", "Sam Field quotes", "Sam Field died on 2 May 1919.");
+    const c = page("https://news.example/sam-field-today", "Sam Field", "Sam Field opened a cafe.");
+    const groups = groupMaybes([a, c, b]);
+    expect(groups[0]).toEqual({ label: "Died 1919: 2 pages", urls: [a.url, b.url] });
+  });
+  it("puts a links page together with the site its address names", () => {
+    const a = page("https://fieldnotesbook.example/", "Field Notes");
+    const b = page("https://friend.example/links/sam-field-fieldnotesbook", "Links");
+    expect(groupMaybes([a, b])[0].urls).toEqual([a.url, b.url]);
+  });
+  it("never reads a club name as where someone lives, or a headline about them as their role", () => {
+    const p = page("https://paper.example/sport/sam-field", "Ex-Leeds United man Sam Field becomes head of year at local school");
+    expect(p.place).toBeUndefined();
+    expect(p.role).toBeUndefined();
   });
 });

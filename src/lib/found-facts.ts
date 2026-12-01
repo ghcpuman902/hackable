@@ -196,7 +196,6 @@ export function maybeYou(findings: Findings): MaybeGroup[] {
   const pages = [...(findings.web?.facts?.maybe ?? []), ...(findings.linkedin?.facts?.maybe ?? [])].filter((p) => isHttps(p.url) && !BROKER.test(host(p.url)));
   const theirs = [
     ...(findings.web?.facts?.publicEmails ?? []).filter((p) => p.own !== false).map((p) => p.url),
-    ...(findings.web?.facts?.webResults ?? []).map((r) => r.url),
     ...(findings.github?.facts?.urls ?? []),
     ...(findings.social?.facts?.gravatar?.accounts ?? []).map((a) => a.url ?? ""),
   ].map(host).filter((h) => h && !isPlatform(h));

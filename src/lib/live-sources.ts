@@ -21,7 +21,7 @@ import path from "node:path";
 import { z } from "zod";
 import { detect, tokenize } from "./chips";
 import { pivotValue, type Pivot } from "./pivots";
-import { maybePage } from "./maybe-groups";
+import { isOwn, linksIn, maybePage } from "./maybe-groups";
 import { nameOnly, verifyWebResults, type WebResult } from "./verify-web";
 import type { GravatarPreview, Facts, ScanResult, ScanTool } from "./synthetic";
 
@@ -363,7 +363,10 @@ const RUNNERS: Partial<Record<ScanTool, Runner>> = {
     /* Name only results are kept as links for "Is this you?", without their titles or text. */
     const ids4 = { emails: ids.emails, handles: [...new Set([...ids.usernames, ...ids.github, ...localHandles])], names: ids.names };
     const known = new Set(compact.map((r) => r.url));
-    const maybe = raw.filter((r) => !known.has(r.url) && /^https:\/\//.test(r.url) && nameOnly(r, ids4)).slice(0, 8).map((r) => maybePage(r, ids.names));
+    /* A site the person's own confirmed pages name (the site in their bio) is theirs, so never offered as maybe. */
+    const confirmedUrls = new Set(confirmed.map((r) => r.url));
+    const theirSites = { hosts: raw.filter((r) => confirmedUrls.has(r.url)).flatMap((r) => linksIn(r.content ?? "")), repos: [] };
+    const maybe = raw.filter((r) => !known.has(r.url) && /^https:\/\//.test(r.url) && !isOwn(r.url, theirSites) && nameOnly(r, ids4)).slice(0, 8).map((r) => maybePage(r, ids.names));
     const domains = [...new Set(confirmed.map((r) => { try { return new URL(r.url).hostname.replace(/^www\./, ""); } catch { return ""; } }).filter(Boolean))];
     const listed = ids.publicEmails ?? [];
     if (listed.length) {
