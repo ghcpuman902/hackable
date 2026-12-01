@@ -21,7 +21,6 @@ import EmptyResult, { ScanFailed } from "./EmptyResult";
 import { safeAnyway, scanFailed } from "@/lib/scan-outcome";
 import { chipsFromSearch, historyMode, scanSearch } from "@/lib/scan-url";
 import { akaFrom, dedupePivots, type Pivot } from "@/lib/pivots";
-import LandingBadge from "./LandingBadge";
 import { RunAgain, ShareReport } from "./ShareReport";
 import type { ReportView } from "@/app/api/report/route";
 
@@ -778,7 +777,6 @@ function SearchFlowInner({ live }: { live: boolean }) {
   return (
     <div data-sev={sev} className={"landing" + (running ? " run" : "") + (done ? " done" : "") + (quick ? " quick" : "")}>
       <p className="sr-only" role="status" aria-live="polite">{progress}</p>
-      {!running && <LandingBadge />}
       <div className="glow" aria-hidden="true"></div>
       <SiteNav activePage="home" onHome={home} />
       <div className="app">
