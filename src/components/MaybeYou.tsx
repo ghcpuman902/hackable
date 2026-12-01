@@ -11,10 +11,11 @@ const label = (u: string) => (siteLabel(u) === "LinkedIn" ? "LinkedIn profile" :
    card. A pill shows the platform (or "Web page"), never a page title or a small site's name. */
 export default function MaybeYou({ groups }: { groups: readonly MaybeGroup[] }) {
   if (!groups.length) return null;
-  const many = groups.length > 1;
+  /* Only say pages are grouped when a row really holds one person's several pages (not the last catch-all row). */
+  const joined = groups.some((g) => g.urls.length > 1 && !/^(Other pages|Nothing on)/.test(g.label));
   return (
     <section className="my" aria-label="Is this you?">
-      <p className="my-q"><b>Is this you?</b> These match your name but nothing else you gave us, so they are not in the report.{many ? " Pages that look like the same person are together." : ""}</p>
+      <p className="my-q"><b>Is this you?</b> These match your name but nothing else you gave us, so they are not in the report.{joined ? " Pages that look like the same person are together." : ""}</p>
       <ul className="my-groups">
         {groups.map((g) => (
           <li key={g.urls[0]} className="my-group">

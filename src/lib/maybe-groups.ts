@@ -169,7 +169,7 @@ export function groupMaybes(pages: readonly MaybePage[], own: Own = { hosts: [],
     const who = (role && org ? `${role} at ${org}` : role ?? org) ?? (died ? `Died ${died}` : undefined);
     const sites = [...new Set(ps.map((p) => siteLabel(p.url)))].filter((s) => s !== "Web page");
     const base = who ? [who, place].filter(Boolean).join(", ") : place ? `Someone in ${place}` : sites.length ? andList(sites) : "Linked pages";
-    return { label: `${base}: ${ps.length} page${ps.length === 1 ? "" : "s"}`, urls: ps.map((p) => p.url) };
+    return { label: `${base.charAt(0).toUpperCase()}${base.slice(1)}: ${ps.length} page${ps.length === 1 ? "" : "s"}`, urls: ps.map((p) => p.url) };
   });
   if (loose.length) rows.push({ label: people.length ? `Other pages: ${loose.length} page${loose.length === 1 ? "" : "s"}` : `Nothing on ${loose.length === 1 ? "this page" : "these pages"} says who it is: ${loose.length} page${loose.length === 1 ? "" : "s"}`, urls: loose.map((p) => p.url) });
   return rows;

@@ -115,6 +115,9 @@ describe("snippet shapes seen in search results", () => {
     const b = page("https://www.samuel.example/links/sam-field-books", "Links", "Location: Paris");
     expect(groupMaybes([a, b])).toHaveLength(2);
   });
+  it("starts a label with a capital", () => {
+    expect(groupMaybes([page("https://v.example/a", "Talk", "Sam Field is a design engineer at Acme.")])[0].label).toBe("Design engineer at Acme: 1 page");
+  });
   it("keeps an employer to its name, without the rest of the sentence", () => {
     expect(page("https://x.example/a", "Sam Field - Director at Harbour Homes, Board Adviser").org).toBe("Harbour Homes");
   });
