@@ -128,6 +128,11 @@ const most = (xs: (string | undefined)[]) => {
 };
 const andList = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
+/* Short labels: the role cut to its first few words, and no employer ("Vice President, Knoxville" rather than
+   "Vice President of Sales and Marketing at Moorings Park Communities"). Set false for the full role and employer. */
+export const SHORT_LABELS = true;
+export const shortRole = (role: string) => role.split(/,|\s+(?:of|for|and|at|in|with|&)\s+/i)[0].split(/\s+/).slice(0, 4).join(" ");
+
 /* Groups the pages into likely people. Two pages are one person when they share a handle that is more than the name run
    together, sit on the same small site, one links to the other's site or handle, or both name the same organisation.
    A place alone never joins two pages: many namesakes live in London. Biggest group first. */
@@ -166,7 +171,7 @@ export function groupMaybes(pages: readonly MaybePage[], own: Own = { hosts: [],
   const people = all.filter((ps) => !bare(ps)).sort((a, b) => b.length - a.length);
   const rows = people.map((ps) => {
     const role = most(ps.map((p) => p.role)), org = most(ps.map((p) => p.org)), place = most(ps.map((p) => p.place)), died = most(ps.map((p) => p.died));
-    const who = (role && org ? `${role} at ${org}` : role ?? org) ?? (died ? `Died ${died}` : undefined);
+    const who = (SHORT_LABELS ? (role ? shortRole(role) : undefined) : role && org ? `${role} at ${org}` : role ?? org) ?? (died ? `Died ${died}` : undefined);
     const sites = [...new Set(ps.map((p) => siteLabel(p.url)))].filter((s) => s !== "Web page");
     const base = who ? [who, place].filter(Boolean).join(", ") : place ? `Someone in ${place}` : sites.length ? andList(sites) : "Linked pages";
     return { label: `${base.charAt(0).toUpperCase()}${base.slice(1)}: ${ps.length} page${ps.length === 1 ? "" : "s"}`, urls: ps.map((p) => p.url) };

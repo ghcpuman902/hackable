@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupMaybes, handleOf, isOwn, linksIn, maybePage } from "../maybe-groups";
+import { groupMaybes, handleOf, isOwn, linksIn, maybePage, SHORT_LABELS, shortRole } from "../maybe-groups";
 import { maybeYou } from "../found-facts";
 import type { Findings } from "../pattern-score";
 
@@ -39,7 +39,7 @@ describe("grouping pages into likely people", () => {
     const groups = groupMaybes([designer1, plumber, designer2, footballer, designer3, plumber2, londoner]);
     const sets = groups.map((g) => g.urls.length).sort();
     expect(groups[0].urls).toEqual([designer1.url, designer2.url, designer3.url]);
-    expect(groups[0].label).toBe("Product Designer at Acme, London: 3 pages");
+    expect(groups[0].label).toBe(SHORT_LABELS ? "Product Designer, London: 3 pages" : "Product Designer at Acme, London: 3 pages");
     expect(groups.find((g) => g.urls.includes(plumber.url))?.urls).toContain(plumber2.url);
     expect(sets.length).toBe(5 - 1);
   });
@@ -83,7 +83,7 @@ describe("the person's own sites", () => {
         maybe: [{ url: "https://samfield.example/blog" }, { url: "https://fieldnotes.example/" }, { url: "https://acme.example/team/sam", role: "Designer", org: "Acme" }] } },
       github: { found: "", hit: true, source: "live", facts: { repos: ["sfbuilds/fieldnotes"] } },
     } as Findings;
-    expect(maybeYou(findings)).toEqual([{ label: "Designer at Acme: 1 page", urls: ["https://acme.example/team/sam"] }]);
+    expect(maybeYou(findings)).toEqual([{ label: SHORT_LABELS ? "Designer: 1 page" : "Designer at Acme: 1 page", urls: ["https://acme.example/team/sam"] }]);
   });
 });
 
@@ -115,8 +115,14 @@ describe("snippet shapes seen in search results", () => {
     const b = page("https://www.samuel.example/links/sam-field-books", "Links", "Location: Paris");
     expect(groupMaybes([a, b])).toHaveLength(2);
   });
+  it("can cut a role to its first few words", () => {
+    expect(shortRole("Vice President of Sales and Marketing")).toBe("Vice President");
+    expect(shortRole("Trade Unionist, Socialist, Activist")).toBe("Trade Unionist");
+    expect(shortRole("Regional State Policy Manager for the Southeast")).toBe("Regional State Policy Manager");
+    expect(shortRole("Chief Executive Officer Board Member")).toBe("Chief Executive Officer Board");
+  });
   it("starts a label with a capital", () => {
-    expect(groupMaybes([page("https://v.example/a", "Talk", "Sam Field is a design engineer at Acme.")])[0].label).toBe("Design engineer at Acme: 1 page");
+    expect(groupMaybes([page("https://v.example/a", "Talk", "Sam Field is a design engineer at Acme.")])[0].label).toBe(SHORT_LABELS ? "Design engineer: 1 page" : "Design engineer at Acme: 1 page");
   });
   it("keeps an employer to its name, without the rest of the sentence", () => {
     expect(page("https://x.example/a", "Sam Field - Director at Harbour Homes, Board Adviser").org).toBe("Harbour Homes");
