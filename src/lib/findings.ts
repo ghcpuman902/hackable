@@ -3,7 +3,7 @@
    finding, which the page lays out as a designed card. This file is the pure half: the facts handed to pass two, the
    schema, the checks every answer must pass, and the deterministic findings used whenever pass two is missing or fails. */
 import { z } from "zod";
-import { parseReport } from "./report-md";
+import { parseReport, type ReportBlock } from "./report-md";
 import { sameUrl } from "./report-refs";
 
 export const SEVERITIES = ["high", "medium", "low", "tip"] as const;
@@ -40,6 +40,13 @@ const plain = (s: string) => s.replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1").replace
 
 /* The facts pass two may use: every card of the pass one markdown, in order, with its own sources. Sources are
    numbered s1, s2… in the order they first appear anywhere in the report, so the same markdown always gives the same ids. */
+const cardBody = (b: ReportBlock) => b.markdown.replace(/^>[ \t]?\[!\w+\][ \t]*/, "").replace(/^>[ \t]?/gm, "").trim();
+
+/* report-md splits a card over the word cap at a sentence boundary; the parts after the first carry no bold lead and
+   belong to the card before them, so they are one card, never a second card with the same advice. */
+export const isFollowOn = (blocks: readonly ReportBlock[], i: number): boolean =>
+  i > 0 && blocks[i].kind === "card" && blocks[i - 1].kind === "card" && blocks[i].type === blocks[i - 1].type && !cardBody(blocks[i]).startsWith("**");
+
 export function factsFrom(markdown: string): Facts {
   const { blocks } = parseReport(markdown);
   const sources: FactSource[] = [];
@@ -49,10 +56,16 @@ export function factsFrom(markdown: string): Facts {
     return s.id;
   };
   const cards: FactCard[] = [];
-  for (const b of blocks) {
+  for (const [i, b] of blocks.entries()) {
     const ids = b.refs.map((r) => idOf(r.url, r.label));
     if (b.kind !== "card") continue;
-    const body = b.markdown.replace(/^>[ \t]?\[!\w+\][ \t]*/, "").replace(/^>[ \t]?/gm, "").trim();
+    const body = cardBody(b);
+    const prev = cards[cards.length - 1];
+    if (prev && isFollowOn(blocks, i)) {
+      prev.text = plain(`${prev.text} ${body}`);
+      prev.sourceIds = [...new Set([...prev.sourceIds, ...ids])];
+      continue;
+    }
     const lead = body.match(/^\*\*([^*]+)\*\*/);
     cards.push({ type: b.type ?? "NOTE", headline: plain(lead ? lead[1] : ""), text: plain(lead ? body.slice(lead[0].length) : body), sourceIds: [...new Set(ids)] });
   }
@@ -89,8 +102,8 @@ const numbers = (s: string) => s.match(/\d+(?:[.,]\d+)*/g) ?? [];
 export type Check = { ok: true; findings: Finding[] } | { ok: false; why: string };
 
 /* The checks every pass two answer must pass, or the page uses the deterministic findings instead:
-   one finding per card, in order; the TIP card stays the tip; sources only from that card; no number, url or
-   American spelling that the facts do not have; and the length caps. */
+   one finding per card, in order; the TIP card stays the tip and alone carries a step; sources only from that card;
+   no number, url or American spelling that the facts do not have; and the length caps. */
 export function checkFindings(raw: unknown, facts: Facts): Check {
   const loose = looseFindings.safeParse(raw);
   if (!loose.success) return { ok: false, why: "shape" };
@@ -106,7 +119,8 @@ export function checkFindings(raw: unknown, facts: Facts): Check {
     if ((severity === "tip") !== (card.type === "TIP")) return { ok: false, why: `tip ${i}` };
     const headline = tidy(f.headline).replace(/[.!]+$/, "");
     const detail = tidy(f.detail);
-    const action = f.action && f.action.trim() ? tidy(f.action) : undefined;
+    /* Advice lives in the tip alone, so a step on any other card is dropped rather than shown twice. */
+    const action = severity === "tip" && f.action && f.action.trim() ? tidy(f.action) : undefined;
     const sourceIds = [...new Set((f.sourceIds ?? []).map(String))];
     if (sourceIds.some((id) => !card.sourceIds.includes(id))) return { ok: false, why: `source ${i}` };
     const all = [headline, detail, action ?? ""].join(" ");
@@ -154,8 +168,18 @@ export function plainFindings(facts: Facts): Finding[] {
     const lead = c.headline || (c.text.match(/^(.+?[.!?])(\s|$)/)?.[1] ?? c.text);
     const { headline, rest } = shortHeadline(lead);
     const detail = withoutHeadline([rest, withoutHeadline(c.text, lead)].filter(Boolean).join(" "), headline);
-    return { severity: SEVERITY_OF[c.type] ?? "low", headline, detail, sourceIds: c.sourceIds };
+    const severity = SEVERITY_OF[c.type] ?? "low";
+    return severity === "tip" ? { ...tipStep(detail), severity, headline, sourceIds: c.sourceIds } : { severity, headline, detail, sourceIds: c.sourceIds };
   });
+}
+
+/* The tip's last sentence is its concrete step (reason.ts asks for it there), so the plain card sets it apart as the
+   action, as pass two does. Only when a sentence of why is left above it and the step fits the action cap. */
+function tipStep(detail: string): { detail: string; action?: string } {
+  const parts = detail.split(/(?<=[.!?])\s+(?=\S)/);
+  const step = parts.at(-1)?.replace(/[.!]+$/, "") ?? "";
+  if (parts.length < 2 || step.length < 3 || step.length > ACTION_MAX) return { detail };
+  return { detail: parts.slice(0, -1).join(" "), action: step };
 }
 
 /* Risks first, then the tip, whatever order the cards came in. Stable within each group. */

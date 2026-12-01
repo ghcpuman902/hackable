@@ -31,6 +31,11 @@ describe("facts for pass two", () => {
     }
     expect(factsFrom(MD)).toEqual(facts);
   });
+  it("keeps a card that report-md split over the word cap as one card", () => {
+    const split = factsFrom("> [!TIP]\n> **Use a password manager.** It makes a new password for every site.\n\n> [!TIP]\n> Then turn on two step sign in.\n\n> [!CAUTION]\n> **A new card.** With its own text.");
+    expect(split.cards.map((c) => [c.type, c.headline])).toEqual([["TIP", "Use a password manager."], ["CAUTION", "A new card."]]);
+    expect(split.cards[0].text).toBe("It makes a new password for every site. Then turn on two step sign in.");
+  });
   it("works for every preset report", () => {
     for (const md of Object.values(PRESET_REPORTS)) expect(factsFrom(md).cards.length).toBeGreaterThan(0);
   });
@@ -147,6 +152,12 @@ describe("plain findings", () => {
     const dangling = factsFrom(card("CAUTION", "**Because everyone knows how to reach you, everyone also knows how to pretend to be you.** More."));
     expect(plainFindings(dangling)[0].headline.startsWith("Because")).toBe(true);
     expect(PLAIN_HEADLINE_WORDS).toBe(8);
+  });
+  it("set the tip's last sentence apart as its step", () => {
+    const tip = factsFrom(card("TIP", "**Keep recruiter code off your laptop.** Its software only reaches the machine that runs it. Open it in a throwaway virtual machine."));
+    expect(plainFindings(tip)[0]).toMatchObject({ detail: "Its software only reaches the machine that runs it.", action: "Open it in a throwaway virtual machine" });
+    const short = factsFrom(card("TIP", "**Check the sender.** Always."));
+    expect(plainFindings(short)[0].action).toBeUndefined();
   });
   it("put the tip after the risks", () => {
     const md = [card("CAUTION", "**A scam fits you.** It works like this."), card("TIP", "**Check the sender.** Always."), card("WARNING", "**Your email leaked.** In a breach.")].join("\n\n");

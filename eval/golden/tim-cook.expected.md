@@ -3,12 +3,12 @@
 Your address, tcook@apple.com, sits under your signature on a 2022 letter to the US Senate[^1], and you read it out to shareholders in 2016[^2]. Since 1 September 2026 you are Apple's executive chairman[^3], and @tim_cook reaches about 20 million people[^4].
 
 > [!CAUTION]
-> **Because everyone knows how to reach you, everyone also knows how to pretend to be you.** A fake email from "Tim" asking a colleague to move money is a known scam[^5]. So is a cloned video of a famous face selling crypto[^6].
+> **Anyone can pretend to be you and ask for money.** Your address and your face are public, so a fake "Tim" is easy to make. A lookalike email asks a colleague to pay an invoice quietly[^5], and a cloned video of you promotes a crypto giveaway[^6].
 
-**Neither scam needs a leak, only your public role.**
+**Both scams work from your public role alone.**
 
 > [!TIP]
-> **Agree a secret way to prove a request really comes from you.** The FBI suggests a secret word or phrase that a fake voice or video can't know[^6].
+> **Agree a secret word with the people who act for you.** A cloned voice or video can copy how you look and sound, but it cannot know a phrase you never said in public. The FBI suggests asking for it on any unusual request[^6].
 
 #HighValueIndividual #TheOpenDoor
 

@@ -5,12 +5,12 @@ const TIM_COOK = `**You are The Open Door: the most famous work inbox in tech, a
 Your address, tcook@apple.com, sits under your signature on a 2022 letter to the US Senate[^1], and you read it out to shareholders in 2016[^2]. Since 1 September 2026 you are Apple's executive chairman[^3], and @tim_cook reaches about 20 million people[^4].
 
 > [!CAUTION]
-> **Because everyone knows how to reach you, everyone also knows how to pretend to be you.** A fake email from "Tim" asking a colleague to move money is a known scam[^5]. So is a cloned video of a famous face selling crypto[^6].
+> **Anyone can pretend to be you and ask for money.** Your address and your face are public, so a fake "Tim" is easy to make. A lookalike email asks a colleague to pay an invoice quietly[^5], and a cloned video of you promotes a crypto giveaway[^6].
 
-**Neither scam needs a leak, only your public role.**
+**Both scams work from your public role alone.**
 
 > [!TIP]
-> **Agree a secret way to prove a request really comes from you.** The FBI suggests a secret word or phrase that a fake voice or video can't know[^6].
+> **Agree a secret word with the people who act for you.** A cloned voice or video can copy how you look and sound, but it cannot know a phrase you never said in public. The FBI suggests asking for it on any unusual request[^6].
 
 #HighValueIndividual #TheOpenDoor
 
@@ -27,12 +27,10 @@ const JENSEN_HUANG = `**You are The Headline: this week, almost every story abou
 NVIDIA reinstated you as chief executive on 23 November 2026[^1], and you are due before three House committees on 1 December[^2].
 
 > [!CAUTION]
-> **Big news is the best bait, and phishing dressed up as a news story feeds on weeks like this.** State groups also send tailored phishing[^3]. Your work address is easy to guess too, because NVIDIA uses first initial plus surname[^4].
-
-**Any urgent message about the hearings could be a lure.**
+> **A fake hearing email could steal your login.** State groups send tailored phishing[^3], and this week a note about the hearings is the most believable lure there is. Someone posing as a journalist or committee aide writes to your work address, which is easy to guess because NVIDIA uses first initial plus surname[^4].
 
 > [!TIP]
-> **Treat any urgent message about the hearings as fake until you check it another way.** Don't click the link or reply. Contact the sender through a number or address you already trust[^5].
+> **Check every urgent hearing email another way.** A phishing link only works if you open it from the message itself. Reach the sender through their organisation's own website or a number you already trust[^5].
 
 #HighValueIndividual #TargetOfSpies #TheHeadline
 
@@ -48,13 +46,13 @@ const JANE_DOE_SMITH = `**You are The Job Hunter: someone who changed jobs recen
 Your email appears in public code commits, and you use the same username on several sites, so a recruiter message looks believable.
 
 > [!WARNING]
-> **A program on one of your devices copied 23 saved logins in March.** Stolen logins like these are often sold on, so change them first.[^1]
+> **Someone may be selling your saved logins.** A program on one of your devices copied 23 saved logins in March. Logs like these are sold on, and buyers load the saved sessions to open your accounts[^1].
 
 > [!CAUTION]
-> **A recruiter who sends a coding test may be after your computer.** The project hides software that steals passwords and wallets when you run it[^2][^3]. A paid tasks offer on WhatsApp that asks you to pay in before you can withdraw is a second version of the same pitch[^4].
+> **A coding test could steal your passwords.** Your public commits tell a fake recruiter what test to send. You run their project on your laptop and hidden software copies your passwords and wallets[^2][^3], and a paid tasks offer on WhatsApp is the same pitch[^4].
 
 > [!TIP]
-> **Never run a project from a recruiter on your main computer.** Ask for an online editor, or open it in a throwaway virtual machine.
+> **Keep a recruiter's code off your own computer.** Their software can only reach what is on the machine that runs it. Ask for an online editor such as GitHub Codespaces, or open the project in a throwaway virtual machine.
 
 #JobHunter #NewJob
 

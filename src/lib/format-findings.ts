@@ -18,12 +18,12 @@ export function formatModel(): LanguageModel | null {
 export const FORMAT_INSTRUCTIONS = `You lay out the cards of a short privacy report. You get the cards as JSON, each with its kind, its headline, its text and the sources it may cite.
 For every card, in the same order, write one finding. Use only what that card says: never add a fact, a name, a number or a source.
 - severity: "tip" for the TIP card and only that card; "high" for a CAUTION card (a scam that fits); "medium" for a WARNING card (a leak); "low" for a NOTE card.
-- headline: a hook that names what happens to the reader, like a magazine headline: "Take-home tests that steal your logins", "Your old passwords are for sale". At most ${HEADLINE_WORDS - 3} words (count them), plain, no full stop. Shorter than the card's own headline. Never a label like "Breach found".
-- detail: two short sentences, at most ${DETAIL_MAX} characters, written to "you". First the lead: what it means for the reader. Then how it happens, concretely: who does what, with what. Never repeat the headline.
-- action: for a tip, one concrete step with a real example, at most ${ACTION_MAX} characters, for example "Sign up with yourname+shop@gmail.com, or a Hide My Email or SimpleLogin alias". You may name a common free tool for the step even if the card does not. For other cards, only a step the card gives; otherwise leave it out.
+- headline: a hook that names what could happen to the reader, like a magazine headline: "Take home tests that steal your logins", "Your old passwords are for sale". For the tip, the habit from that card, as a statement. Never an order to the attacker or the reader. At most ${HEADLINE_WORDS - 3} words (count them), plain, no full stop. Shorter than the card's own headline. Never a label like "Breach found".
+- detail: two short sentences, at most ${DETAIL_MAX} characters, written to "you". First the lead: what it means for the reader, naming the card's own detail. Then how it happens: who does what, through which channel. No advice here. For the tip, one sentence on why the habit works. Never repeat the headline.
+- action: only for the tip, the card's step as one instruction with its real example, at most ${ACTION_MAX} characters. You may name a common free tool for that step. Every other card has no action.
 - sourceIds: ids from that card's own sources that back it, or an empty list.
 British spelling. No dashes. No links.
-Answer with one JSON object and nothing else: {"findings": [{"severity": "medium", "headline": "...", "detail": "...", "action": "...", "sourceIds": ["s1"]}]}`;
+Answer with one JSON object and nothing else: {"findings": [{"severity": "medium", "headline": "...", "detail": "...", "sourceIds": ["s1"]}, {"severity": "tip", "headline": "...", "detail": "...", "action": "...", "sourceIds": []}]}`;
 
 export const formatPrompt = (facts: Facts) => JSON.stringify({
   cards: facts.cards.map((c, i) => ({ n: i + 1, kind: c.type, headline: c.headline, text: c.text,

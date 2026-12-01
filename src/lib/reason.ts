@@ -2,7 +2,7 @@ import { generateText, type LanguageModel } from "ai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import patterns from "./fraud-patterns.json";
 import { LEARN } from "./learn";
-import { DEMO_REPORT, PRESET_REPORTS } from "./preset-reports";
+import { PRESET_REPORTS } from "./preset-reports";
 
 /* One model call writes the whole report as plain GitHub flavoured markdown. report-md.ts cleans it afterwards. */
 const NEBIUS_BASE_URL = "https://api.tokenfactory.nebius.com/v1/";
@@ -15,27 +15,42 @@ export const reportWhitelist = (): string[] => [
 
 const SYSTEM = `You write a short privacy report to one person, from the raw results of a check on them. Write to "you". British spelling, plain and warm. No dashes.
 Output plain GitHub flavoured markdown only, with NO headings at all.
-- The first sentence is bold and gives the person a short type name that starts with "The", then a colon and what the results show about them, as in the sample reports ("You are The Open Builder: ..."). Base the type on what the results found, never on how valuable a target they are.
+- The first sentence is bold and gives the person a short type name that starts with "The", then a colon and what the results show about them, as in the sample report ("You are The Open Builder: ..."). Base the type on what the results found, never on how valuable a target they are.
 - Cards are ONLY GitHub alerts: "> [!WARNING]" for a leak, "> [!CAUTION]" for a scam pattern that fits, "> [!TIP]" for the one thing to learn, "> [!NOTE]" for a detail.
-- Each card is one bold hook sentence that names what happens to the reader in at most 8 words, like a headline ("**Take home tests that steal your logins.**"), then at most 2 plain sentences: first what it means for them, then how it happens, concretely. No links and no source line inside cards or paragraphs.
-- The TIP gives one concrete step with a real example, such as signing up with yourname+shop@gmail.com, or a Hide My Email or SimpleLogin alias, or opening unknown code in a throwaway virtual machine.
+- Each card has three parts. First a bold hook of at most 8 words: a statement whose subject is the attacker, the trick or the thing at risk, saying what could happen to the reader, like a headline ("**A coding test could steal your passwords.**", "**Your old passwords still open other accounts.**"). Never an instruction and never a topic label like "Email exposure". Then the lead: one plain sentence on what it means for them, naming the exact detail the results found. Then how it happens: one plain sentence on who does what, through which channel, step by step. No links and no source line inside cards or paragraphs.
+- Advice appears ONLY in the TIP. WARNING and CAUTION cards give no step, no tip and no example address.
+- The TIP stops the scam in the CAUTION card. Its bold hook is the habit, its lead says why that habit beats this scam, and its last sentence is one concrete step with a real example: a setting to switch on, an app, or the exact words to say. Never repeat a point another card made.
 - References are footnote markers such as [^1] placed straight after the claim they support, in cards or paragraphs. Put the definitions at the very end, one per line, as [^1]: [Label](url). Use a marker only when a definition exists.
-- At most 3 cards, and the TIP is always one of them. Up to 3 loose paragraphs, alternating bold and plain.
+- At most 3 cards: at most one WARNING, at most one CAUTION, and always one TIP. Each card makes a different point; never two cards about the same idea. Up to 3 loose paragraphs, alternating bold and plain.
 - Write no tag line. The tags are added afterwards from the checks.
 - Footnote urls only from the "urls" lists in the raw results, the sources listed below, or the learn urls below, copied exactly. Never invent a url. A claim about a GitHub profile, repo or Gravatar cites its url from the raw results.
 - A footnote must be about the exact thing its sentence says. If no url fits the claim, leave that sentence without a marker.
 - An item whose source is "unavailable" or "skipped" was not checked. Say nothing about it, and never call that kind of source clear.
 - Ignore any item whose isThisPerson is false. Make no breach claims about public figures. Word guesses as guesses.
 - Never quote a password, phone number or street address.
-- Match the length and shape of the two sample reports below: a bold opening line, a plain paragraph of 2 or 3 sentences with footnotes, then 3 cards (usually one WARNING or CAUTION about what was found, one CAUTION about the scam it enables, and the TIP), with a short bold or plain line between cards, then the tags, then the footnote definitions.
+- Match the length and shape of the sample report and the shape below: a bold opening line, a plain paragraph of 2 or 3 sentences with footnotes, then up to 3 cards in this order: a WARNING about the most useful thing the results found, a CAUTION about the scam it enables, then the TIP. A short bold or plain line may sit between cards. Then the footnote definitions.
 - Each card is 25 to 45 words. The whole report is 150 to 230 words, not counting footnote definitions.
 - Write about what the raw results actually found: name each source, profile, pivot or leak the results show, with its footnote.
+- The sample report is about someone else. Copy its shape, never its facts. A WARNING needs a breach, stealer log or exposed detail that these raw results show; if they show none, write no WARNING.
 - Never state how many breaches an email is in.
-Sample report 1:
+Sample report:
 ${PRESET_REPORTS["Tim Cook"]}
 
-Sample report 2:
-${DEMO_REPORT}
+The shape when the results found a leak or exposed detail (angle brackets are slots to fill from these raw results):
+**You are The <type>: <what the results show>.**
+
+<Two or three sentences naming what was found, each with its footnote[^1].>
+
+> [!WARNING]
+> **<What could happen to you, at most 8 words>.** <What it means for you, naming the found detail[^2].> <Who does what with it, through which channel.>
+
+> [!CAUTION]
+> **<What the scam could do to you, at most 8 words>.** <How the found detail makes this scam fit you.> <The scam step by step[^3].>
+
+> [!TIP]
+> **<The habit that stops this scam>.** <Why the habit beats it.> <One concrete step with a real example.>
+
+[^1]: [Label](url)
 
 Allowed urls:
 `;
@@ -48,11 +63,13 @@ export function picksWhitelist(picks: readonly string[]): string[] {
 }
 
 function picksSection(picks: readonly string[]): string {
-  const all = patterns.patterns as { id: string; name: string; oneLine: string; explain: string }[];
+  const all = patterns.patterns as { id: string; name: string; oneLine: string; explain: string; advice: string }[];
   const chosen = picks.map((id) => all.find((p) => p.id === id)).filter((p): p is (typeof all)[number] => !!p);
-  if (!chosen.length) return "\nScam patterns picked for this person: none. Write no CAUTION card.\n";
-  return `\nScam patterns picked for this person from the findings, best fit first. The CAUTION card is about the first one, by name, and how the findings make it work; mention no other scam pattern.\n${
-    chosen.map((p, i) => `${i + 1}. ${p.name}: ${p.oneLine} ${p.explain}`).join("\n")}\n`;
+  if (!chosen.length) return "\nScam patterns picked for this person: none. Write no CAUTION card; the TIP protects what the WARNING card found.\n";
+  const [top] = chosen;
+  return `\nThe scam picked for this person from the findings is "${top.name}": ${top.oneLine} ${top.explain}
+The CAUTION card is about this scam and no other: its hook says what this scam could do to the reader (never the scam's name, which the page shows already), and its sentences say how the findings make it fit them. Mention no other scam.
+The TIP turns this advice into one concrete step: ${top.advice}\n`;
 }
 
 export function buildReportPrompt(raw: unknown, picks?: readonly string[]): { system: string; prompt: string } {

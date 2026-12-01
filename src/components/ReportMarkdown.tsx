@@ -4,7 +4,7 @@ import { Children, Fragment, isValidElement, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowRight, Info, Lightbulb, ShieldAlert, TriangleAlert } from "lucide-react";
-import { findingsFor, type FactSource, type Finding, type Severity } from "@/lib/findings";
+import { findingsFor, isFollowOn, type FactSource, type Finding, type Severity } from "@/lib/findings";
 import { parseReport } from "@/lib/report-md";
 import { shownRefs, type ShownRef } from "@/lib/report-refs";
 import { NebiusCredit } from "./Credits";
@@ -157,7 +157,7 @@ export default function ReportMarkdown({ markdown, credit = false, sourceGroups 
   const gravatarPara = !gravatar || gravatarAt >= 0 ? -1 : citedPara >= 0 ? citedPara : Math.max(creditAt, 0);
   return (
     <div className="rm">
-      {groups.map((g, i) => blocks[i].kind === "card" && laid.findings[card] ? (
+      {groups.map((g, i) => isFollowOn(blocks, i) ? null : blocks[i].kind === "card" && laid.findings[card] ? (
         <div className="rm-group" key={i}>
           <FindingCard f={laid.findings[card]} sources={laid.sources} sourceGroups={sourceGroups} gravatar={card++ === gravatarAt ? gravatar : undefined} />
           {i === creditAt && <NebiusCredit />}

@@ -3,12 +3,10 @@
 NVIDIA reinstated you as chief executive on 23 November 2026[^1], and you are due before three House committees on 1 December[^2].
 
 > [!CAUTION]
-> **Big news is the best bait, and phishing dressed up as a news story feeds on weeks like this.** State groups also send tailored phishing[^3]. Your work address is easy to guess too, because NVIDIA uses first initial plus surname[^4].
-
-**Any urgent message about the hearings could be a lure.**
+> **A fake hearing email could steal your login.** State groups send tailored phishing[^3], and this week a note about the hearings is the most believable lure there is. Someone posing as a journalist or committee aide writes to your work address, which is easy to guess because NVIDIA uses first initial plus surname[^4].
 
 > [!TIP]
-> **Treat any urgent message about the hearings as fake until you check it another way.** Don't click the link or reply. Contact the sender through a number or address you already trust[^5].
+> **Check every urgent hearing email another way.** A phishing link only works if you open it from the message itself. Reach the sender through their organisation's own website or a number you already trust[^5].
 
 #HighValueIndividual #TargetOfSpies #TheHeadline
 
