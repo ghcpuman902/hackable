@@ -46,7 +46,7 @@ const JANE_DOE_SMITH = `**You are The Job Hunter: someone who changed jobs recen
 Your email appears in public code commits, and you use the same username on several sites, so a recruiter message looks believable.
 
 > [!WARNING]
-> **Someone may be selling your saved logins.** A program on one of your devices copied 23 saved logins in March. Logs like these are sold on, and buyers load the saved sessions to open your accounts[^1].
+> **Someone may be selling your saved logins.** A program on one of your devices copied 23 saved logins in March. Logs like this are sold on, and whoever buys it loads your saved sessions to open your accounts[^1].
 
 > [!CAUTION]
 > **A coding test could steal your passwords.** Your public commits tell a fake recruiter what test to send. You run their project on your laptop and hidden software copies your passwords and wallets[^2][^3], and a paid tasks offer on WhatsApp is the same pitch[^4].
@@ -68,10 +68,10 @@ const KAI_MERCER = `**You are The Open Wallet: a crypto developer whose logins a
 Your GitHub commits show your email, and your GitHub and LinkedIn both say you are open to work. A stealer log holds your wallet logins, and your passwords turned up in 2 leaks.
 
 > [!WARNING]
-> **Someone may already hold your wallet logins.** A program on one of your devices copied saved logins, wallet sites among them. Buyers of these logs load the saved sessions and skip both your password and your login codes[^1].
+> **Someone may already hold your wallet logins.** A stealer log lists one of your devices, with saved logins for two wallet sites. Anyone who buys the log can load those sessions and open your wallets without your password or login codes[^1].
 
 > [!CAUTION]
-> **A coding test could empty your wallet.** Open to work on two sites tells a fake recruiter exactly which test to send. You run their project and hidden software copies your passwords, browser logins and wallets[^2][^3].
+> **A coding test could empty your wallet.** Your GitHub and LinkedIn both say you are open to work, so a fake recruiter knows which test to send. You run their project, and hidden code copies your passwords, browser logins and wallets[^2][^3].
 
 > [!TIP]
 > **Keep a recruiter's code away from your wallets.** Hidden software can only take what is on the machine that runs it. Open any test project in a throwaway virtual machine, or ask for an online editor such as GitHub Codespaces.

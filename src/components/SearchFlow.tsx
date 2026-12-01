@@ -25,7 +25,8 @@ import LandingBadge from "./LandingBadge";
 /* The one lesson shown when no check found a risk. */
 const SAFE_ANYWAY = "> [!TIP]\n> **Stay safe anyway.** Treat any unexpected message that asks you to log in, pay or install something as fake until you check it another way. Use a different password for every account and turn on two step sign in.";
 import { SubscribeCard } from "./SubscribeCard";
-import { DEMO_FINDINGS, PRESET_FINDINGS } from "@/lib/preset-findings";
+import { DEMO_FINDINGS, DEMO_FOUND, PRESET_FINDINGS, PRESET_FOUND } from "@/lib/preset-findings";
+import { foundFacts } from "@/lib/found-facts";
 import { TavilyCredit } from "./Credits";
 import { Searching } from "./Searching";
 import { SourceRow } from "./SourceRow";
@@ -586,7 +587,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
     summary,
     /* Markdown reports carry their own hashtags, so the old tag pill row is only for the fallback layout. */
     ...(PRESET_REPORTS[preset.name] ? [] : [<ReportMarkdown key="profile" markdown={tagLine(tagsFor(preset.profile, preset.flags))} />]),
-    ...(PRESET_REPORTS[preset.name] ? [<ReportMarkdown key="md" markdown={PRESET_REPORTS[preset.name]} findings={PRESET_FINDINGS[preset.name]} credit />, <PatternCards key="pcards" markdown={PRESET_REPORTS[preset.name]} />] : [
+    ...(PRESET_REPORTS[preset.name] ? [<ReportMarkdown key="md" markdown={PRESET_REPORTS[preset.name]} findings={PRESET_FINDINGS[preset.name]} found={PRESET_FOUND[preset.name]} credit />, <PatternCards key="pcards" markdown={PRESET_REPORTS[preset.name]} />] : [
       ...presetFindings(preset),
       <PatternList key={"pats" + scanId} ids={patternsFor({ profile: preset.profile, flags: preset.flags })} who={preset.name.split(" ")[0]} open={showAll} />,
       <FinalSec key="final" both={false} />,
@@ -605,7 +606,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
     mdNow === null
       ? <p key="writing" className="sum-writing" role="status">Reading what we found…</p>
       /* The tag line is built from the flags, as for presets, so Nemotron's own tags never decide it. */
-      : <ReportMarkdown key="md" markdown={withTagLine(mdNow, tagsFor(liveProfile, flags))} findings={liveMd?.findings} gravatar={outputs.social?.facts?.gravatar} credit sourceGroups={sourceGroupsFrom(outputs)} />,
+      : <ReportMarkdown key="md" markdown={withTagLine(mdNow, tagsFor(liveProfile, flags))} findings={liveMd?.findings} found={foundFacts(outputs)} gravatar={outputs.social?.facts?.gravatar} credit sourceGroups={sourceGroupsFrom(outputs)} />,
     mdNow ? <PatternCards key="pcards" ids={patterns} /> : null,
     <TavilyCredit key="tav" />,
     <SubscribeCard key="sub" />,
@@ -622,7 +623,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
   ] : [
     summary,
     ...(demo ? [] : [<ReportMarkdown key="profile" markdown={tagLine(tagsFor(null, []))} />]),
-    ...(demo ? [<ReportMarkdown key="md" markdown={DEMO_REPORT} findings={DEMO_FINDINGS} credit />, <PatternCards key="pcards" markdown={DEMO_REPORT} />] : [
+    ...(demo ? [<ReportMarkdown key="md" markdown={DEMO_REPORT} findings={DEMO_FINDINGS} found={DEMO_FOUND} credit />, <PatternCards key="pcards" markdown={DEMO_REPORT} />] : [
       ...FINDINGS,
       <PatternList key={"pats" + scanId} ids={[...new Set([...LEAD_PATTERNS, ...EXTRA_PATTERNS, ...patternsFor({ profile: null, flags: selfFlags })])]} max={2} open={showAll} />,
       <FinalSec key="final" />,

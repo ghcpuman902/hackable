@@ -8,6 +8,7 @@
 import type { FlagHit } from "./flags";
 import type { Signal } from "../data/pattern-catalogue";
 import type { Findings } from "./pattern-score";
+import { PATTERN_BY_SOURCE } from "./report-refs";
 
 export type Topic = "github" | "gravatar" | "breach" | "stealer" | "linkedin" | "news" | "job" | "web" | "forum";
 export type Evidence = { url: string; label: string; topic: Topic };
@@ -110,7 +111,8 @@ export type PickedForCard = { id: string; name: string; signals: Signal[] };
 
 const DEF = /^\[\^([^\]\s]+)\]:[ \t]*\[([^\]]+)\]\(([^)\s]+)\)[ \t]*$/;
 
-/* Adds footnotes so every card has a finding link, and the CAUTION card links the first picked pattern.
+/* Adds footnotes so every card has a finding link, and the CAUTION card links the first picked pattern. Pattern
+   footnotes only ever sit on the CAUTION card, for its own pattern.
    md is cleaned report markdown (report-md.ts). Returns the markdown with the new footnote definitions appended. */
 export function attachSources(md: string, evidence: readonly Evidence[], picks: readonly PickedForCard[] = []): string {
   if (!md.trim()) return md;
@@ -136,12 +138,25 @@ export function attachSources(md: string, evidence: readonly Evidence[], picks: 
   const first = picks[0];
   const chunks = body.join("\n").split(/\n\s*\n/).map((c) => c.trim()).filter(Boolean);
   let sawLead = false;
-  const out = chunks.map((chunk) => {
-    const card = /^>\s*\[!(\w+)\]/.exec(chunk);
-    const lead = !card && !sawLead && chunk.startsWith("**");
-    if (!card && !chunk.startsWith("#")) sawLead = true;
-    if (!card && !lead) return chunk;
+  /* A scam pattern's chip belongs to the CAUTION card about that scam and nowhere else: the model sometimes cites a
+     second picked pattern's source under another card (the news phishing chip under a spam card), so every pattern
+     footnote outside the CAUTION card, and any other pattern's inside it, is dropped here, whatever the model wrote. */
+  const patternOf = (id: string) => {
+    const url = defs.get(id)?.url ?? "";
+    return PATTERN_BY_SOURCE.get(url)?.id ?? (url.startsWith("/patterns#") ? url.slice("/patterns#".length) : null);
+  };
+  const ownPatterns = (chunk: string, type: string | undefined) => {
+    const cited = [...chunk.matchAll(/\[\^([^\]\s]+)\](?!:)/g)].map((m) => patternOf(m[1])).filter((p): p is string => !!p);
+    const keep = type === "CAUTION" ? (first?.id ?? cited[0]) : null;
+    return chunk.replace(/\[\^([^\]\s]+)\](?!:)/g, (m, id: string) => { const p = patternOf(id); return p && p !== keep ? "" : m; });
+  };
+  const out = chunks.map((raw) => {
+    const card = /^>\s*\[!(\w+)\]/.exec(raw);
+    const lead = !card && !sawLead && raw.startsWith("**");
+    if (!card && !raw.startsWith("#")) sawLead = true;
     const type = card?.[1].toUpperCase();
+    const chunk = raw.startsWith("#") ? raw : ownPatterns(raw, type);
+    if (!card && !lead) return chunk;
     const markers = [...chunk.matchAll(/\[\^([^\]\s]+)\](?!:)/g)].map((m) => defs.get(m[1])?.url).filter(Boolean) as string[];
     const add: string[] = [];
     if (type === "CAUTION" && first) {
@@ -153,8 +168,9 @@ export function attachSources(md: string, evidence: readonly Evidence[], picks: 
       const want = type === "CAUTION" && first
         ? [...new Set(first.signals.map((s) => SIGNAL_TOPIC[s]).filter((t): t is Topic => !!t)), ...topicsOf(text)]
         : topicsOf(text);
-      const e = want.map((t) => evidence.find((x) => x.topic === t)).find(Boolean) ?? evidence[0];
-      add.push(ref(e.url, e.label));
+      /* The tip is advice: it gets a finding link only when its own words name that finding. */
+      const e = want.map((t) => evidence.find((x) => x.topic === t)).find(Boolean) ?? (type === "TIP" ? undefined : evidence[0]);
+      if (e) add.push(ref(e.url, e.label));
     }
     return add.length ? chunk + add.join("") : chunk;
   });

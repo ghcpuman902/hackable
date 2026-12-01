@@ -13,6 +13,7 @@ import { Lucide } from "./icons";
 import { BRAND_BG, BrandIcon } from "./brand-icons";
 import { logoFor } from "@/lib/source-logo";
 import type { GravatarPreview } from "@/lib/synthetic";
+import { foundFor, type FoundFact } from "@/lib/found-facts";
 import type { CSSProperties } from "react";
 import type { SourceGroup } from "@/lib/report-sources";
 import "./report-markdown.css";
@@ -119,13 +120,18 @@ const SEVERITY: Record<Severity, { glyph: string; cls: string }> = {
 /* A finding: everything left aligned in one card in the shared card style. A short bold headline, one or two lighter
    sentences, the action set apart in its own white box, and the sources as small pills. Severity is a large glyph in
    its accent colour with a white fill, floating up from the bottom right corner and clipped by the card, behind the text. */
-function FindingCard({ f, sources, sourceGroups, gravatar }: { f: Finding; sources: FactSource[]; sourceGroups: SourceGroup[]; gravatar?: GravatarPreview }) {
+/* found: what the checks found that this card is about, written in code from the scan (found-facts.ts). It leads the
+   card, before what it means and any warning, so every risk shows its evidence first. */
+function FindingCard({ f, sources, sourceGroups, gravatar, found }: { f: Finding; sources: FactSource[]; sourceGroups: SourceGroup[]; gravatar?: GravatarPreview; found?: FoundFact | null }) {
   const { glyph, cls } = SEVERITY[f.severity];
-  const refs = shownRefs(f.sourceIds.map((id) => sources.find((s) => s.id === id)).filter((s): s is FactSource => !!s));
+  const cited = f.sourceIds.map((id) => sources.find((s) => s.id === id)).filter((s): s is FactSource => !!s);
+  /* The found fact's own page or lookup leads the links, so the evidence line always has its source under it. */
+  const refs = shownRefs([...(found?.label ? [{ url: found.url, label: found.label }] : []), ...cited]);
   return (
     <aside className={`fc mk-card fc-${cls}`}>
       <span className="fc-glyph" aria-hidden="true"><Lucide name={glyph} w={1.75} fill /></span>
       <h3 className="fc-h">{f.headline}</h3>
+      {found && <p className="fc-found"><SourceLogo url={found.url} /><span>{found.text}</span></p>}
       {f.detail && <p className="fc-d">{f.detail}</p>}
       {gravatar && <GravatarCard g={gravatar} />}
       {f.action && <p className="fc-a"><ArrowRight aria-hidden size={16} strokeWidth={2.25} /><span>{f.action}</span></p>}
@@ -142,12 +148,17 @@ function FindingCard({ f, sources, sourceGroups, gravatar }: { f: Finding; sourc
 /* findings: pass two's typed cards (findings.ts). They are checked again against this markdown; without them, or if they
    no longer fit, every card is laid out from the markdown itself, so the design is the same either way. */
 /* gravatar: the public profile the scan found; its preview shows in the first card that cites the Gravatar profile. */
-export default function ReportMarkdown({ markdown, credit = false, sourceGroups = [], findings, gravatar }: { markdown: string; credit?: boolean; sourceGroups?: SourceGroup[]; findings?: unknown; gravatar?: GravatarPreview }) {
+/* found: the facts the scan found (or a preset's own), each risk card leading with the one it is about; never the tip. */
+export default function ReportMarkdown({ markdown, credit = false, sourceGroups = [], findings, gravatar, found = [] }: { markdown: string; credit?: boolean; sourceGroups?: SourceGroup[]; findings?: unknown; gravatar?: GravatarPreview; found?: readonly FoundFact[] }) {
   const blocks = parseReport(markdown).blocks;
   const laid = findingsFor(markdown, findings);
+  const foundOf = (f: Finding) => f.severity === "tip" ? null
+    : foundFor(`${f.headline} ${f.detail}`, f.sourceIds.map((id) => laid.sources.find((x) => x.id === id)?.url ?? ""), found);
   const isGravatar = (url = "") => /^https:\/\/([\w-]+\.)?gravatar\.com\//i.test(url);
   const cited = laid.findings.findIndex((f) => f.sourceIds.some((id) => isGravatar(laid.sources.find((x) => x.id === id)?.url)));
-  const gravatarAt = !gravatar ? -1 : cited >= 0 ? cited : laid.findings.findIndex((f) => /gravatar/i.test(`${f.headline} ${f.detail}`));
+  /* The preview sits in the card that leads with the Gravatar fact, else the first card citing or naming Gravatar. */
+  const leads = laid.findings.findIndex((f) => foundOf(f)?.topic === "gravatar");
+  const gravatarAt = !gravatar ? -1 : leads >= 0 ? leads : cited >= 0 ? cited : laid.findings.findIndex((f) => /gravatar/i.test(`${f.headline} ${f.detail}`));
   let card = 0;
   const groups = blocks.map((b) => ({ clean: b.markdown, refs: shownRefs(b.refs) }));
   /* The Nebius credit closes the first section: the lead line and the paragraph under it, or the lead alone. */
@@ -159,7 +170,7 @@ export default function ReportMarkdown({ markdown, credit = false, sourceGroups 
     <div className="rm">
       {groups.map((g, i) => isFollowOn(blocks, i) ? null : blocks[i].kind === "card" && laid.findings[card] ? (
         <div className="rm-group" key={i}>
-          <FindingCard f={laid.findings[card]} sources={laid.sources} sourceGroups={sourceGroups} gravatar={card++ === gravatarAt ? gravatar : undefined} />
+          <FindingCard f={laid.findings[card]} sources={laid.sources} sourceGroups={sourceGroups} found={foundOf(laid.findings[card])} gravatar={card++ === gravatarAt ? gravatar : undefined} />
           {i === creditAt && <NebiusCredit />}
         </div>
       ) : (

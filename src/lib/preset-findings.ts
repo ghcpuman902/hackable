@@ -2,6 +2,7 @@
    presets and the demo look as good as a live report. One per card, in the markdown's card order; the page still
    checks them against the markdown (findingsFor) and falls back to the plain cards if a report changes. */
 import type { Finding } from "./findings";
+import type { FoundFact } from "./found-facts";
 
 /* The explainer template: a hook headline that names what someone could do to you, a lead sentence on what it means
    for you, a sentence on how it happens, and only the tip carries a step, with a real example. */
@@ -23,11 +24,11 @@ export const PRESET_FINDINGS: Record<string, Finding[]> = {
       action: "Reach the sender through their organisation's own website or a number you already trust", sourceIds: ["s5"] },
   ],
   "Kai Mercer": [
-    { severity: "medium", headline: "Your wallet logins may already be sold",
-      detail: "A program on one of your devices copied saved logins, wallet sites among them. Buyers load the saved sessions and skip your password and login codes.",
+    { severity: "medium", headline: "Your wallet logins may already be for sale",
+      detail: "Anyone who buys that log can load your saved sessions. They open your wallets without your password or login codes.",
       sourceIds: ["s1"] },
     { severity: "high", headline: "A coding test that empties your wallet",
-      detail: "Open to work on two sites tells a fake recruiter which test to send. Running their project copies your passwords, browser logins and wallets.",
+      detail: "That tells a fake recruiter which test to send. You run their project, and hidden code copies your passwords, browser logins and wallets.",
       sourceIds: ["s2", "s3"] },
     { severity: "tip", headline: "Strangers' code never meets your wallets",
       detail: "Hidden software can only take what is on the machine that runs it.",
@@ -52,13 +53,48 @@ export const PRESET_FINDINGS: Record<string, Finding[]> = {
 };
 
 export const DEMO_FINDINGS: Finding[] = [
-  { severity: "medium", headline: "Your saved logins are up for sale",
-    detail: "A program on one of your devices copied 23 saved logins in March. Buyers load the saved sessions and walk into your accounts.",
+  { severity: "medium", headline: "Your saved logins may be for sale",
+    detail: "Logs like this are sold on. Whoever buys it loads your saved sessions and opens your accounts without a password.",
     sourceIds: ["s1"] },
   { severity: "high", headline: "Take home tests that steal your logins",
-    detail: "Your commits tell a fake recruiter which test to send. Running it copies your passwords and wallets, and a paid tasks offer on WhatsApp is the same pitch.",
+    detail: "That tells a fake recruiter which test to send. You run it, and it copies your passwords and wallets, the same trick as a paid tasks offer on WhatsApp.",
     sourceIds: ["s2", "s3", "s4"] },
   { severity: "tip", headline: "Keep strangers' code off your laptop",
     detail: "Their software can only reach what is on the machine that runs it.",
     action: "Ask for an online editor like GitHub Codespaces, or open it in a throwaway virtual machine", sourceIds: [] },
+];
+
+/* What each preset's risk cards are about, as a live scan's found-facts.ts would write it: what was found, where, and
+   by which kind of check. Public figures get public role facts only; the made up people get made up facts. The card's
+   own words pick its fact (foundFor), through each fact's keys. */
+export const PRESET_FOUND: Record<string, FoundFact[]> = {
+  "Tim Cook": [
+    { topic: "web", url: "https://www.apple.com/newsroom/", keys: ["Tim"],
+      text: "Your work address, tcook@apple.com, is on your 2022 letter to the US Senate, and @tim_cook reaches about 20 million people." },
+  ],
+  "Jensen Huang": [
+    { topic: "news", url: "https://www.cnbc.com/", keys: ["hearing"],
+      text: "You face three House committees on 1 December, and NVIDIA work addresses use first initial plus surname." },
+  ],
+  "Kai Mercer": [
+    { topic: "stealer", url: "https://www.hudsonrock.com/", keys: ["saved sessions", "wallets without"],
+      text: "A stealer log search lists one infected device for your email, with saved logins for two wallet sites." },
+    { topic: "job", url: "https://www.linkedin.com/", keys: ["recruiter"],
+      text: "Your GitHub and LinkedIn profiles both say you are open to work." },
+  ],
+  "Ellis Grey": [
+    { topic: "web", url: "https://www.google.com/", keys: ["QR", "sign"],
+      text: "We found no breaches and no public profiles for you, and one old mention on the web." },
+  ],
+  "Rose Hart": [
+    { topic: "web", url: "https://www.instagram.com/", keys: ["hobby"],
+      text: "Your photos and hobby posts are public, and one old breach lists your email without a password." },
+  ],
+};
+
+export const DEMO_FOUND: FoundFact[] = [
+  { topic: "stealer", url: "https://www.hudsonrock.com/", keys: ["saved sessions"],
+    text: "A stealer log search lists one of your devices, with 23 saved logins copied in March." },
+  { topic: "github", url: "https://github.com/", keys: ["recruiter"],
+    text: "Your email is in public commits, and you use the same username on several sites." },
 ];
