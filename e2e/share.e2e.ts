@@ -52,5 +52,7 @@ test("a famous person's report shares its public address and offers Run again", 
   await page.getByRole("button", { name: "Jensen Huang" }).click();
   await expect(page.locator("#report")).toBeVisible({ timeout: 10_000 });
   await expect(page.locator(".share-btn")).toHaveAttribute("data-url", /\/\?q=.*Jensen/);
+  /* "Share report" on every device: the report is full of links, so "Copy link" read as one of them. */
+  await expect(page.locator(".share-btn")).toHaveText("Share report");
   await expect(page.locator(".run-again button")).toHaveText("Run again");
 });

@@ -13,7 +13,8 @@ export function ago(at: number, now = Date.now()): string {
   return `${h} hour${h === 1 ? "" : "s"} ago`;
 }
 
-/* One pill under the report. On a phone it opens the share sheet; elsewhere it copies the link. The link holds only
+/* One pill under the report, "Share report" everywhere (the report is full of links, so "Copy link" read as one of
+   them). On a phone it opens the share sheet; elsewhere it copies the link and says so. The link holds only
    the report's id (or, for a sample person, their public name), never what was searched. */
 export function ShareReport({ url }: { url: string }) {
   /* Shown only in a finished report, which never renders on the server, so the browser can be asked straight away. */
@@ -28,7 +29,7 @@ export function ShareReport({ url }: { url: string }) {
   return (
     <div className="share">
       <button type="button" className="pill share-btn" onClick={go} data-url={url}>
-        <Icon aria-hidden className="share-ic" />{copied ? "Link copied" : sheet ? "Share report" : "Copy link"}
+        <Icon aria-hidden className="share-ic" />{copied ? "Link copied" : "Share report"}
       </button>
       <span className="share-note" role="status">{copied ? "Anyone with the link can see this report for up to 12 hours from when it ran." : ""}</span>
     </div>
