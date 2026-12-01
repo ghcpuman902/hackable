@@ -39,6 +39,10 @@ describe("the tip follows the most serious finding", () => {
     expect(out).toContain("LeakCheck lists sam@example.com");
     expect(out).not.toContain("Keep your email out of commits");
   });
+  it("treats a commit tip that says the email leaks as a commit tip", () => {
+    const out = guardReport(md(card("TIP", "**Keep your email out of commits.** Your email leaks from commits to bots. Turn on the private email setting.")), { leaks: true, top: breach });
+    expect(out).toContain("Give every site its own password.");
+  });
   it("keeps a tip that is already about it", () => {
     const tip = card("TIP", "**One password per site.** Your password from the breach opens other sites. Change it in Bitwarden.");
     expect(guardReport(md(tip), { leaks: true, top: breach })).toContain("One password per site.");

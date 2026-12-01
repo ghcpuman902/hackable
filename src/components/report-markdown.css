@@ -53,7 +53,7 @@
 .fc-src a:hover, .fc-src .source-sheet-open:hover { color: var(--n900); }
 @media (max-width: 640px) {
   .fc { padding: 20px; }
-  .fc-glyph { width: 160px; height: 160px; right: -34px; bottom: -24px; }
+  .fc-glyph { width: 160px; height: 160px; right: -34px; bottom: -36px; }
 }
 /* Source logos, inside every source pill and reference link. */
 .src-logo { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; object-fit: contain; vertical-align: -3px; margin-right: 5px; }

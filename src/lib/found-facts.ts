@@ -140,7 +140,8 @@ export function firstStep(f: FoundFact | null): string | null {
 /* Words that show a tip is about that kind of finding. */
 export const TOPIC_WORDS: Partial<Record<Topic, RegExp>> = {
   stealer: /\b(stealer|infected|sessions?|Hudson Rock)\b/i,
-  breach: /\b(passwords?|breach(es)?|leak(s|ed)?)\b/i,
+  /* Not "leak": a tip about commits says the email "leaks" to bots without being about the breach. */
+  breach: /\b(passwords?|breach(es)?)\b/i,
   github: /\b(commits?|GitHub)\b/i,
   gravatar: /\bGravatar\b/i,
 };
