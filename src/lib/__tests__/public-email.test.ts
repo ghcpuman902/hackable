@@ -52,8 +52,8 @@ describe("pickPublicEmails", () => {
   it("keeps only valid addresses that belong to the person, each with an https source", () => {
     const out = pickPublicEmails(pages, { ...jane, domains: ["janedoesmith.dev"] });
     expect(out).toEqual([
-      { email: "jane@janedoesmith.dev", url: "https://janedoesmith.dev/" },
-      { email: "janedoe-demo@proton.me", url: "https://github.com/janedoe-demo/repo/commit/abc" },
+      { email: "jane@janedoesmith.dev", url: "https://janedoesmith.dev/", own: true },
+      { email: "janedoe-demo@proton.me", url: "https://github.com/janedoe-demo/repo/commit/abc", own: true },
     ]);
   });
   it("ranks their own site above many commits", () => {

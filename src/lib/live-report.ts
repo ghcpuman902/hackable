@@ -11,6 +11,7 @@ import type { Finding } from "./findings";
 import { cleanReportMarkdown } from "./report-md";
 import { attachSources, evidenceFrom } from "./report-sources";
 import { guardReport } from "./report-guard";
+import { foundFacts, topFact } from "./found-facts";
 import type { Trait } from "../data/pattern-catalogue";
 
 export type LiveRaw = { query?: unknown; findings?: Findings; pivots?: unknown; flags?: FlagHit[]; selfFlags?: SelfFlagId[] };
@@ -28,6 +29,21 @@ export async function scoreLive(raw: LiveRaw, model?: LanguageModel | null) {
   return { findings, flags, signals, cls, picks };
 }
 
+const PLATFORM = /(^|\.)(github|gitlab|linkedin|x|twitter|facebook|instagram|youtube|medium|substack|reddit|wikipedia|google|bsky|threads|mastodon|tiktok|stackoverflow|news\.ycombinator)\.[a-z.]+$/i;
+
+/* The findings without the name only links (web and LinkedIn "maybe") and the name plus weak match web results. */
+export function withoutMaybes(findings: Findings): Findings {
+  const out: Findings = {};
+  for (const [k, r] of Object.entries(findings) as [keyof Findings, NonNullable<Findings[keyof Findings]>][]) {
+    if (!r?.facts) { out[k] = r; continue; }
+    const facts = { ...r.facts };
+    delete facts.maybe;
+    delete facts.possibleWebResults;
+    out[k] = { ...r, facts };
+  }
+  return out;
+}
+
 export type LiveMarkdown = Omit<LiveReport, "findings" | "formatNote">;
 
 /* Pass one: the written report with its source links. The route sends this to the page straight away. */
@@ -35,17 +51,22 @@ export async function buildLiveMarkdown(raw: LiveRaw, write: (raw: unknown, pick
   const { findings, flags, cls, picks } = await scoreLive(raw);
   const ids = picks.map((p) => p.id as PatternId);
   const reasons = picks.map(describePick);
-  const md = await write({ query: raw.query, findings, pivots: raw.pivots, flags }, ids).catch(() => "");
-  const evidence = evidenceFrom(findings, flags);
+  /* Name only results ("Is this you?") and maybes never reach the model, so no card can use them. */
+  const forModel = withoutMaybes(findings);
+  const md = await write({ query: raw.query, findings: forModel, pivots: raw.pivots, flags }, ids).catch(() => "");
+  const evidence = evidenceFrom(forModel, flags);
   /* Links the scan actually found are allowed alongside the picked patterns' sources and the learn links. */
-  const found = JSON.stringify({ findings, flags }).match(/https?:\/\/[^\s"\\<>]+/g) ?? [];
+  const found = JSON.stringify({ findings: forModel, flags }).match(/https?:\/\/[^\s"\\<>]+/g) ?? [];
   const tidy = md ? cleanReportMarkdown(md, [...picksWhitelist(ids), ...found]) ?? "" : "";
   /* A breach, leak or stealer log check that found something is what lets a card talk about passwords and breaches. */
   const leaks = (["hibpTest", "leakCheck", "hudsonRock"] as const).some((k) => (findings as Record<string, { hit?: boolean } | undefined>)[k]?.hit);
   const f = findings as Record<string, { hit?: boolean; facts?: { emails?: string[]; publicEmails?: { email: string; url: string }[] } } | undefined>;
-  const siteEmail = (f.web?.facts?.publicEmails ?? []).some((p) => !/^https:\/\/([\w-]+\.)?github\.com\//i.test(p.url));
+  const listed = (f.web?.facts?.publicEmails ?? []) as { email: string; url: string; own?: boolean }[];
+  const siteEmail = listed.some((p) => p.own !== false && !/^https:\/\/([\w-]+\.)?github\.com\//i.test(p.url));
+  /* Big platforms are named as platforms (GitHub, X), never scrubbed: only a third party's own site is. */
+  const otherSites = [...new Set(listed.filter((p) => p.own === false).map((p) => { try { return new URL(p.url).hostname.replace(/^www\./, ""); } catch { return ""; } }).filter((h) => h && !PLATFORM.test(h)))];
   const commitEmail = f.github?.hit ? f.github.facts?.emails?.[0] ?? null : null;
-  const clean = tidy ? guardReport(tidy, { leaks, siteEmail, commitEmail }) : "";
+  const clean = tidy ? guardReport(tidy, { leaks, siteEmail, commitEmail, top: topFact(foundFacts(forModel)), otherSites }) : "";
   const markdown = clean ? attachSources(clean, evidence, picks.map((p) => ({ id: p.id, name: PATTERNS[p.id as PatternId].name, signals: p.reasons.signals.map((s) => s.signal) }))) : "";
   return { markdown, patterns: ids, profile: cls.profile, traits: cls.traits, by: cls.by, note: cls.note, reasons };
 }

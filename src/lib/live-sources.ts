@@ -21,7 +21,7 @@ import path from "node:path";
 import { z } from "zod";
 import { detect, tokenize } from "./chips";
 import { pivotValue, type Pivot } from "./pivots";
-import { verifyWebResults, type WebResult } from "./verify-web";
+import { nameOnly, verifyWebResults, type WebResult } from "./verify-web";
 import type { GravatarPreview, Facts, ScanResult, ScanTool } from "./synthetic";
 
 const TIMEOUT_MS = 4000;
@@ -359,16 +359,20 @@ const RUNNERS: Partial<Record<ScanTool, Runner>> = {
     const compact = verified.map((result) => ({ title: result.title, url: result.url, status: result.status }));
     const confirmed = compact.filter((result) => result.status === "confirmed");
     const possible = compact.filter((result) => result.status === "possible");
+    /* Name only results are kept as links for "Is this you?", without their titles or text. */
+    const ids4 = { emails: ids.emails, handles: [...new Set([...ids.usernames, ...ids.github, ...localHandles])], names: ids.names };
+    const known = new Set(compact.map((r) => r.url));
+    const maybe = raw.filter((r) => !known.has(r.url) && nameOnly(r, ids4)).map((r) => r.url).filter((u) => /^https:\/\//.test(u)).slice(0, 4);
     const domains = [...new Set(confirmed.map((r) => { try { return new URL(r.url).hostname.replace(/^www\./, ""); } catch { return ""; } }).filter(Boolean))];
     const listed = ids.publicEmails ?? [];
     if (listed.length) {
       const where = listed.map((p) => `${p.email} on ${p.url}`).join("; ");
       return { found: "Found: public email", hit: true, source: "live", detail: `Public email: ${where}${confirmed.length ? `; ${engine}: ${list(domains)}` : ""}`,
-        facts: { publicEmails: listed, emails: listed.map((p) => p.email), results: confirmed.length, domains, urls: [...listed.map((p) => p.url), ...confirmed.map((r) => r.url)], webResults: confirmed, possibleWebResults: possible } };
+        facts: { publicEmails: listed, emails: listed.map((p) => p.email), results: confirmed.length, domains, urls: [...listed.map((p) => p.url), ...confirmed.map((r) => r.url)], webResults: confirmed, possibleWebResults: possible, maybe } };
     }
     return confirmed.length
-      ? { found: `Found: ${plural(confirmed.length, "result")}`, hit: false, source: "live", detail: `${engine}: ${list(domains)}`, facts: { results: confirmed.length, domains, urls: confirmed.map((r) => r.url), webResults: confirmed, possibleWebResults: possible } }
-      : noFindings("No results found", `${engine} found no results`);
+      ? { found: `Found: ${plural(confirmed.length, "result")}`, hit: false, source: "live", detail: `${engine}: ${list(domains)}`, facts: { results: confirmed.length, domains, urls: confirmed.map((r) => r.url), webResults: confirmed, possibleWebResults: possible, maybe } }
+      : noFindings("No results found", `${engine} found no results`, maybe.length ? { maybe } : undefined);
   },
   linkedin: async (ids, signal, once) => {
     const terms = ids.webTerms ?? ids.names;
@@ -376,7 +380,7 @@ const RUNNERS: Partial<Record<ScanTool, Runner>> = {
     const results = await searchTerms(terms, signal, once);
     const li = unique(results.flatMap((result) => result.results.map((item) => item.url))).filter((u) => /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\//i.test(u));
     const keep = ownLinkedin(li, [...ids.usernames, ...ids.github]);
-    if (li.length && !keep.length) return noFindings("No profile we can tie to you", "Several LinkedIn profiles share this name, so none is claimed");
+    if (li.length && !keep.length) return noFindings("No profile we can tie to you", "Several LinkedIn profiles share this name, so none is claimed", { maybe: li.slice(0, 3) });
     return keep.length
       ? { found: "Found: public profile", hit: false, source: "live", detail: `Search result: ${list(keep, 2)}`, facts: { profiles: ["LinkedIn"], urls: keep.slice(0, 3) } }
       : noFindings("Not in search results", "No LinkedIn profile in the results");

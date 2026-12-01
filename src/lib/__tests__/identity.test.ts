@@ -13,7 +13,7 @@ describe("public email identity", () => {
   it("needs a search result to name a handle before a name only address counts", () => {
     const page = { url: "https://somefirm.com/people/sam-field", text: "Sam Field, partner. sam.field@somefirm.com" };
     expect(pickPublicEmails([page], sam)).toEqual([]);
-    expect(pickPublicEmails([{ ...page, text: page.text + " Follow @sfbuilds" }], sam)).toEqual([{ email: "sam.field@somefirm.com", url: page.url }]);
+    expect(pickPublicEmails([{ ...page, text: page.text + " Follow @sfbuilds" }], sam)).toEqual([{ email: "sam.field@somefirm.com", url: page.url, own: false }]);
   });
   it("keeps the old behaviour for a bare name search", () => {
     expect(pickPublicEmails([{ url: "https://samfield.dev/", text: "hi@samfield.dev", weight: 3 }], { names: ["Sam Field"] })).toHaveLength(1);

@@ -13,7 +13,7 @@ import { Lucide } from "./icons";
 import { BRAND_BG, BrandIcon } from "./brand-icons";
 import { logoFor, SAMPLE } from "@/lib/source-logo";
 import type { GravatarPreview } from "@/lib/synthetic";
-import { foundFor, type FoundFact } from "@/lib/found-facts";
+import { firstStep, foundFor, topFact, type FoundFact } from "@/lib/found-facts";
 import type { CSSProperties } from "react";
 import type { SourceGroup } from "@/lib/report-sources";
 import "./report-markdown.css";
@@ -71,7 +71,7 @@ const components: Components = {
 };
 
 /* A source's logo: the service's own mark, a glyph for our pages, or the site's favicon through /api/icon. */
-function SourceLogo({ url }: { url: string }) {
+export function SourceLogo({ url }: { url: string }) {
   const l = logoFor(url);
   if ("brand" in l) return <span className="src-logo br" style={{ "--c": BRAND_BG[l.brand] } as CSSProperties} aria-hidden="true"><BrandIcon name={l.brand} /></span>;
   // eslint-disable-next-line @next/next/no-img-element -- a 16px logo, no optimisation needed
@@ -134,7 +134,6 @@ function FindingCard({ f, sources, sourceGroups, gravatar, found, upgraded = fal
       {found && <p className="fc-found" title={found.url === SAMPLE ? "Sample data: this person is made up" : undefined}><SourceLogo url={found.url} /><span>{found.text}</span></p>}
       {f.detail && <p className="fc-d">{f.detail}</p>}
       {gravatar && <GravatarCard g={gravatar} />}
-      {f.action && <p className="fc-a"><ArrowRight aria-hidden size={16} strokeWidth={2.25} /><span>{f.action}</span></p>}
       {refs.length > 0 && (
         <ul className="fc-src" aria-label="Sources">
           {refs.map((r, j) => <li key={`${r.url}-${j}`}><RefLink r={r} sourceGroups={sourceGroups} /></li>)}
@@ -163,6 +162,12 @@ export default function ReportMarkdown({ markdown, credit = false, sourceGroups 
     leadFacts.set(f, fact);
   }
   const foundOf = (f: Finding) => leadFacts.get(f) ?? null;
+  /* One step for the whole report, after the cards: written in code from the most serious finding, else the tip's own step
+     (pass two's, or the plain card's last sentence). No card carries a step of its own. */
+  const tipAction = laid.findings.find((f) => f.severity === "tip")?.action ?? findingsFor(markdown).findings.find((f) => f.severity === "tip")?.action;
+  /* A live report's step comes from the scan; a preset's hand written tip already holds its step. */
+  const first = !laid.findings.length ? null : (upgrades ? firstStep(topFact(found)) : null) ?? tipAction ?? null;
+  const lastCard = blocks.reduce((at, b, i) => (b.kind === "card" && !isFollowOn(blocks, i) ? i : at), -1);
   const isGravatar = (url = "") => /^https:\/\/([\w-]+\.)?gravatar\.com\//i.test(url);
   const cited = laid.findings.findIndex((f) => f.sourceIds.some((id) => isGravatar(laid.sources.find((x) => x.id === id)?.url)));
   /* The preview sits in the card that leads with the Gravatar fact, else the first card citing or naming Gravatar. */
@@ -181,6 +186,7 @@ export default function ReportMarkdown({ markdown, credit = false, sourceGroups 
         <div className="rm-group" key={i}>
           <FindingCard key={laid.by} upgraded={upgrades && laid.by === "model"} f={laid.findings[card]} sources={laid.sources} sourceGroups={sourceGroups} found={foundOf(laid.findings[card])} gravatar={card++ === gravatarAt ? gravatar : undefined} />
           {i === creditAt && <NebiusCredit />}
+          {i === lastCard && first && <p className="fc-a rm-first"><ArrowRight aria-hidden size={16} strokeWidth={2.25} /><span><b>Do this first:</b> {first}</span></p>}
         </div>
       ) : (
         <div className="rm-group" key={i}>

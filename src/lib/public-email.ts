@@ -1,7 +1,8 @@
 /* Public email finding, the pure part (no network, safe in the browser): pull addresses out of public page text,
    drop anything that is not a real, personal looking address, and keep only addresses that plausibly belong to the
    person searched, each with the public URL it was seen on. The search itself is in public-email-search.ts. */
-export type PublicEmail = { email: string; url: string };
+/* own: the page is theirs (their own site, their GitHub profile or one of their commits), not a third party's page. */
+export type PublicEmail = { email: string; url: string; own?: boolean };
 export type EmailPerson = { names: string[]; handles?: string[]; domains?: string[] };
 
 const EMAIL = /[a-z0-9](?:[a-z0-9._%+-]{0,62}[a-z0-9])?@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}/gi;
@@ -88,6 +89,15 @@ const mentionsHandle = (text: string, handles: readonly string[]) =>
    Pages on people search sites are skipped, and a name only tie on a search result needs the page to name a handle. */
 export function pickPublicEmails(pages: { url: string; text: string; weight?: number }[], person: EmailPerson, max = 3): PublicEmail[] {
   const seen = new Map<string, { url: string; best: number; n: number }>();
+  const domains = (person.domains ?? []).map((d) => d.toLowerCase()).filter(Boolean);
+  const handleKeys = (person.handles ?? []).map(squash).filter((h) => h.length >= 3);
+  /* Theirs: their own site, profile or commits; a page on one of their domains; or a profile page named after one of their handles (github.com/sfbuilds). */
+  const ownPage = (url: string, w: number) => {
+    if (w !== 2) return true;
+    const h = sourceHost(url);
+    if (domains.some((d) => h === d || h.endsWith("." + d))) return true;
+    try { return handleKeys.includes(squash(new URL(url).pathname.split("/").filter(Boolean)[0] ?? "")); } catch { return false; }
+  };
   for (const p of pages) {
     if (!/^https:\/\//i.test(p.url)) continue;
     const w = p.weight ?? 2;
@@ -104,7 +114,7 @@ export function pickPublicEmails(pages: { url: string; text: string; weight?: nu
       else { s.n++; if (w > s.best) { s.best = w; s.url = p.url; } }
     }
   }
-  return [...seen].sort((a, b) => b[1].best - a[1].best || b[1].n - a[1].n).slice(0, max).map(([email, s]) => ({ email, url: s.url }));
+  return [...seen].sort((a, b) => b[1].best - a[1].best || b[1].n - a[1].n).slice(0, max).map(([email, s]) => ({ email, url: s.url, own: ownPage(s.url, s.best) }));
 }
 
 export const sourceHost = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };

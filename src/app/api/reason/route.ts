@@ -5,6 +5,9 @@ import { buildLiveMarkdown, formatLive, type LiveRaw } from "@/lib/live-report";
    2. { findings } when pass two is back: its typed cards (findings.ts), or null. The page checks them again and keeps the plain cards if they fail.
    patterns: the deterministic picks (pattern-score.ts), which alone decide the pattern cards under the report.
    Empty markdown means the caller falls back to the rules report. */
+/* Pass one (up to 15s) and both tries of pass two (16s together) fit well inside this. */
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
   const raw = (await req.json().catch(() => null)) as LiveRaw | null;
   if (!raw || typeof raw !== "object" || process.env.SCAN_MODE !== "live") return Response.json({ markdown: "", patterns: [] });

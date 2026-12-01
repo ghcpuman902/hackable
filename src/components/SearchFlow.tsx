@@ -16,6 +16,7 @@ import { patternsFor, PROFILE_ID, type PatternId, type Profile, type ProfileId }
 import { fromSignals, pickPatterns, SELF_TRAITS, signalsFrom, withTraitSignals, type Classification, type Findings } from "@/lib/pattern-score";
 import ReportMarkdown from "./ReportMarkdown";
 import PatternCards from "./PatternCards";
+import MaybeYou from "./MaybeYou";
 import EmptyResult, { ScanFailed } from "./EmptyResult";
 import { safeAnyway, scanFailed } from "@/lib/scan-outcome";
 import { chipsFromSearch, historyMode, scanSearch } from "@/lib/scan-url";
@@ -25,7 +26,7 @@ import LandingBadge from "./LandingBadge";
 /* The one lesson shown when no check found a risk. */
 import { SubscribeCard } from "./SubscribeCard";
 import { DEMO_FINDINGS, DEMO_FOUND, PRESET_FINDINGS, PRESET_FOUND } from "@/lib/preset-findings";
-import { foundFacts } from "@/lib/found-facts";
+import { foundFacts, maybeYou } from "@/lib/found-facts";
 import { TavilyCredit } from "./Credits";
 import { Searching } from "./Searching";
 import { SourceRow } from "./SourceRow";
@@ -625,6 +626,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
     /* Says what was found and that no check turned up a risk, then one lesson at normal card size. */
     <EmptyResult key="empty" first={first} fan={fan} states={states} found={found} outputs={outputs} pivots={pivots} />,
     <ReportMarkdown key="safe" markdown={safeAnyway(outputs)} />,
+    <MaybeYou key="maybe" urls={maybeYou(outputs)} />,
     <TavilyCredit key="tav" />,
     <SubscribeCard key="sub" />,
   ] : live && !demo && mdNow !== "" ? [
@@ -633,6 +635,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
       ? <p key="writing" className="sum-writing" role="status">Reading what we found…</p>
       /* The tag line is built from the flags, as for presets, so Nemotron's own tags never decide it. */
       : <ReportMarkdown key="md" markdown={withTagLine(mdNow, tagsFor(liveProfile, flags))} findings={liveMd?.findings} upgrades found={foundFacts(outputs)} gravatar={outputs.social?.facts?.gravatar} credit sourceGroups={sourceGroupsFrom(outputs)} />,
+    mdNow ? <MaybeYou key="maybe" urls={maybeYou(outputs)} /> : null,
     mdNow ? <PatternCards key="pcards" ids={patterns} /> : null,
     <TavilyCredit key="tav" />,
     <SubscribeCard key="sub" />,

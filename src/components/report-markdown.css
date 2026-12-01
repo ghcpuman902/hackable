@@ -38,7 +38,7 @@
 .fc-tip { --fc: #22a052; }
 /* The severity glyph sits clipped in the bottom right corner, largely behind the text; faint enough that text over it stays easy to read.
    On wide cards the headline and detail stop short of it, so only the white action box and pills pass over it. */
-.fc-glyph { position: absolute; z-index: -1; right: -40px; bottom: -60px; width: 210px; height: 210px; color: color-mix(in srgb, var(--fc) 42%, #fff); transform: rotate(-12deg); pointer-events: none; }
+.fc-glyph { position: absolute; z-index: -1; right: -40px; bottom: -30px; width: 210px; height: 210px; color: color-mix(in srgb, var(--fc) 42%, #fff); transform: rotate(-12deg); pointer-events: none; }
 @media (min-width: 641px) {
   .fc-h, .fc-d { max-width: calc(100% - 132px); }
 }
@@ -53,7 +53,7 @@
 .fc-src a:hover, .fc-src .source-sheet-open:hover { color: var(--n900); }
 @media (max-width: 640px) {
   .fc { padding: 20px; }
-  .fc-glyph { width: 160px; height: 160px; right: -34px; bottom: -48px; }
+  .fc-glyph { width: 160px; height: 160px; right: -34px; bottom: -24px; }
 }
 /* Source logos, inside every source pill and reference link. */
 .src-logo { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; object-fit: contain; vertical-align: -3px; margin-right: 5px; }
@@ -86,3 +86,7 @@
 /* What we found: the card's evidence, straight under the headline, before what it means. */
 .fc-found { display: flex; align-items: flex-start; gap: 8px; margin: 0; font: 600 15px/1.45 var(--font); color: var(--n900); }
 .fc-found .src-logo { margin: 3px 0 0; }
+
+/* The report's one step, after the cards: the action box of the cards, on its own, in the tip's green. */
+.rm-first { --fc: #22a052; margin: 4px 0 0; align-self: stretch; padding: 14px 18px; border-radius: 18px; background: var(--card-bg); box-shadow: none; }
+.rm-first b { font-weight: 700; }

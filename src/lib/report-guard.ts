@@ -1,9 +1,28 @@
+import { TOPIC_WORDS, tipFor, type FoundFact } from "./found-facts";
+
 /* Code checks on pass one's markdown, before the source links go on: a card may only warn about what the scan found.
    The model reached for breach and password warnings when the results had none, and wrote advice lines between cards. */
 
 /* leaks: a breach, leak or stealer log check found something. siteEmail: an address is listed on their own website
    (not GitHub). commitEmail: an address in their public GitHub commits or profile. */
-export type GuardFacts = { leaks: boolean; siteEmail?: boolean; commitEmail?: string | null };
+/* top: the most serious finding (found-facts.ts topFact); the TIP must be about it. otherSites: hosts of pages that list
+   their email but are not theirs, which no card may name. */
+export type GuardFacts = { leaks: boolean; siteEmail?: boolean; commitEmail?: string | null; top?: FoundFact | null; otherSites?: string[] };
+
+
+/* "tanyathehuman.com", "tanyathehuman.com/about", "TanyaTheHuman's site" all become "a public web page". */
+function withoutSites(text: string, hosts: readonly string[]): string {
+  let out = text;
+  for (const h of hosts) {
+    const label = h.split(".")[0];
+    if (label.length < 4) continue;
+    const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out
+      .replace(new RegExp(`(?<![@\\w.-])(?:https?:\\/\\/)?(?:www\\.)?${esc(h)}(?:\\/[^\\s,;)]*)?`, "gi"), "a public web page")
+      .replace(new RegExp(`(?<![@\\w.-])[\\w-]*${esc(label)}[\\w-]*(?![\\w@-]|\\.\\w)(?:['’]s)?(?:\\s+(?:site|website|page|blog))?`, "gi"), "a public web page");
+  }
+  return out.replace(/\b(on|at|from)\s+(?:the\s+)?a public web page/gi, "$1 a public web page");
+}
 
 type Block = { text: string; card?: string; lead: boolean };
 
@@ -33,7 +52,13 @@ export function guardReport(md: string, facts: GuardFacts): string {
   const first = groups.findIndex((g) => g.card);
   const keep = groups.filter((g, i) => {
     if (!g.card) return first < 0 || i < first || /^\[\^[^\]]+\]:/.test(g.texts[0]);
+    /* Card text only: the footnote definitions keep their real link. */
+    if (g.card && facts.otherSites?.length) g.texts = g.texts.map((t) => withoutSites(t, facts.otherSites!));
     if (g.card === "TIP") {
+      /* The tip comes from the most serious finding: a tip about something lesser is replaced by one written from it. */
+      const words = facts.top ? TOPIC_WORDS[facts.top.topic] : undefined;
+      const fit = facts.top ? tipFor(facts.top) : null;
+      if (words && fit && !words.test(g.texts.join(" "))) { g.texts = [fit]; return true; }
       /* "Swap it for a contact form" needs an address on their own site. When the address is only in their commits,
          the fitting step is GitHub's private email setting, written here from the found address. */
       if (/contact form/i.test(g.texts.join(" ")) && !facts.siteEmail && facts.commitEmail) {

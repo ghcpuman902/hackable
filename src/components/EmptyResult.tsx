@@ -1,6 +1,8 @@
 import { Check, Minus, ShieldCheck, TriangleAlert } from "lucide-react";
 import type { Pivot } from "@/lib/pivots";
 import { checkStatus, clearClauses } from "@/lib/scan-outcome";
+import { clearFacts } from "@/lib/found-facts";
+import { SourceLogo } from "./ReportMarkdown";
 import type { FanCard, ScanResult, ScanTool } from "@/lib/synthetic";
 import type { CardState } from "./Fan";
 import "./empty-result.css";
@@ -13,7 +15,7 @@ const SOURCE: Partial<Record<ScanTool, string>> = {
 
 const FOUND_AS: Partial<Record<ScanTool, string>> = { github: "GitHub", linkedin: "LinkedIn", social: "public profile", forum: "Hacker News profile" };
 
-const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+const list = (xs: string[], and = "and") => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${and} ${xs[xs.length - 1]}`);
 
 /* The scan stopped, or no source answered: never shown as an all clear. */
 export function ScanFailed({ onRetry, connection = false }: { onRetry: () => void; connection?: boolean }) {
@@ -45,8 +47,17 @@ export default function EmptyResult({ first, fan, states, found, outputs, pivots
   const froms = [...new Set([...seen.map((c) => FOUND_AS[c.tool] ?? c.title), ...pivots.map((p) => p.from)])];
   const values = [...new Set([...seen.map((c) => FOUND_AS[c.tool] ?? c.title), ...pivots.map((p) => p.value)])].slice(0, 6);
   /* Only claim what a source really answered: a skipped or unreachable check says nothing either way. */
-  const none = list(clearClauses(outputs));
+  const none = list(clearClauses(outputs), "or");
   const down = fan.filter((c) => checkStatus(outputs[c.tool]) === "down").map((c) => SOURCE[c.tool] ?? c.title);
+  /* What the scan did find, from the results themselves: the profiles with their pages, and real counts. */
+  const cf = clearFacts(outputs);
+  const counted = [
+    ...(cf.clean.length ? [`${cf.clean.length} of 3 breach and stealer log sources came back clean: ${list(cf.clean)}.`] : []),
+    ...(cf.unchecked.length ? [`${list(cf.unchecked)} had nothing to look up, so ${cf.unchecked.length === 1 ? "it says" : "they say"} nothing either way.`] : []),
+    ...(cf.pages ? [`Web search tied ${cf.pages} page${cf.pages === 1 ? "" : "s"} to you.`] : []),
+  ];
+  const linked = new Set(cf.profiles.map((p) => p.label));
+  for (const p of cf.profiles) if (!froms.some((f) => f.startsWith(p.label) || (p.label === "Keybase" && f === "public profile"))) froms.push(p.label);
   const line = (froms.length ? `We found your ${list(froms)}, but no ${none}.` : `We found nothing public tied to you, and no ${none}.`)
     + (down.length ? ` ${list(down)} did not answer, so there may be more.` : "");
   return (
@@ -56,7 +67,11 @@ export default function EmptyResult({ first, fan, states, found, outputs, pivots
         <div className="er-body">
           <h2>{first ? `${first}, nothing` : "Nothing"} risky turned up.</h2>
           <p>{line}</p>
-          {values.length > 0 && <ul className="er-chips">{values.map((v) => <li key={v}>{v}</li>)}</ul>}
+          {counted.length > 0 && <p className="er-count">{counted.join(" ")}</p>}
+          {(cf.profiles.length > 0 || values.length > 0) && <ul className="er-chips">
+            {cf.profiles.map((p) => <li key={p.url}><a href={p.url} target="_blank" rel="noopener noreferrer"><SourceLogo url={p.url} />{p.label}</a></li>)}
+            {values.filter((v) => !linked.has(v) && !(v === "Hacker News profile" && linked.has("Hacker News")) && !(v === "public profile" && linked.has("Keybase"))).map((v) => <li key={v}>{v}</li>)}
+          </ul>}
         </div>
       </section>
       <ul className="er-checks">

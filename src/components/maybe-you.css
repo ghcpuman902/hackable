@@ -1,0 +1,6 @@
+/* Low key: muted text and the cards' source pills, no card of its own. */
+.my { display: flex; flex-direction: column; gap: 8px; }
+.my-q { margin: 0; font: 500 15px/1.5 var(--font); color: var(--n500); text-wrap: pretty; }
+.my-q b { font-weight: 700; color: var(--n900); }
+.my-list { margin: 0; }
+.my-list a { box-shadow: 0 0 0 1px var(--n200); }

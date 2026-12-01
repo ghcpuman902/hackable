@@ -26,6 +26,14 @@ export function verifyWebResult(result: WebResult, identifiers: WebIdentifiers):
   return hasName && otherIdentifier ? { ...result, status: "possible" } : null;
 }
 
+/* A result that names the person and nothing else we were given: maybe them, maybe a namesake. Never a finding;
+   the page only offers it as "Is this you?". */
+export function nameOnly(result: WebResult, identifiers: WebIdentifiers): boolean {
+  const text = textFor(result);
+  if (isInterstitial(text) || verifyWebResult(result, identifiers)) return false;
+  return (identifiers.names ?? []).some((name) => name.trim().length >= 3 && new RegExp(`(?<![\\w-])${escaped(name.trim())}(?![\\w-])`, "i").test(text));
+}
+
 export async function verifyWebResults(results: readonly WebResult[], identifiers: WebIdentifiers, readPage?: (url: string) => Promise<string | null>): Promise<VerifiedWebResult[]> {
   const initial = results.map((result) => verifyWebResult(result, identifiers));
   if (!readPage) return initial.filter((result): result is VerifiedWebResult => !!result);
