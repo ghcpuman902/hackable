@@ -78,6 +78,8 @@ export const SOURCES_A: CatalogueSource[] = [
   { id: "microsoft-clickfix-2025", title: "Think before you Click(Fix): Analyzing the ClickFix social engineering technique", outlet: "Microsoft Threat Intelligence", url: "https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/", date: "2025-08-21" },
   { id: "register-clickfix-2025", title: "Fake CAPTCHA tests trick users into running malware", outlet: "The Register", url: "https://www.theregister.com/2025/08/22/clickfix_report/", date: "2025-08-22" },
   { id: "bleeping-clickfix-booking-2025", title: "ClickFix attack delivers infostealers, RATs in fake Booking.com emails", outlet: "BleepingComputer", url: "https://www.bleepingcomputer.com/news/security/clickfix-attack-delivers-infostealers-rats-in-fake-bookingcom-emails/", date: "2025-03-13" },
+  { id: "thn-hf-github-game-cheats-2026", title: "Hackers Flood Hugging Face and GitHub With 5,000+ Fake Game Cheat Malware Lures", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html", date: "2026-12-01" },
+  { id: "jfrog-hf-spaces-game-cheats-2026", title: "Game Cheats, Real Theft: Malware Lures Across 3,500+ Hugging Face Spaces", outlet: "JFrog Security Research", url: "https://research.jfrog.com/post/hf-spaces-market-cheats-but-serves-malware/", date: "2026-12-01" },
 ];
 
 export const PART_A: PatternMeta[] = [
@@ -295,10 +297,11 @@ export const PART_A: PatternMeta[] = [
       { signal: "email-exposed", weight: 1 },
       { signal: "breach-any", weight: 1 },
     ],
-    prevalence: { level: "very common", trend: "rising", asOf: "2025-08-22", sourceIds: ["microsoft-clickfix-2025", "register-clickfix-2025", "bleeping-clickfix-booking-2025", "microsoft-lumma-2025"] },
+    prevalence: { level: "very common", trend: "rising", asOf: "2026-12-01", sourceIds: ["microsoft-clickfix-2025", "register-clickfix-2025", "bleeping-clickfix-booking-2025", "microsoft-lumma-2025", "thn-hf-github-game-cheats-2026", "jfrog-hf-spaces-game-cheats-2026"] },
     cases: [
       { title: "Fake Booking.com emails lead hotel staff to a fake CAPTCHA that installs infostealers", date: "2025-03-13", outlet: "BleepingComputer", url: "https://www.bleepingcomputer.com/news/security/clickfix-attack-delivers-infostealers-rats-in-fake-bookingcom-emails/" },
       { title: "Microsoft sees ClickFix campaigns hit thousands of devices every day", date: "2025-08-21", outlet: "Microsoft Threat Intelligence", url: "https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/" },
+      { title: "More than 5,000 fake game cheat pages on Hugging Face and GitHub use ClickFix to steal passwords", date: "2026-12-01", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html" },
     ],
     channels: ["email", "malicious ads", "hacked websites"],
     unfolds: [

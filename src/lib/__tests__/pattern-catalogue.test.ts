@@ -46,6 +46,14 @@ describe("merged pattern catalogue", () => {
     }
   });
 
+  it("records the Dec 2026 Hugging Face and GitHub game cheat ClickFix campaign", () => {
+    const p = PATTERN_CATALOGUE.find((x) => x.id === "clickfix-fake-captcha")!;
+    expect(p.cases.some((c) => c.url === "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html")).toBe(true);
+    expect(p.prevalence.sourceIds).toContain("thn-hf-github-game-cheats-2026");
+    expect(p.prevalence.sourceIds).toContain("jfrog-hf-spaces-game-cheats-2026");
+    expect(p.prevalence.asOf).toBe("2026-12-01");
+  });
+
   it("a new pattern has at least two working sources and is on /patterns", () => {
     for (const p of PATTERN_CATALOGUE.filter((x) => x.isNew)) {
       expect(p.prevalence.sourceIds.length).toBeGreaterThanOrEqual(2);

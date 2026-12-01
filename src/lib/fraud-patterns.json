@@ -659,7 +659,8 @@
       "sources": [
         "https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/",
         "https://www.theregister.com/2025/08/22/clickfix_report/",
-        "https://www.bleepingcomputer.com/news/security/clickfix-attack-delivers-infostealers-rats-in-fake-bookingcom-emails/"
+        "https://www.bleepingcomputer.com/news/security/clickfix-attack-delivers-infostealers-rats-in-fake-bookingcom-emails/",
+        "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html"
       ],
       "status": "new"
     }
