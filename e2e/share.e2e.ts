@@ -18,7 +18,7 @@ const saved = {
 
 test("a share link opens its saved report straight away, with no new scan", async ({ page }) => {
   await stubLiveCalls(page);
-  await page.route(`**/api/report?id=${ID}`, (r) => r.fulfill({ json: saved }));
+  await page.route(`**/api/report?id=${ID}`, (r) => r.fulfill({ json: { report: saved } }));
   let scans = 0;
   page.on("request", (req) => { if (req.url().endsWith("/api/scan")) scans++; });
   const res = await page.goto(`/r/${ID}`);

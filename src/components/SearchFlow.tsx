@@ -510,8 +510,8 @@ function SearchFlowInner({ live }: { live: boolean }) {
       reset();
       setOpening("loading");
       fetch(`/api/report?id=${shared}`, { cache: "no-store" })
-        .then((r) => (r.ok ? (r.json() as Promise<ReportView>) : null))
-        .then((rec) => { if (location.pathname.match(SHARE_PATH)?.[1] !== shared) return; if (rec) showSaved(rec); else setOpening("gone"); })
+        .then((r) => (r.ok ? (r.json() as Promise<{ report: ReportView | null }>) : null))
+        .then((j) => { const rec = j?.report; if (location.pathname.match(SHARE_PATH)?.[1] !== shared) return; if (rec) showSaved(rec); else setOpening("gone"); })
         .catch(() => setOpening("gone"));
       return true;
     }
@@ -525,9 +525,9 @@ function SearchFlowInner({ live }: { live: boolean }) {
     const asked = location.search;
     setOpening("loading");
     fetch("/api/report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lookup: text }), signal: AbortSignal.timeout(LOOKUP_MS) })
-      .then((r) => (r.ok ? (r.json() as Promise<ReportView>) : null))
+      .then((r) => (r.ok ? (r.json() as Promise<{ report: ReportView | null }>) : null))
       .catch(() => null)
-      .then((rec) => { if (location.search !== asked) return; if (rec) showSaved(rec); else scan(list); });
+      .then((j) => { const rec = j?.report; if (location.search !== asked) return; if (rec) showSaved(rec); else scan(list); });
     return true;
   }, [add, scan, reset, live, showSaved]);
 
