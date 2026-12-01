@@ -1,3 +1,4 @@
+import type { MaybePage } from "./maybe-groups";
 /* Synthetic data only. No network calls. */
 import type { Brand } from "@/components/brand-icons";
 import type { PatternId } from "./patterns";
@@ -18,8 +19,8 @@ export type Facts = {
   /* Emails publicly listed for the person, each with the page it is on (the second search). */
   publicEmails?: { email: string; url: string; own?: boolean }[];
   /* Results that match the name alone, with no handle or email: maybe a namesake. Shown only as "Is this you?" links,
-     never used in a card and never sent to a model. */
-  maybe?: string[];
+     never used in a card and never sent to a model. Each keeps only public headline facts (maybe-groups.ts). */
+  maybe?: MaybePage[];
   /* The exact lookups a check made, as links a person can open to see the same answer (a Hudson Rock search for that
      email, the Have I Been Pwned page for it, and so on). */
   lookups?: { label: string; url: string }[];

@@ -21,6 +21,7 @@ import path from "node:path";
 import { z } from "zod";
 import { detect, tokenize } from "./chips";
 import { pivotValue, type Pivot } from "./pivots";
+import { maybePage } from "./maybe-groups";
 import { nameOnly, verifyWebResults, type WebResult } from "./verify-web";
 import type { GravatarPreview, Facts, ScanResult, ScanTool } from "./synthetic";
 
@@ -362,7 +363,7 @@ const RUNNERS: Partial<Record<ScanTool, Runner>> = {
     /* Name only results are kept as links for "Is this you?", without their titles or text. */
     const ids4 = { emails: ids.emails, handles: [...new Set([...ids.usernames, ...ids.github, ...localHandles])], names: ids.names };
     const known = new Set(compact.map((r) => r.url));
-    const maybe = raw.filter((r) => !known.has(r.url) && nameOnly(r, ids4)).map((r) => r.url).filter((u) => /^https:\/\//.test(u)).slice(0, 4);
+    const maybe = raw.filter((r) => !known.has(r.url) && /^https:\/\//.test(r.url) && nameOnly(r, ids4)).slice(0, 8).map((r) => maybePage(r, ids.names));
     const domains = [...new Set(confirmed.map((r) => { try { return new URL(r.url).hostname.replace(/^www\./, ""); } catch { return ""; } }).filter(Boolean))];
     const listed = ids.publicEmails ?? [];
     if (listed.length) {
@@ -379,8 +380,9 @@ const RUNNERS: Partial<Record<ScanTool, Runner>> = {
     if (!terms.length) return skipped("No identifier in the query", "Nothing to search");
     const results = await searchTerms(terms, signal, once);
     const li = unique(results.flatMap((result) => result.results.map((item) => item.url))).filter((u) => /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\//i.test(u));
+    const liItems = results.flatMap((result) => result.results).filter((item, i, all) => li.includes(item.url) && all.findIndex((o) => o.url === item.url) === i);
     const keep = ownLinkedin(li, [...ids.usernames, ...ids.github]);
-    if (li.length && !keep.length) return noFindings("No profile we can tie to you", "Several LinkedIn profiles share this name, so none is claimed", { maybe: li.slice(0, 3) });
+    if (li.length && !keep.length) return noFindings("No profile we can tie to you", "Several LinkedIn profiles share this name, so none is claimed", { maybe: liItems.slice(0, 4).map((item) => maybePage(item, ids.names)) });
     return keep.length
       ? { found: "Found: public profile", hit: false, source: "live", detail: `Search result: ${list(keep, 2)}`, facts: { profiles: ["LinkedIn"], urls: keep.slice(0, 3) } }
       : noFindings("Not in search results", "No LinkedIn profile in the results");

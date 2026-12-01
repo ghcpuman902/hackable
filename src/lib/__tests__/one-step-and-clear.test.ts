@@ -70,7 +70,7 @@ describe("an all clear says what the scan found", () => {
     hudsonRock: { found: "", hit: false, source: "live" },
     hibpTest: { found: "", hit: false, source: "skipped" },
     leakCheck: { found: "", hit: false, source: "skipped" },
-    web: { found: "", hit: false, source: "live", facts: { results: 2, urls: ["https://x.com/sfbuilds"], maybe: ["https://linkedin.com/in/sam-field-123"] } },
+    web: { found: "", hit: false, source: "live", facts: { results: 2, urls: ["https://x.com/sfbuilds"], maybe: [{ url: "https://linkedin.com/in/sam-field-123" }] } },
   } as unknown as Findings;
   it("lists the profiles with their pages and real counts", () => {
     expect(clearFacts(findings)).toEqual({
@@ -82,7 +82,7 @@ describe("an all clear says what the scan found", () => {
     expect(clearFacts({ web: { found: "", hit: false, source: "live", facts: { urls: ["https://x.com/sfbuilds/status/123?lang=en"] } } } as Findings).profiles).toEqual([{ label: "X", url: "https://x.com/sfbuilds" }]);
   });
   it("offers name only results as links, and never to the model", () => {
-    expect(maybeYou(findings)).toEqual(["https://linkedin.com/in/sam-field-123"]);
+    expect(maybeYou(findings)).toEqual([{ label: "Nothing on this page says who it is: 1 page", urls: ["https://linkedin.com/in/sam-field-123"] }]);
     expect(JSON.stringify(withoutMaybes(findings))).not.toContain("sam-field-123");
   });
 });
@@ -135,7 +135,7 @@ describe("whose page an address is on", () => {
     expect(pickPublicEmails([{ url: "https://otherblog.example/post", text: "sfbuilds@proton.me" }], sam)[0].own).toBe(false);
   });
   it("never offers a people search page as Is this you?", () => {
-    expect(maybeYou({ web: { found: "", hit: false, source: "live", facts: { maybe: ["https://rocketreach.co/sam-field", "https://firm.example/sam"] } } } as Findings)).toEqual(["https://firm.example/sam"]);
+    expect(maybeYou({ web: { found: "", hit: false, source: "live", facts: { maybe: [{ url: "https://rocketreach.co/sam-field" }, { url: "https://firm.example/sam" }] } } } as Findings).flatMap((g) => g.urls)).toEqual(["https://firm.example/sam"]);
   });
 });
 

@@ -5,6 +5,7 @@ import type { Findings } from "./pattern-score";
 import { sameUrl } from "./report-refs";
 import { topicsOf, type Topic } from "./report-sources";
 import { BROKER } from "./public-email";
+import { groupMaybes, isPlatform, type MaybeGroup } from "./maybe-groups";
 
 /* keys: the exact strings (an email, a site, a breach name) a card's own words would use for this fact.
    label: the link's name when url is the page or lookup that shows it; without one, url only picks the logo. */
@@ -188,9 +189,16 @@ export function clearFacts(findings: Findings): ClearFacts {
   return { profiles, clean, unchecked, pages: findings.web?.source === "live" ? findings.web.facts?.results ?? 0 : 0 };
 }
 
-/* "Is this you?": pages that match the name alone. Links only, at most four; never a finding. */
-export function maybeYou(findings: Findings): string[] {
-  /* People search pages list everyone with a name, so they are never offered. */
-  const urls = [...(findings.web?.facts?.maybe ?? []), ...(findings.linkedin?.facts?.maybe ?? [])].filter((u) => isHttps(u) && !BROKER.test(host(u)));
-  return [...new Set(urls)].slice(0, 4);
+/* "Is this you?": pages that match the name alone, grouped into likely people (maybe-groups.ts). People search pages
+   are never offered, and pages on the person's own sites (hosts the scan ties to them, or named after one of their
+   repos) leave the list altogether. Links and public headline facts only; never a finding. */
+export function maybeYou(findings: Findings): MaybeGroup[] {
+  const pages = [...(findings.web?.facts?.maybe ?? []), ...(findings.linkedin?.facts?.maybe ?? [])].filter((p) => isHttps(p.url) && !BROKER.test(host(p.url)));
+  const theirs = [
+    ...(findings.web?.facts?.publicEmails ?? []).filter((p) => p.own !== false).map((p) => p.url),
+    ...(findings.web?.facts?.webResults ?? []).map((r) => r.url),
+    ...(findings.github?.facts?.urls ?? []),
+    ...(findings.social?.facts?.gravatar?.accounts ?? []).map((a) => a.url ?? ""),
+  ].map(host).filter((h) => h && !isPlatform(h));
+  return groupMaybes(pages, { hosts: [...new Set(theirs)], repos: findings.github?.facts?.repos ?? [] });
 }
