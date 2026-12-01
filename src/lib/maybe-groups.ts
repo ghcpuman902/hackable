@@ -4,9 +4,9 @@
    the sites it links to), never the page text, an email or a phone number. None of it ever reaches a card or a model. */
 
 /* One name only result as the page may hold it: its address and a few public facts read from its title and snippet. */
-export type MaybePage = { url: string; handle?: string; role?: string; org?: string; place?: string; died?: string; links?: string[] };
-/* One likely person: a label built only from those facts, and their pages. */
-export type MaybeGroup = { label: string; urls: string[] };
+export type MaybePage = { url: string; title?: string; handle?: string; role?: string; org?: string; place?: string; died?: string; links?: string[] };
+/* One likely person: a label built only from those facts, and their pages with each page's cleaned title (or its host). */
+export type MaybeGroup = { label: string; urls: string[]; titles: string[] };
 
 const squash = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
 const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; } };
@@ -41,6 +41,36 @@ export function linksIn(text: string, self = ""): string[] {
     .filter((x) => !/^\d|\.(png|jpe?g|gif|svg|md|js|ts|html?)$/i.test(x))
     .map((x) => hostOf(/^https?:/i.test(x) ? x : `https://${x}`));
   return [...new Set(hosts.filter((h) => h && h.includes(".") && h !== self))].slice(0, 6);
+}
+
+const SITE_WORDS = /^(linkedin|wikipedia|x|twitter|instagram|facebook|youtube|github|medium|substack|tiktok|threads|reddit|grokipedia|britannica|encyclopedia\.com|encyclopedia britannica|imdb|crunchbase)$/i;
+/* A search result's title made fit for a pill: no email, phone number or address in it, no trailing site name (the
+   icon already shows the site), and the title's own separators shown as a middle dot rather than a dash.
+   Empty when the title is only the host or nothing is left. */
+export function cleanTitle(raw: string | undefined, url: string): string {
+  const host = hostOf(url);
+  let t = (raw ?? "")
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "")
+    .replace(/\bhttps?:\/\/\S+/gi, "")
+    .replace(/\b(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,24}\b(?:\/\S*)?/gi, (m) => (SITE_WORDS.test(m) ? m : ""))
+    .replace(/\+?\d[\d\s().-]{7,}\d/g, "")
+    .replace(/\s+/g, " ").trim();
+  /* A part left with only joining words once an email or number is gone ("Contact or") says nothing, so it goes. */
+  const parts = t.split(/\s+[-–—|·•/]\s+|\s*\|\s*|\s+[–—]\s*/)
+    .map((p) => p.replace(/^[\s,.;:–—-]+|[\s,.;:–—-]+$/g, "").replace(/(?:\s+(?:or|and|at|on|via|to|for|by))+$/i, "").trim())
+    .filter((p) => p && !/^(?:contact|email|call|phone|tel|or|and|at|on|via|to|for|by)(?:\s+(?:contact|email|call|phone|tel|or|and|at|on|via|to|for|by|me|us))*$/i.test(p));
+  const label = squash(host.split(".").slice(0, -1).join(""));
+  const isSite = (p: string) => SITE_WORDS.test(p) || (squash(p).length >= 3 && (label.includes(squash(p)) || (label.length >= 5 && squash(p).includes(label))));
+  while (parts.length > 1 && isSite(parts[parts.length - 1])) parts.pop();
+  while (parts.length > 1 && isSite(parts[0])) parts.shift();
+  t = parts.join(" · ");
+  return t && squash(t) !== squash(host) && !(parts.length === 1 && isSite(parts[0]) && SITE_WORDS.test(parts[0])) ? t : "";
+}
+/* A pill's text: the title cut to about 40 characters at a word, with an ellipsis. */
+export function pillText(title: string, max = 40): string {
+  if (title.length <= max) return title;
+  const cut = title.slice(0, max + 1).replace(/\s+\S*$/, "").replace(/[\s·,;:]+$/, "");
+  return (cut.length >= max / 2 ? cut : title.slice(0, max).trim()) + "…";
 }
 
 /* What a result's title and snippet say about who it is: role, organisation and place, the sites it names, and a year of
@@ -95,8 +125,10 @@ export function maybePage(r: { url: string; title?: string; content?: string }, 
   const raw = handleOf(r.url);
   const core = raw ? squash(raw.replace(/-[0-9a-z]{5,}$/i, "").replace(/\d+$/, "")) : "";
   const handle = raw && core.length >= 4 && !nameKeys.includes(core) ? raw : undefined;
+  const clean = cleanTitle(r.title, r.url);
   return {
     url: r.url,
+    ...(clean ? { title: clean } : {}),
     ...(handle ? { handle } : {}),
     ...(role ? { role: short(tidyPart(role)) } : {}),
     ...(org && squash(org) !== squash(role ?? "") ? { org: short(tidyPart(org)) } : {}),
@@ -136,6 +168,9 @@ export const shortRole = (role: string) => role.split(/,|\s+(?:of|for|and|at|in|
 /* Groups the pages into likely people. Two pages are one person when they share a handle that is more than the name run
    together, sit on the same small site, one links to the other's site or handle, or both name the same organisation.
    A place alone never joins two pages: many namesakes live in London. Biggest group first. */
+/* A page's title as kept by the server, cleaned again (an older saved report may hold a raw one), or its host. */
+const titleOf = (p: MaybePage) => cleanTitle(p.title, p.url) || hostOf(p.url);
+
 export function groupMaybes(pages: readonly MaybePage[], own: Own = { hosts: [], repos: [] }): MaybeGroup[] {
   const seen = new Set<string>();
   const list = pages.filter((p) => /^https:\/\//.test(p.url) && !isOwn(p.url, own) && !seen.has(p.url) && seen.add(p.url));
@@ -174,8 +209,8 @@ export function groupMaybes(pages: readonly MaybePage[], own: Own = { hosts: [],
     const who = (SHORT_LABELS ? (role ? shortRole(role) : undefined) : role && org ? `${role} at ${org}` : role ?? org) ?? (died ? `Died ${died}` : undefined);
     const sites = [...new Set(ps.map((p) => siteLabel(p.url)))].filter((s) => s !== "Web page");
     const base = who ? [who, place].filter(Boolean).join(", ") : place ? `Someone in ${place}` : sites.length ? andList(sites) : "Linked pages";
-    return { label: `${base.charAt(0).toUpperCase()}${base.slice(1)}: ${ps.length} page${ps.length === 1 ? "" : "s"}`, urls: ps.map((p) => p.url) };
+    return { label: `${base.charAt(0).toUpperCase()}${base.slice(1)}: ${ps.length} page${ps.length === 1 ? "" : "s"}`, urls: ps.map((p) => p.url), titles: ps.map(titleOf) };
   });
-  if (loose.length) rows.push({ label: people.length ? `Other pages: ${loose.length} page${loose.length === 1 ? "" : "s"}` : `Nothing on ${loose.length === 1 ? "this page" : "these pages"} says who it is: ${loose.length} page${loose.length === 1 ? "" : "s"}`, urls: loose.map((p) => p.url) });
+  if (loose.length) rows.push({ label: people.length ? `Other pages: ${loose.length} page${loose.length === 1 ? "" : "s"}` : `Nothing on ${loose.length === 1 ? "this page" : "these pages"} says who it is: ${loose.length} page${loose.length === 1 ? "" : "s"}`, urls: loose.map((p) => p.url), titles: loose.map(titleOf) });
   return rows;
 }

@@ -59,7 +59,7 @@ describe("grouping pages into likely people", () => {
   });
   it("labels only from the pages' own facts, and puts pages with nothing to go on in one last row", () => {
     const groups = groupMaybes([designer1, page("https://blog.example/post-1", "A post"), page("https://news.example/story", "Story")]);
-    expect(groups.at(-1)).toEqual({ label: "Other pages: 2 pages", urls: ["https://blog.example/post-1", "https://news.example/story"] });
+    expect(groups.at(-1)).toMatchObject({ label: "Other pages: 2 pages", urls: ["https://blog.example/post-1", "https://news.example/story"] });
     expect(groups.map((g) => g.label).join(" ")).not.toMatch(/blog\.example|news\.example/);
   });
 });
@@ -83,7 +83,7 @@ describe("the person's own sites", () => {
         maybe: [{ url: "https://samfield.example/blog" }, { url: "https://fieldnotes.example/" }, { url: "https://acme.example/team/sam", role: "Designer", org: "Acme" }] } },
       github: { found: "", hit: true, source: "live", facts: { repos: ["sfbuilds/fieldnotes"] } },
     } as Findings;
-    expect(maybeYou(findings)).toEqual([{ label: SHORT_LABELS ? "Designer: 1 page" : "Designer at Acme: 1 page", urls: ["https://acme.example/team/sam"] }]);
+    expect(maybeYou(findings)).toMatchObject([{ label: SHORT_LABELS ? "Designer: 1 page" : "Designer at Acme: 1 page", urls: ["https://acme.example/team/sam"] }]);
   });
 });
 
@@ -103,7 +103,7 @@ describe("snippet shapes seen in search results", () => {
     const b = page("https://quotes.example/sam-field", "Sam Field quotes", "Sam Field died on 2 May 1919.");
     const c = page("https://news.example/sam-field-today", "Sam Field", "Sam Field opened a cafe.");
     const groups = groupMaybes([a, c, b]);
-    expect(groups[0]).toEqual({ label: "Died 1919: 2 pages", urls: [a.url, b.url] });
+    expect(groups[0]).toMatchObject({ label: "Died 1919: 2 pages", urls: [a.url, b.url] });
   });
   it("puts a links page together with the site its address names", () => {
     const a = page("https://fieldnotesbook.example/", "Field Notes");
@@ -131,5 +131,35 @@ describe("snippet shapes seen in search results", () => {
     const p = page("https://paper.example/sport/sam-field", "Ex-Leeds United man Sam Field becomes head of year at local school");
     expect(p.place).toBeUndefined();
     expect(p.role).toBeUndefined();
+  });
+});
+
+describe("page titles on the pills", () => {
+  it("drop the site's own name, which the icon already shows", async () => {
+    const { cleanTitle } = await import("../maybe-groups");
+    expect(cleanTitle("Sam Field - Product Designer at Acme - London | LinkedIn", "https://uk.linkedin.com/in/sam-field-1")).toBe("Sam Field · Product Designer at Acme · London");
+    expect(cleanTitle("Sam Field - Wikipedia", "https://en.wikipedia.org/wiki/Sam_Field")).toBe("Sam Field");
+    expect(cleanTitle("Sam Field (@sfbuilds) / X", "https://x.com/sfbuilds")).toBe("Sam Field (@sfbuilds)");
+    expect(cleanTitle("Sam Field | Harbour Homes", "https://www.harbourhomes.example/team/sam")).toBe("Sam Field");
+  });
+  it("never keep an email, a phone number or a web address", async () => {
+    const { cleanTitle } = await import("../maybe-groups");
+    const t = cleanTitle("Contact sam@field.example or 07700 900123 - Field Plumbing, see https://x.example/a and samfield.example/about", "https://fieldplumbing.example/c");
+    expect(t).not.toMatch(/@|07700|https?:|\.example/);
+  });
+  it("fall back to the host when the title is empty or only the host", () => {
+    const groups = groupMaybes([{ url: "https://blog.example/a" }, { url: "https://acme.example/", title: "acme.example" }]);
+    expect(groups.flatMap((g) => g.titles)).toEqual(["blog.example", "acme.example"]);
+  });
+  it("cut long titles at a word with an ellipsis", async () => {
+    const { pillText } = await import("../maybe-groups");
+    const p = pillText("Museum Staff Spotlight: Sam Field, Zoologist, Natural Heritage Programme");
+    expect(p.endsWith("…")).toBe(true);
+    expect(p.length).toBeLessThanOrEqual(41);
+    expect(pillText("Sam Field")).toBe("Sam Field");
+  });
+  it("are kept with each page by the server", () => {
+    expect(page("https://fieldnotes.example/", "Field Notes by Sam Field | Fieldnotes").title).toBe("Field Notes by Sam Field");
+    expect(groupMaybes([page("https://x.com/sfbuilds", "Sam Field (@sfbuilds) / X")])[0].titles).toEqual(["Sam Field (@sfbuilds)"]);
   });
 });

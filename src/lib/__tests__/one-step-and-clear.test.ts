@@ -79,10 +79,10 @@ describe("an all clear says what the scan found", () => {
     });
   });
   it("names the X account behind a post", () => {
-    expect(clearFacts({ web: { found: "", hit: false, source: "live", facts: { urls: ["https://x.com/sfbuilds/status/123?lang=en"] } } } as Findings).profiles).toEqual([{ label: "X", url: "https://x.com/sfbuilds" }]);
+    expect(clearFacts({ web: { found: "", hit: false, source: "live", facts: { urls: ["https://x.com/sfbuilds/status/123?lang=en"] } } } as Findings).profiles).toMatchObject([{ label: "X", url: "https://x.com/sfbuilds" }]);
   });
   it("offers name only results as links, and never to the model", () => {
-    expect(maybeYou(findings)).toEqual([{ label: "Nothing on this page says who it is: 1 page", urls: ["https://linkedin.com/in/sam-field-123"] }]);
+    expect(maybeYou(findings)).toMatchObject([{ label: "Nothing on this page says who it is: 1 page", urls: ["https://linkedin.com/in/sam-field-123"] }]);
     expect(JSON.stringify(withoutMaybes(findings))).not.toContain("sam-field-123");
   });
 });
