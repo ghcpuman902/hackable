@@ -91,7 +91,7 @@ describe("snippet shapes seen in search results", () => {
   it("reads a profile snippet's Headline and Location, and never takes time in a role for an employer", () => {
     const p = page("https://linkedin.com/in/sam-field-88a1", "Sam Field", "# Sam Field\nHeadline: Insurance Consultant @Brightline\nLocation: Northampton, England, United Kingdom\nExperience: 2 years 6 months");
     expect(p).toMatchObject({ role: "Insurance Consultant", org: "Brightline", place: "Northampton" });
-    expect(JSON.stringify(p)).not.toContain("years");
+    expect(JSON.stringify({ role: p.role, org: p.org })).not.toContain("years");
   });
   it("reads 'is a role at an organisation' from a bio, but not a town merely named in it", () => {
     const p = page("https://team.example/sam", "Sam Field - Team", "Sam Field is Head of Sales for Harbour Homes, the region's biggest builder. Born near Leeds, he moved to Bristol later.");
@@ -161,5 +161,48 @@ describe("page titles on the pills", () => {
   it("are kept with each page by the server", () => {
     expect(page("https://fieldnotes.example/", "Field Notes by Sam Field | Fieldnotes").title).toBe("Field Notes by Sam Field");
     expect(groupMaybes([page("https://x.com/sfbuilds", "Sam Field (@sfbuilds) / X")])[0].titles).toEqual(["Sam Field (@sfbuilds)"]);
+  });
+});
+
+describe("pills whose title is only the name", () => {
+  it("name the site instead, with the page's role or place when it has one", () => {
+    const g = groupMaybes([
+      page("https://en.wikipedia.org/wiki/Sam_Field", "Sam Field - Wikipedia", "Sam Field (1856 – 1941) was a trade unionist."),
+      page("https://uk.linkedin.com/in/samfield-vp", "Sam Field | LinkedIn", "Headline: Vice President of Sales at Moorings\nLocation: Leeds"),
+      page("https://uk.linkedin.com/in/sfield-x", "", "Location: Bristol"),
+      page("https://linkedin.com/in/s-field-q", "linkedin.com", ""),
+      page("https://www.harbourhomes.example/about", "Samuel Field", ""),
+    ]);
+    const titles = g.flatMap((r) => r.titles);
+    expect(titles).toContain("Wikipedia");
+    expect(titles).toContain("LinkedIn · Vice President");
+    expect(titles).toContain("LinkedIn · Bristol");
+    expect(titles).toContain("LinkedIn");
+    expect(titles).toContain("harbourhomes.example");
+    expect(titles.join(" ")).not.toMatch(/Sam Field|Samuel Field/);
+  });
+  it("keep a title that says more than the name", async () => {
+    const { nameOnly } = await import("../maybe-groups");
+    expect(nameOnly("Sam Field", SAM)).toBe(true);
+    expect(nameOnly("Samuel Field", SAM)).toBe(true);
+    expect(nameOnly("Sam Field · Bass Fishing Hall of Fame", SAM)).toBe(false);
+    expect(nameOnly("Sam Field biography and selected quotes", SAM)).toBe(false);
+    expect(nameOnly("Making Software", SAM)).toBe(false);
+  });
+});
+
+describe("snippets for the hover preview", () => {
+  it("keep a short snippet with no email, number or address", async () => {
+    const { snippetOf } = await import("../maybe-groups");
+    const p = page("https://harbourhomes.example/sam", "Sam Field - Harbour Homes", "# Sam Field\nSam builds boats. Email sam@harbourhomes.example or call 07700 900123, more at https://harbourhomes.example/contact and sfbuilds.example. " + "Long words here. ".repeat(30));
+    expect(p.snippet).toMatch(/^Sam Field Sam builds boats\./);
+    expect(p.snippet).not.toMatch(/@|07700|https?:|\.example/);
+    expect(p.snippet!.length).toBeLessThanOrEqual(221);
+    expect(p.snippet!.endsWith("…")).toBe(true);
+    expect(snippetOf("Call +44 7700 900123 or write to nora@vale.example")).not.toMatch(/\d{4}|@/);
+  });
+  it("travel with each group's pages", () => {
+    const g = groupMaybes([page("https://harbourhomes.example/sam", "Sam Field - Owner - Harbour Homes", "Sam runs Harbour Homes in Leeds.")]);
+    expect(g[0].snippets).toEqual(["Sam runs Harbour Homes in Leeds."]);
   });
 });
