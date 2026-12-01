@@ -148,10 +148,12 @@ html,body{overflow-x:clip}
    The row is there from the first paint, so nothing moves when it appears; a very narrow screen scrolls it sideways. */
 @media (max-width:640px){
   .nav{flex-wrap:wrap;row-gap:8px;padding:12px 16px}
-  .links{order:3;flex:1 0 100%;margin:0 -16px;padding:0 16px;gap:2px;overflow-x:auto;scrollbar-width:none}
+  /* overflow-x:auto also clips on the y axis (overflow-y cannot stay visible), so the row needs vertical padding or
+     the active pill and its shadow are cut off against the row's edge. */
+  .links{order:3;flex:1 0 100%;margin:0 -16px;padding:6px 16px;gap:2px;overflow-x:auto;scrollbar-width:none}
   .links::-webkit-scrollbar{display:none}
   .links a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 12px}
-  /* The row scrolls, which would clip a ring drawn outside the pill. */
+  /* The row scrolls, which would clip a ring drawn outside the pill, so the ring is drawn inside. */
   .nav .links a:focus-visible{outline:2px solid var(--n900);outline-offset:-2px}
   /* Every tap target on a phone is at least 44px tall. */
   .login{display:inline-flex;align-items:center;min-height:44px;padding-block:0}
