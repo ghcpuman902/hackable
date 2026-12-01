@@ -27,9 +27,10 @@ export async function scoreLive(raw: LiveRaw, model?: LanguageModel | null) {
   return { findings, flags, signals, cls, picks };
 }
 
-/* format: pass two (format-findings.ts), which turns the cards into typed findings; null keeps the plain cards. */
-export async function buildLiveReport(raw: LiveRaw, write: (raw: unknown, picks: string[]) => Promise<string> = generateReportMarkdown,
-  format: (markdown: string) => Promise<Formatted> = (md) => formatFindingsDetailed(md)): Promise<LiveReport> {
+export type LiveMarkdown = Omit<LiveReport, "findings" | "formatNote">;
+
+/* Pass one: the written report with its source links. The route sends this to the page straight away. */
+export async function buildLiveMarkdown(raw: LiveRaw, write: (raw: unknown, picks: string[]) => Promise<string> = generateReportMarkdown): Promise<LiveMarkdown> {
   const { findings, flags, cls, picks } = await scoreLive(raw);
   const ids = picks.map((p) => p.id as PatternId);
   const reasons = picks.map(describePick);
@@ -39,6 +40,16 @@ export async function buildLiveReport(raw: LiveRaw, write: (raw: unknown, picks:
   const found = JSON.stringify({ findings, flags }).match(/https?:\/\/[^\s"\\<>]+/g) ?? [];
   const clean = md ? cleanReportMarkdown(md, [...picksWhitelist(ids), ...found]) ?? "" : "";
   const markdown = clean ? attachSources(clean, evidence, picks.map((p) => ({ id: p.id, name: PATTERNS[p.id as PatternId].name, signals: p.reasons.signals.map((s) => s.signal) }))) : "";
-  const pass2 = markdown ? await format(markdown).catch((): Formatted => ({ findings: null, why: "error" })) : { findings: null, why: "no markdown" };
-  return { markdown, findings: pass2.findings, formatNote: pass2.why, patterns: ids, profile: cls.profile, traits: cls.traits, by: cls.by, note: cls.note, reasons };
+  return { markdown, patterns: ids, profile: cls.profile, traits: cls.traits, by: cls.by, note: cls.note, reasons };
+}
+
+/* Pass two (format-findings.ts): turns the cards into typed findings; null keeps the plain cards. */
+export const formatLive = (markdown: string, format: (markdown: string) => Promise<Formatted> = (md) => formatFindingsDetailed(md)): Promise<Formatted> =>
+  markdown ? format(markdown).catch((): Formatted => ({ findings: null, why: "error" })) : Promise.resolve({ findings: null, why: "no markdown" });
+
+export async function buildLiveReport(raw: LiveRaw, write: (raw: unknown, picks: string[]) => Promise<string> = generateReportMarkdown,
+  format: (markdown: string) => Promise<Formatted> = (md) => formatFindingsDetailed(md)): Promise<LiveReport> {
+  const r = await buildLiveMarkdown(raw, write);
+  const pass2 = await formatLive(r.markdown, format);
+  return { ...r, findings: pass2.findings, formatNote: pass2.why };
 }

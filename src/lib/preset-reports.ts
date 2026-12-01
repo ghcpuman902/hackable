@@ -10,7 +10,7 @@ Your address, tcook@apple.com, sits under your signature on a 2022 letter to the
 **Both scams work from your public role alone.**
 
 > [!TIP]
-> **Agree a secret word with the people who act for you.** A cloned voice or video can copy how you look and sound, but it cannot know a phrase you never said in public. The FBI suggests asking for it on any unusual request[^6].
+> **Agree a secret word with the people who act for you.** Your face and tcook@apple.com are public, so both are easy to fake, but nobody can fake a phrase you never said in public. Agree one with the staff who act on emails from tcook@apple.com, and ask for it on any payment request, as the FBI suggests[^6].
 
 #HighValueIndividual #TheOpenDoor
 
@@ -30,7 +30,7 @@ NVIDIA reinstated you as chief executive on 23 November 2026[^1], and you are du
 > **A fake hearing email could steal your login.** State groups send tailored phishing[^3], and this week a note about the hearings is the most believable lure there is. Someone posing as a journalist or committee aide writes to your work address, which is easy to guess because NVIDIA uses first initial plus surname[^4].
 
 > [!TIP]
-> **Check every urgent hearing email another way.** A phishing link only works if you open it from the message itself. Reach the sender through their organisation's own website or a number you already trust[^5].
+> **Check every urgent hearing email another way.** Your work address is easy to guess, and a phishing link only works if you open it from the message itself. Before you reply to anything about the 1 December hearings, find the committee's own contact page on house.gov[^5].
 
 #HighValueIndividual #TargetOfSpies #TheHeadline
 
@@ -52,7 +52,7 @@ Your email appears in public code commits, and you use the same username on seve
 > **A coding test could steal your passwords.** Your public commits tell a fake recruiter what test to send. You run their project on your laptop and hidden software copies your passwords and wallets[^2][^3], and a paid tasks offer on WhatsApp is the same pitch[^4].
 
 > [!TIP]
-> **Keep a recruiter's code off your own computer.** Their software can only reach what is on the machine that runs it. Ask for an online editor such as GitHub Codespaces, or open the project in a throwaway virtual machine.
+> **Keep a recruiter's code off your own computer.** Your public commits invite the test, and its software can only reach what is on the machine that runs it. Ask for GitHub Codespaces, and never open their project on the laptop that holds your saved logins.
 
 #JobHunter #NewJob
 
@@ -74,7 +74,7 @@ Your GitHub commits show your email, and your GitHub and LinkedIn both say you a
 > **A coding test could empty your wallet.** Your GitHub and LinkedIn both say you are open to work, so a fake recruiter knows which test to send. You run their project, and hidden code copies your passwords, browser logins and wallets[^2][^3].
 
 > [!TIP]
-> **Keep a recruiter's code away from your wallets.** Hidden software can only take what is on the machine that runs it. Open any test project in a throwaway virtual machine, or ask for an online editor such as GitHub Codespaces.
+> **Keep a recruiter's code away from your wallets.** Your open to work profiles invite the test, and hidden code only reaches the machine that runs it. Open any test project in a throwaway virtual machine, never on the device that holds your wallet logins.
 
 #CryptoWorker #PublicCommitEmail #PasswordsInBreaches #StealerLog #TheOpenWallet
 
@@ -106,7 +106,7 @@ Your public photos, hobby posts and open profile can be read by anyone. One old 
 > **A new friend could talk you out of money.** Your hobby posts hand a stranger the perfect opening line. They chat for weeks, then hit a sudden crisis and ask for money[^1], or show you a trading app where your savings seem to grow[^2].
 
 > [!TIP]
-> **Talk to a friend before you send money.** Scammers keep you to themselves, so a second opinion is what breaks the spell. Tell someone you trust before paying anyone you have not met, and check any investment firm on the FCA register.
+> **Talk to a friend before you send money.** Your public hobby posts make a stranger's first message feel real, and a second opinion breaks the spell. Tell a friend before paying anyone you met through your hobby, and check any trading firm on the FCA register.
 
 #RomanceTarget #TheOpenBook
 

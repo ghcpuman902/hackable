@@ -6,7 +6,7 @@ NVIDIA reinstated you as chief executive on 23 November 2026[^1], and you are du
 > **A fake hearing email could steal your login.** State groups send tailored phishing[^3], and this week a note about the hearings is the most believable lure there is. Someone posing as a journalist or committee aide writes to your work address, which is easy to guess because NVIDIA uses first initial plus surname[^4].
 
 > [!TIP]
-> **Check every urgent hearing email another way.** A phishing link only works if you open it from the message itself. Reach the sender through their organisation's own website or a number you already trust[^5].
+> **Check every urgent hearing email another way.** Your work address is easy to guess, and a phishing link only works if you open it from the message itself. Before you reply to anything about the 1 December hearings, find the committee's own contact page on house.gov[^5].
 
 #HighValueIndividual #TargetOfSpies #TheHeadline
 

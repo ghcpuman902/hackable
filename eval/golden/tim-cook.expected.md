@@ -8,7 +8,7 @@ Your address, tcook@apple.com, sits under your signature on a 2022 letter to the
 **Both scams work from your public role alone.**
 
 > [!TIP]
-> **Agree a secret word with the people who act for you.** A cloned voice or video can copy how you look and sound, but it cannot know a phrase you never said in public. The FBI suggests asking for it on any unusual request[^6].
+> **Agree a secret word with the people who act for you.** Your face and tcook@apple.com are public, so both are easy to fake, but nobody can fake a phrase you never said in public. Agree one with the staff who act on emails from tcook@apple.com, and ask for it on any payment request, as the FBI suggests[^6].
 
 #HighValueIndividual #TheOpenDoor
 

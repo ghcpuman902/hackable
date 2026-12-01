@@ -36,7 +36,8 @@ export type FactCard = { type: string; headline: string; text: string; sourceIds
 export type Facts = { cards: FactCard[]; sources: FactSource[] };
 
 /* Markdown to plain words: chips and links keep their label, bold marks go. */
-const plain = (s: string) => s.replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+/* A bare url in a sentence reads as its site name (https://manglekuo.com/ becomes manglekuo.com). */
+const plain = (s: string) => s.replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1").replace(/https?:\/\/(?:www\.)?([\w.-]+\.[a-z]{2,})\/?(?=[\s,.;:)]|$)/gi, "$1").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
 
 /* The facts pass two may use: every card of the pass one markdown, in order, with its own sources. Sources are
    numbered s1, s2… in the order they first appear anywhere in the report, so the same markdown always gives the same ids. */
@@ -113,9 +114,17 @@ export function withoutStep(detail: string, action?: string): string {
   return kept.length ? kept.join(" ") : detail;
 }
 
+const emails = (t: string) => t.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) ?? [];
+/* An email the cards name, or a +alias of one (the tip may suggest you+shop@ for an exposed you@). */
+const knownEmail = (e: string, factText: string): boolean => {
+  const lower = factText.toLowerCase();
+  const [local, domain] = e.toLowerCase().split("@");
+  return lower.includes(`${local}@${domain}`) || lower.includes(`${local.split("+")[0]}@${domain}`);
+};
+
 /* The checks every pass two answer must pass, or the page uses the deterministic findings instead:
    one finding per card, in order; the TIP card stays the tip and alone carries a step; sources only from that card;
-   no number, url or American spelling that the facts do not have; and the length caps. */
+   no number, email, url or American spelling that the facts do not have (a +alias of a found email is fine); and the length caps. */
 export function checkFindings(raw: unknown, facts: Facts): Check {
   const loose = looseFindings.safeParse(raw);
   if (!loose.success) return { ok: false, why: "shape" };
@@ -138,6 +147,9 @@ export function checkFindings(raw: unknown, facts: Facts): Check {
     const all = [headline, detail, action ?? ""].join(" ");
     if (/https?:|www\.|\]\(/i.test(all)) return { ok: false, why: `link ${i}` };
     if (numbers(all).some((n) => !known.has(n))) return { ok: false, why: `number ${i}` };
+    if (emails(all).some((e) => !knownEmail(e, factText))) return { ok: false, why: `email ${i}` };
+    /* The step is an instruction ("Replace…", "Turn on…"), never a reason ("This stops bots…"). */
+    if (action && /^(this|that|it|these|those|which|so|because)\b/i.test(action)) return { ok: false, why: `step ${i}` };
     if (AMERICAN.test(all)) return { ok: false, why: `spelling ${i}` };
     if (words(headline) > HEADLINE_WORDS || sentences(detail) > 2) return { ok: false, why: `length ${i}` };
     const strict = findingSchema.safeParse({ severity, headline, detail, action, sourceIds });

@@ -24,8 +24,13 @@ const hostOf = (url: string) => { try { return new URL(url).hostname.toLowerCase
 /* A plain hostname, safe to pass to /api/icon. */
 export const validHost = (h: string) => /^(?=.{3,253}$)([a-z\d]([a-z\d-]{0,61}[a-z\d])?\.)+[a-z]{2,63}$/i.test(h);
 
+/* The url of a fact made up for a sample profile. */
+export const SAMPLE = "sample:";
+
 export function logoFor(url: string): Logo {
   if (url.startsWith("source-sheet:")) return { glyph: "globe" };
+  /* A made-up preset's fact: no third-party logo, so nothing suggests a real lookup ran for a fake person. */
+  if (url === SAMPLE) return { glyph: "info" };
   if (url.startsWith("/patterns")) return { glyph: "shield-alert" };
   if (url.startsWith("/")) return { glyph: "info" };
   const h = hostOf(url);

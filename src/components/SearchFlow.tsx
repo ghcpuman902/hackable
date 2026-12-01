@@ -363,12 +363,39 @@ function SearchFlowInner({ live }: { live: boolean }) {
   useEffect(() => {
     if (!outputsJson) return;
     let alive = true;
-    /* Longer than the server's classifier (4s), its model deadline (15s) and pass two (12s), so a slow model still gives the written report. */
+    /* The answer streams as lines of JSON: pass one's report first, so it renders with plain cards straight away,
+       then pass two's typed cards, which replace them in place. A single JSON object (the fallbacks) works too.
+       Longer than the server's classifier (4s), its model deadline (15s) and pass two (12s). */
     type Reason = { markdown?: string; findings?: unknown; patterns?: PatternId[]; profile?: Classification["profile"] };
-    fetch("/api/reason", { method: "POST", headers: { "content-type": "application/json" }, body: outputsJson, signal: AbortSignal.timeout(REASON_MS) })
-      .then((r) => r.json() as Promise<Reason>).catch((): Reason => ({}))
-      .then((d) => { if (alive) setLiveMd({ key: outputsJson, md: d.markdown ?? "", findings: d.findings ?? undefined, patterns: d.patterns ?? [], profile: d.profile ?? "none" }); });
-    return () => { alive = false; };
+    let gotReport = false;
+    /* A newer scan (say the extra email search landing) replaces this one, so its request is dropped, not left to run both passes. */
+    const stop = new AbortController();
+    const take = (d: Reason) => {
+      if (!alive) return;
+      if (typeof d.markdown === "string") {
+        gotReport = true;
+        setLiveMd({ key: outputsJson, md: d.markdown, findings: d.findings ?? undefined, patterns: d.patterns ?? [], profile: d.profile ?? "none" });
+      } else if (gotReport && "findings" in d) {
+        const findings = d.findings ?? undefined;
+        setLiveMd((prev) => (prev && prev.key === outputsJson ? { ...prev, findings } : prev));
+      }
+    };
+    (async () => {
+      const r = await fetch("/api/reason", { method: "POST", headers: { "content-type": "application/json" }, body: outputsJson, signal: AbortSignal.any([AbortSignal.timeout(REASON_MS), stop.signal]) });
+      if (!r.body) return take((await r.json()) as Reason);
+      const reader = r.body.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      for (;;) {
+        const { done: end, value } = await reader.read();
+        buf += end ? dec.decode() : dec.decode(value, { stream: true });
+        const lines = buf.split("\n");
+        buf = end ? "" : lines.pop() ?? "";
+        for (const line of lines) if (line.trim()) take(JSON.parse(line) as Reason);
+        if (end) break;
+      }
+    })().catch(() => undefined).finally(() => { if (!gotReport) take({ markdown: "" }); });
+    return () => { alive = false; stop.abort(); };
   }, [outputsJson]);
   const mdNow = wantMd ? (liveMd?.key === outputsJson ? liveMd.md : null) : "";
   const livePicks = wantMd && liveMd?.key === outputsJson ? liveMd : null;
@@ -606,7 +633,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
     mdNow === null
       ? <p key="writing" className="sum-writing" role="status">Reading what we found…</p>
       /* The tag line is built from the flags, as for presets, so Nemotron's own tags never decide it. */
-      : <ReportMarkdown key="md" markdown={withTagLine(mdNow, tagsFor(liveProfile, flags))} findings={liveMd?.findings} found={foundFacts(outputs)} gravatar={outputs.social?.facts?.gravatar} credit sourceGroups={sourceGroupsFrom(outputs)} />,
+      : <ReportMarkdown key="md" markdown={withTagLine(mdNow, tagsFor(liveProfile, flags))} findings={liveMd?.findings} upgrades found={foundFacts(outputs)} gravatar={outputs.social?.facts?.gravatar} credit sourceGroups={sourceGroupsFrom(outputs)} />,
     mdNow ? <PatternCards key="pcards" ids={patterns} /> : null,
     <TavilyCredit key="tav" />,
     <SubscribeCard key="sub" />,

@@ -11,7 +11,7 @@ import { NebiusCredit } from "./Credits";
 import { SourceSheet } from "./SourceSheet";
 import { Lucide } from "./icons";
 import { BRAND_BG, BrandIcon } from "./brand-icons";
-import { logoFor } from "@/lib/source-logo";
+import { logoFor, SAMPLE } from "@/lib/source-logo";
 import type { GravatarPreview } from "@/lib/synthetic";
 import { foundFor, type FoundFact } from "@/lib/found-facts";
 import type { CSSProperties } from "react";
@@ -122,16 +122,16 @@ const SEVERITY: Record<Severity, { glyph: string; cls: string }> = {
    its accent colour with a white fill, floating up from the bottom right corner and clipped by the card, behind the text. */
 /* found: what the checks found that this card is about, written in code from the scan (found-facts.ts). It leads the
    card, before what it means and any warning, so every risk shows its evidence first. */
-function FindingCard({ f, sources, sourceGroups, gravatar, found }: { f: Finding; sources: FactSource[]; sourceGroups: SourceGroup[]; gravatar?: GravatarPreview; found?: FoundFact | null }) {
+function FindingCard({ f, sources, sourceGroups, gravatar, found, upgraded = false }: { upgraded?: boolean; f: Finding; sources: FactSource[]; sourceGroups: SourceGroup[]; gravatar?: GravatarPreview; found?: FoundFact | null }) {
   const { glyph, cls } = SEVERITY[f.severity];
   const cited = f.sourceIds.map((id) => sources.find((s) => s.id === id)).filter((s): s is FactSource => !!s);
   /* The found fact's own page or lookup leads the links, so the evidence line always has its source under it. */
   const refs = shownRefs([...(found?.label ? [{ url: found.url, label: found.label }] : []), ...cited]);
   return (
-    <aside className={`fc mk-card fc-${cls}`}>
+    <aside className={`fc mk-card fc-${cls}${upgraded ? " fc-up" : ""}`}>
       <span className="fc-glyph" aria-hidden="true"><Lucide name={glyph} w={1.75} fill /></span>
       <h3 className="fc-h">{f.headline}</h3>
-      {found && <p className="fc-found"><SourceLogo url={found.url} /><span>{found.text}</span></p>}
+      {found && <p className="fc-found" title={found.url === SAMPLE ? "Sample data: this person is made up" : undefined}><SourceLogo url={found.url} /><span>{found.text}</span></p>}
       {f.detail && <p className="fc-d">{f.detail}</p>}
       {gravatar && <GravatarCard g={gravatar} />}
       {f.action && <p className="fc-a"><ArrowRight aria-hidden size={16} strokeWidth={2.25} /><span>{f.action}</span></p>}
@@ -148,8 +148,9 @@ function FindingCard({ f, sources, sourceGroups, gravatar, found }: { f: Finding
 /* findings: pass two's typed cards (findings.ts). They are checked again against this markdown; without them, or if they
    no longer fit, every card is laid out from the markdown itself, so the design is the same either way. */
 /* gravatar: the public profile the scan found; its preview shows in the first card that cites the Gravatar profile. */
+/* upgrades: a live report, whose plain cards show first and fade into pass two's cards when they arrive. */
 /* found: the facts the scan found (or a preset's own), each risk card leading with the one it is about; never the tip. */
-export default function ReportMarkdown({ markdown, credit = false, sourceGroups = [], findings, gravatar, found = [] }: { markdown: string; credit?: boolean; sourceGroups?: SourceGroup[]; findings?: unknown; gravatar?: GravatarPreview; found?: readonly FoundFact[] }) {
+export default function ReportMarkdown({ markdown, credit = false, sourceGroups = [], findings, gravatar, found = [], upgrades = false }: { upgrades?: boolean; markdown: string; credit?: boolean; sourceGroups?: SourceGroup[]; findings?: unknown; gravatar?: GravatarPreview; found?: readonly FoundFact[] }) {
   const blocks = parseReport(markdown).blocks;
   const laid = findingsFor(markdown, findings);
   const foundOf = (f: Finding) => f.severity === "tip" ? null
@@ -170,7 +171,7 @@ export default function ReportMarkdown({ markdown, credit = false, sourceGroups 
     <div className="rm">
       {groups.map((g, i) => isFollowOn(blocks, i) ? null : blocks[i].kind === "card" && laid.findings[card] ? (
         <div className="rm-group" key={i}>
-          <FindingCard f={laid.findings[card]} sources={laid.sources} sourceGroups={sourceGroups} found={foundOf(laid.findings[card])} gravatar={card++ === gravatarAt ? gravatar : undefined} />
+          <FindingCard key={laid.by} upgraded={upgrades && laid.by === "model"} f={laid.findings[card]} sources={laid.sources} sourceGroups={sourceGroups} found={foundOf(laid.findings[card])} gravatar={card++ === gravatarAt ? gravatar : undefined} />
           {i === creditAt && <NebiusCredit />}
         </div>
       ) : (
