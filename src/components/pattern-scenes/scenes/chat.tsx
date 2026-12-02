@@ -1,6 +1,6 @@
 /* Scenes drawn as message threads: the sender's name, then only the messages that carry the story. */
 import c from "./chat.module.css";
-import { cx } from "./kit";
+import { cx, SceneCursor } from "./kit";
 
 function Head({ name }: { name: string }) {
   return <div className={c.head}>{name}</div>;
@@ -15,7 +15,7 @@ export function ContagiousInterview() {
         <p className={c.in}>Next step is a take-home. Clone the repo and run it locally.</p>
         <div className={c.repo}>
           <div className={c.repoTop}><b>northvale-labs/assessment</b></div>
-          <div className={c.term}>{"$ npm install\n"}<em>{"> postinstall"}</em>{"\n  node .config/setup.js"}</div>
+          <div className={c.term}>{"$ npm install\n"}<em>{"> postinstall"}</em>{"\n  node .config/setup.js"}<span className={c.termExtra}>{"\n  uploading files"}</span></div>
         </div>
       </div>
     </div>
@@ -55,6 +55,13 @@ export function MarketplaceFakeBuyer() {
         </div>
         <p className={c.out}>Why does it ask for my card number?</p>
       </div>
+      <div className={c.mktDim} />
+      <div className={c.paySheet}>
+        <div className={c.panelH}>Receive your £180</div>
+        <div className={c.field}><small>Card number</small><span>···· ···· ···· 4412</span></div>
+        <span className={c.panelBtn}>Confirm card</span>
+      </div>
+      <SceneCursor className={c.mktHand} />
     </div>
   );
 }
@@ -83,6 +90,14 @@ export function NewsHookPhishing() {
       <div className={c.thread}>
         <p className={c.in}>After yesterday&rsquo;s Budget, you are owed a <span className={c.amount}>£400</span> cost of living payment. Claim before 23:59 tonight: <span className={c.link}>govuk-claim.info</span></p>
       </div>
+      <div className={c.newsDim} />
+      <div className={c.claim}>
+        <small>govuk-claim.info</small>
+        <div className={c.panelH}>Claim your £400</div>
+        <div className={c.field}><small>National Insurance number</small><span>QQ 12 34 56 C</span></div>
+        <span className={c.panelBtn}>Continue</span>
+      </div>
+      <SceneCursor className={c.newsHand} />
     </div>
   );
 }
@@ -96,6 +111,14 @@ export function FakeBooking() {
         <p className={c.in}><span className={c.link}>guest-verify-booking.com</span></p>
         <span className={c.timer}><i />Cancels in 23:41:08</span>
       </div>
+      <div className={c.bkDim} />
+      <div className={c.verify}>
+        <small>guest-verify-booking.com</small>
+        <div className={c.panelH}>Verify your card</div>
+        <div className={c.field}><small>Card number</small><span>···· ···· ···· 4412</span></div>
+        <span className={c.panelBtn}>Save card</span>
+      </div>
+      <SceneCursor className={c.bkHand} />
     </div>
   );
 }

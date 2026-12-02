@@ -17,10 +17,7 @@
 .wBtns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin: auto var(--s-5) var(--s-5); }
 .wBtns span { display: grid; place-items: center; height: calc(46 * var(--s-u)); border-radius: var(--s-pill); border: 1px solid var(--s-line); font: 600 calc(15 * var(--s-u))/1 var(--font); }
 .wBtns .confirm { border-color: var(--s-blue); background: var(--s-blue); color: var(--s-bg); }
-@media (prefers-reduced-motion: no-preference) {
-  .confirm { animation: press 3.2s ease-in-out 1s infinite; }
-}
-@keyframes press { 0%, 70%, 100% { transform: none; } 78% { transform: scale(.96); } 86% { transform: none; } }
+/* Confirm press and the drain that follows are timed in the story loop below. */
 
 /* pig butchering: gains, then the withdrawal fee */
 .total { display: grid; gap: var(--s-2); padding: var(--s-7) var(--s-5) 0; }
@@ -34,8 +31,7 @@
 .sheet b { font: 700 calc(19 * var(--s-u))/1.2 var(--font); letter-spacing: -.02em; color: var(--s-text); }
 .sheet strong { font-weight: 700; color: var(--s-text); }
 .sheetBtn { display: grid; place-items: center; height: calc(46 * var(--s-u)); margin-top: var(--s-2); border-radius: var(--s-r); background: var(--s-text); color: var(--s-bg); font: 600 calc(15 * var(--s-u))/1 var(--font); }
-@media (prefers-reduced-motion: no-preference) { .sheet { animation: sheet .7s cubic-bezier(.2, .8, .2, 1) 2.4s both; } }
-@keyframes sheet { from { transform: translateY(100%); } }
+/* The tax sheet and the paid-but-held follow-up are timed in the story loop below. */
 
 /* task scam */
 .bal { display: flex; align-items: center; justify-content: space-between; padding: var(--s-8) var(--s-5) 0; }
@@ -67,3 +63,71 @@
 }
 @keyframes chip { 0%, 12% { opacity: 0; transform: translate(-50%, calc(6 * var(--s-u))); } 24%, 88% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
 
+/* wallet drainer still frame: the approval has already gone through */
+.drained, .taxPaid {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  left: var(--s-5);
+  right: var(--s-5);
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border-radius: var(--s-r-lg);
+  background: var(--s-danger-bg);
+  color: var(--s-danger-ink);
+  box-shadow: var(--s-shadow-lg);
+}
+.drained { left: 0; right: 0; bottom: 0; border-radius: var(--s-r-lg) var(--s-r-lg) 0 0; opacity: 1; }
+.drained b, .taxPaid b { font: 700 calc(17 * var(--s-u))/1.2 var(--font); letter-spacing: -.02em; }
+.drained span, .taxPaid span { font: 450 calc(14 * var(--s-u))/1.35 var(--font); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .confirm { animation: wdPress 8s ease-in-out infinite; }
+  .drained { animation: wdDrain 8s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .wdHand { animation: wdHand 8s cubic-bezier(.2, .8, .2, 1) infinite; }
+}
+@keyframes wdPress {
+  0%, 28%, 42%, 100% { transform: none; }
+  32%, 36% { transform: scale(.96); }
+}
+@keyframes wdDrain {
+  0%, 36%, 90%, 100% { opacity: 0; transform: translateY(calc(14 * var(--s-u))); }
+  44%, 86% { opacity: 1; transform: none; }
+}
+@keyframes wdHand {
+  0%, 8% { opacity: 1; transform: translate(calc(236 * var(--s-u)), calc(40 * var(--s-u))); }
+  22%, 26% { opacity: 1; transform: translate(calc(230 * var(--s-u)), calc(368 * var(--s-u))); }
+  30% { opacity: 1; transform: translate(calc(230 * var(--s-u)), calc(368 * var(--s-u))) scale(.86); }
+  34% { opacity: 1; transform: translate(calc(230 * var(--s-u)), calc(368 * var(--s-u))); }
+  40%, 100% { opacity: 0; transform: translate(calc(230 * var(--s-u)), calc(368 * var(--s-u))); }
+}
+
+/* pig butchering still frame: the tax was paid and the withdrawal is still held */
+.taxPaid { bottom: var(--s-5); opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .sheet { animation: pigSheet 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .taxPaid { animation: pigPaid 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .pigHand { animation: pigHand 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .sheetBtn { animation: pigBtn 10s linear infinite; }
+}
+@keyframes pigSheet {
+  0% { transform: translateY(100%); }
+  16%, 52% { transform: none; }
+  58%, 100% { transform: translateY(100%); }
+}
+@keyframes pigPaid {
+  0%, 52%, 90%, 100% { opacity: 0; transform: translateY(calc(12 * var(--s-u))); }
+  58%, 86% { opacity: 1; transform: none; }
+}
+@keyframes pigHand {
+  0%, 20% { opacity: 0; transform: translate(calc(160 * var(--s-u)), calc(200 * var(--s-u))); }
+  28%, 36% { opacity: 1; transform: translate(calc(160 * var(--s-u)), calc(368 * var(--s-u))); }
+  40% { opacity: 1; transform: translate(calc(160 * var(--s-u)), calc(368 * var(--s-u))) scale(.86); }
+  44% { opacity: 1; transform: translate(calc(160 * var(--s-u)), calc(368 * var(--s-u))); }
+  50%, 100% { opacity: 0; transform: translate(calc(160 * var(--s-u)), calc(368 * var(--s-u))); }
+}
+@keyframes pigBtn {
+  0%, 36%, 46%, 100% { transform: none; }
+  40%, 43% { transform: scale(.97); }
+}

@@ -1,6 +1,6 @@
 /* Scenes drawn as a phone's own screens: the lock screen and the in-call screen. */
 import p from "./phone.module.css";
-import { cx } from "./kit";
+import { cx, SceneCursor } from "./kit";
 
 function AppIcon({ tone, glyph }: { tone: string; glyph: string }) {
   return <span className={cx(p.appIcon, tone)}>{glyph}</span>;
@@ -52,6 +52,11 @@ export function MfaFatigue() {
           {["1m ago", "1m ago", "2m ago", "3m ago"].map((t, i) => <li key={i}><b>Approve sign in?</b><small>{t}</small></li>)}
         </ul>
       </div>
+      <div className={p.signed}>
+        <b>Signed in</b>
+        <span>Windows · Bucharest</span>
+      </div>
+      <SceneCursor className={p.mfaHand} />
     </div>
   );
 }

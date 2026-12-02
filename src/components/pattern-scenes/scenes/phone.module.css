@@ -55,3 +55,43 @@
 .caption span { font: 500 calc(17 * var(--s-u))/1.42 var(--font); color: var(--s-text); text-wrap: pretty; }
 .caption mark { background: var(--s-highlight); color: inherit; padding: 0 var(--s-1); border-radius: var(--s-r-sm); }
 
+/* MFA still frame: the sign in has already been approved */
+.signed {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  left: var(--s-5);
+  right: var(--s-5);
+  bottom: var(--s-5);
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-5);
+  border-radius: var(--s-r-lg);
+  background: var(--s-danger-bg);
+  color: var(--s-danger-ink);
+  box-shadow: var(--s-shadow-lg);
+  opacity: 1;
+}
+.signed b { font: 700 calc(16 * var(--s-u))/1.2 var(--font); letter-spacing: -.02em; }
+.signed span { font: 450 calc(14 * var(--s-u))/1.3 var(--font); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .signed { animation: mfaSigned 8s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .mfaHand { animation: mfaHand 8s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .approve { animation: mfaBtn 8s linear infinite; }
+}
+@keyframes mfaSigned {
+  0%, 36%, 90%, 100% { opacity: 0; transform: translateY(calc(12 * var(--s-u))); }
+  44%, 86% { opacity: 1; transform: none; }
+}
+@keyframes mfaHand {
+  0%, 8% { opacity: 1; transform: translate(calc(236 * var(--s-u)), calc(40 * var(--s-u))); }
+  20%, 24% { opacity: 1; transform: translate(calc(236 * var(--s-u)), calc(200 * var(--s-u))); }
+  28% { opacity: 1; transform: translate(calc(236 * var(--s-u)), calc(200 * var(--s-u))) scale(.86); }
+  32% { opacity: 1; transform: translate(calc(236 * var(--s-u)), calc(200 * var(--s-u))); }
+  38%, 100% { opacity: 0; transform: translate(calc(236 * var(--s-u)), calc(200 * var(--s-u))); }
+}
+@keyframes mfaBtn {
+  0%, 24%, 34%, 100% { transform: none; }
+  28%, 31% { transform: scale(.96); }
+}

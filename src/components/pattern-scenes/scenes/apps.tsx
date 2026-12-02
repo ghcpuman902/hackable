@@ -1,6 +1,6 @@
 /* Scenes drawn as an app's own screen: a wallet request, a trading app, a task app, and a parking sign. */
 import a from "./apps.module.css";
-import { EthMark, QrCode, WarnGlyph } from "./kit";
+import { EthMark, QrCode, SceneCursor, WarnGlyph } from "./kit";
 
 export function WalletDrainer() {
   return (
@@ -13,6 +13,11 @@ export function WalletDrainer() {
         <div><dt>Spender</dt><dd><code>0x7a3f…c91e</code><small>Unknown</small></dd></div>
       </dl>
       <div className={a.wBtns}><span>Reject</span><span className={a.confirm}>Confirm</span></div>
+      <div className={a.drained}>
+        <b>Approved</b>
+        <span>All Pixel Foxes moved to 0x7a3f…c91e</span>
+      </div>
+      <SceneCursor className={a.wdHand} />
     </div>
   );
 }
@@ -34,6 +39,11 @@ export function PigButchering() {
         <span>Pay the 20% release tax of <strong>£9,784</strong> first.</span>
         <span className={a.sheetBtn}>Pay tax and withdraw</span>
       </div>
+      <div className={a.taxPaid}>
+        <b>£9,784 sent</b>
+        <span>Withdrawal still on hold.</span>
+      </div>
+      <SceneCursor className={a.pigHand} />
     </div>
   );
 }

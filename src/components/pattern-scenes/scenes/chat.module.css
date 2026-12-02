@@ -79,3 +79,122 @@
   .timer i { animation: blink 1s steps(2, jump-none) infinite; }
 }
 @keyframes blink { 50% { opacity: .2; } }
+
+/* Shared overlay pieces for the click then consequence stories. */
+.mktDim, .newsDim, .bkDim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: color-mix(in oklch, var(--s-text) 28%, transparent);
+  opacity: .4;
+}
+.paySheet, .claim, .verify {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  left: var(--s-5);
+  right: var(--s-5);
+  top: calc(90 * var(--s-u));
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border-radius: var(--s-r-lg);
+  background: var(--s-bg);
+  box-shadow: var(--s-shadow-lg);
+  opacity: 1;
+}
+.panelH { font: 700 calc(17 * var(--s-u))/1.2 var(--font); letter-spacing: -.02em; }
+.field { display: grid; gap: var(--s-1); min-width: 0; }
+.field small { font: 550 calc(12.5 * var(--s-u))/1 var(--font); color: var(--s-muted); }
+.field span { display: flex; align-items: center; height: calc(36 * var(--s-u)); padding: 0 var(--s-4); border: 1px solid var(--s-line); border-radius: var(--s-r); font: 500 calc(14 * var(--s-u))/1 var(--font); font-variant-numeric: tabular-nums; }
+.panelBtn {
+  display: grid;
+  place-items: center;
+  height: calc(40 * var(--s-u));
+  margin-top: var(--s-2);
+  border-radius: var(--s-r);
+  background: var(--s-text);
+  color: var(--s-bg);
+  font: 600 calc(14.5 * var(--s-u))/1 var(--font);
+}
+.claim small, .verify small { font: 550 calc(12.5 * var(--s-u))/1 var(--font); color: var(--s-warn-ink); }
+
+.termExtra { color: #f0a0a0; /* accent: terminal alarm */ }
+@media (prefers-reduced-motion: no-preference) {
+  .termExtra { animation: termExtra 8s linear infinite; }
+  .mktDim { animation: mktDim 10s linear infinite; }
+  .paySheet { animation: mktSheet 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .mktHand { animation: mktHand 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .linkCard { animation: mktHit 10s linear infinite; }
+  .newsDim { animation: newsDim 10s linear infinite; }
+  .claim { animation: newsClaim 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .newsHand { animation: newsHand 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .sms .link { animation: newsHit 10s linear infinite; }
+  .bkDim { animation: bkDim 10s linear infinite; }
+  .verify { animation: bkVerify 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .bkHand { animation: bkHand 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .bk .link { animation: bkHit 10s linear infinite; }
+}
+@keyframes termExtra {
+  0%, 36% { opacity: 0; }
+  44%, 86% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes mktDim {
+  0%, 20%, 90%, 100% { opacity: 0; }
+  28%, 86% { opacity: .4; }
+}
+@keyframes mktSheet {
+  0%, 20%, 90%, 100% { opacity: 0; transform: translateY(calc(16 * var(--s-u))); }
+  28%, 86% { opacity: 1; transform: none; }
+}
+@keyframes mktHand {
+  0%, 6% { opacity: 1; transform: translate(calc(200 * var(--s-u)), calc(40 * var(--s-u))); }
+  14%, 16% { opacity: 1; transform: translate(calc(70 * var(--s-u)), calc(180 * var(--s-u))); }
+  19% { opacity: 1; transform: translate(calc(70 * var(--s-u)), calc(180 * var(--s-u))) scale(.86); }
+  22% { opacity: 1; transform: translate(calc(70 * var(--s-u)), calc(180 * var(--s-u))); }
+  26%, 100% { opacity: 0; transform: translate(calc(70 * var(--s-u)), calc(180 * var(--s-u))); }
+}
+@keyframes mktHit {
+  0%, 16%, 24%, 100% { box-shadow: none; }
+  18%, 21% { box-shadow: 0 0 0 calc(4 * var(--s-u)) color-mix(in oklch, var(--s-text) 16%, transparent); }
+}
+@keyframes newsDim {
+  0%, 18%, 90%, 100% { opacity: 0; }
+  26%, 86% { opacity: .4; }
+}
+@keyframes newsClaim {
+  0%, 18%, 90%, 100% { opacity: 0; transform: translateY(calc(16 * var(--s-u))); }
+  26%, 86% { opacity: 1; transform: none; }
+}
+@keyframes newsHand {
+  0%, 4% { opacity: 1; transform: translate(calc(200 * var(--s-u)), calc(40 * var(--s-u))); }
+  12%, 14% { opacity: 1; transform: translate(calc(200 * var(--s-u)), calc(130 * var(--s-u))); }
+  17% { opacity: 1; transform: translate(calc(200 * var(--s-u)), calc(130 * var(--s-u))) scale(.86); }
+  20% { opacity: 1; transform: translate(calc(200 * var(--s-u)), calc(130 * var(--s-u))); }
+  24%, 100% { opacity: 0; transform: translate(calc(200 * var(--s-u)), calc(130 * var(--s-u))); }
+}
+@keyframes newsHit {
+  0%, 14%, 22%, 100% { background: transparent; }
+  16%, 19% { background: color-mix(in oklch, var(--s-highlight) 70%, transparent); }
+}
+@keyframes bkDim {
+  0%, 18%, 90%, 100% { opacity: 0; }
+  26%, 86% { opacity: .4; }
+}
+@keyframes bkVerify {
+  0%, 18%, 90%, 100% { opacity: 0; transform: translateY(calc(16 * var(--s-u))); }
+  26%, 86% { opacity: 1; transform: none; }
+}
+@keyframes bkHand {
+  0%, 4% { opacity: 1; transform: translate(calc(200 * var(--s-u)), calc(40 * var(--s-u))); }
+  12%, 14% { opacity: 1; transform: translate(calc(90 * var(--s-u)), calc(148 * var(--s-u))); }
+  17% { opacity: 1; transform: translate(calc(90 * var(--s-u)), calc(148 * var(--s-u))) scale(.86); }
+  20% { opacity: 1; transform: translate(calc(90 * var(--s-u)), calc(148 * var(--s-u))); }
+  24%, 100% { opacity: 0; transform: translate(calc(90 * var(--s-u)), calc(148 * var(--s-u))); }
+}
+@keyframes bkHit {
+  0%, 14%, 22%, 100% { background: transparent; }
+  16%, 19% { background: color-mix(in oklch, var(--s-highlight) 70%, transparent); }
+}

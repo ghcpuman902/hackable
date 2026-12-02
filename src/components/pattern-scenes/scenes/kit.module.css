@@ -20,3 +20,19 @@
 .urlText { flex-shrink: 1; min-width: 0; line-height: 1.4; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--s-text); }
 .urlWarn { color: var(--s-warn-ink); }
 .glyph { flex: none; fill: currentColor; }
+
+.cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 8;
+  width: calc(22 * var(--s-u));
+  height: calc(22 * var(--s-u));
+  color: var(--s-text);
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 20% 8%;
+  filter: drop-shadow(0 calc(1 * var(--s-u)) calc(2 * var(--s-u)) color-mix(in oklch, var(--s-text) 28%, transparent));
+}
+

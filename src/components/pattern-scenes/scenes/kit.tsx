@@ -4,6 +4,15 @@ import k from "./kit.module.css";
 
 export const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
+/* A pointer the scenes can walk across a card. Hidden when the person prefers less motion. */
+export function SceneCursor({ className }: { className?: string }) {
+  return (
+    <svg className={cx(k.cursor, className)} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 2.8v18.2l5.1-4.6 3.2 7.4 2.8-1.2-3.2-7.3L20 14.2Z" fill="currentColor" stroke="var(--s-bg)" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 /* Only used where the address itself is the giveaway: the URL, nothing around it. */
 export function UrlBar({ url, warn = false }: { url: string; warn?: boolean }) {
   return (

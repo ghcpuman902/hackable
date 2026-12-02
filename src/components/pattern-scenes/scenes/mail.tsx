@@ -1,6 +1,6 @@
 /* Scenes drawn as email (an open message or an inbox) and one paper letter. */
 import m from "./mail.module.css";
-import { BtcMark, QrCode } from "./kit";
+import { BtcMark, QrCode, SceneCursor } from "./kit";
 
 export function StateSpearphishing() {
   return (
@@ -18,6 +18,23 @@ export function StateSpearphishing() {
           <span><b>Draft_paper_v3.pdf</b><small>Sign in to view</small></span>
         </div>
       </div>
+      <div className={m.dim} />
+      <div className={m.login}>
+        <div className={m.panelH}>Sign in to view the draft</div>
+        <div className={m.field}><small>Email</small><span>s.reid@northvale-labs.co</span></div>
+        <div className={m.field}><small>Password</small><span><span className={m.pwTrack}><span className={m.pwDots}>••••••••</span></span></span></div>
+        <span className={m.panelBtn}>Sign in</span>
+      </div>
+      <div className={m.pack}>
+        <b>Draft_paper_v3.rar</b>
+        <small>Expanding the files</small>
+        <span className={m.bar}><i /></span>
+      </div>
+      <div className={m.drama}>
+        <b>Remote access installed</b>
+        <span>Someone else can see this screen and this folder.</span>
+      </div>
+      <SceneCursor className={m.spearHand} />
     </div>
   );
 }
@@ -36,6 +53,23 @@ export function FakeInvestor() {
         </div>
         <div className={m.connect}><BtcMark size={18} /><b>Connect wallet to verify</b></div>
       </div>
+      <div className={m.invDim} />
+      <div className={m.walletSheet}>
+        <div className={m.wOrigin}>hartwell-capltal.com</div>
+        <div className={m.panelH}>Approve transfer</div>
+        <dl className={m.kv}>
+          <div><dt>Send</dt><dd>2.15 BTC</dd></div>
+          <div><dt>To</dt><dd><code>bc1qz8f3…9hq2e7</code></dd></div>
+        </dl>
+        <div className={m.wBtns}><span>Reject</span><span className={m.wConfirm}>Approve</span></div>
+      </div>
+      <div className={m.drain}>
+        <small>Priya&rsquo;s wallet</small>
+        <b className={m.bal}><span className={m.balFull}>2.15 BTC</span><span className={m.balZero}>0.00 BTC</span></b>
+        <span className={m.drainBar}><i /></span>
+        <span className={m.drainNote}>Sent to bc1qz8f3…9hq2e7</span>
+      </div>
+      <SceneCursor className={m.invHand} />
     </div>
   );
 }
@@ -53,6 +87,17 @@ export function FakeBossPayment() {
           <p>Keep this confidential. Email only, I can&rsquo;t take calls.</p>
         </div>
       </div>
+      <div className={m.bossDim} />
+      <div className={m.bossSheet}>
+        <div className={m.panelH}>Pay new supplier</div>
+        <b className={m.bossAmt}>£18,400</b>
+        <span className={m.panelBtn}>Confirm payment</span>
+      </div>
+      <div className={m.bossPaid}>
+        <b>£18,400 sent</b>
+        <span>New payee, just added</span>
+      </div>
+      <SceneCursor className={m.bossHand} />
     </div>
   );
 }
@@ -99,6 +144,11 @@ export function EmailBomb() {
         <span className={m.toastText}><b>IT Service Desk</b><small><em>External</em></small></span>
         <i className={m.accept} />
       </div>
+      <div className={m.remote}>
+        <b>Remote session started</b>
+        <span>IT Service Desk can see this screen</span>
+      </div>
+      <SceneCursor className={m.bombHand} />
     </div>
   );
 }

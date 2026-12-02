@@ -97,10 +97,7 @@
 .runTitle b { font-weight: 600; color: var(--s-text); }
 .runBody { display: grid; padding: var(--s-4); }
 .cmd { display: block; padding: var(--s-3); border: 1px solid var(--s-blue); border-radius: var(--s-r-sm); font: 500 calc(12 * var(--s-u))/1.4 var(--mono); color: var(--s-text); white-space: nowrap; overflow: hidden; }
-@media (prefers-reduced-motion: no-preference) {
-  .run { animation: rise .6s cubic-bezier(.2, .8, .2, 1) 1.2s both; }
-}
-@keyframes rise { from { opacity: 0; transform: translateY(calc(14 * var(--s-u))); } }
+/* The Run window and the script running afterwards are timed in the story loop below. */
 
 /* credential stuffing */
 .stat { display: flex; align-items: baseline; gap: var(--s-3); }
@@ -183,3 +180,132 @@
 @media (prefers-reduced-motion: no-preference) { .chat { animation: scroll2 10s linear infinite; } }
 @keyframes scroll2 { to { transform: translateY(-136px); } }
 
+
+/* click, payroll and charity stories. Still frames show the consequence. */
+.dim, .chDim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: color-mix(in oklch, var(--s-text) 28%, transparent);
+  opacity: .4;
+}
+.saved, .thanks, .exec {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  left: var(--s-5);
+  right: var(--s-5);
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border-radius: var(--s-r-lg);
+  background: var(--s-bg);
+  box-shadow: var(--s-shadow-lg);
+}
+.saved, .thanks { top: calc(150 * var(--s-u)); }
+.saved b, .thanks b, .exec b { font: 700 calc(17 * var(--s-u))/1.2 var(--font); letter-spacing: -.02em; }
+.saved span, .thanks span { font: 450 calc(14 * var(--s-u))/1.35 var(--font); }
+.exec {
+  top: auto;
+  bottom: var(--s-5);
+  background: var(--s-text);
+  color: var(--s-bg);
+}
+.exec pre { margin: 0; font: 500 calc(12.5 * var(--s-u))/1.45 var(--mono); white-space: pre-wrap; }
+
+/* clickfix still frame: the box is ticked and the hidden script is running */
+.check svg { opacity: 1; }
+.exec { opacity: 1; }
+.run { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .check svg { animation: cfTick 10s linear infinite; }
+  .check { animation: cfCheck 10s linear infinite; }
+  .run { animation: cfRun 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .exec { animation: cfExec 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .cfHand { animation: cfHand 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+}
+@keyframes cfTick {
+  0%, 16% { opacity: 0; }
+  18%, 86% { opacity: 1; }
+  90%, 100% { opacity: 0; }
+}
+@keyframes cfCheck {
+  0%, 16% { background: var(--s-bg); color: transparent; box-shadow: inset 0 0 0 1px var(--s-line); }
+  18%, 20% { background: var(--s-ok); color: var(--s-bg); box-shadow: 0 0 0 calc(4 * var(--s-u)) color-mix(in oklch, var(--s-ok) 40%, transparent); }
+  22%, 86% { background: var(--s-ok); color: var(--s-bg); box-shadow: none; }
+  90%, 100% { background: var(--s-bg); color: transparent; box-shadow: inset 0 0 0 1px var(--s-line); }
+}
+@keyframes cfRun {
+  0%, 20%, 52%, 100% { opacity: 0; transform: translateY(calc(14 * var(--s-u))); }
+  26%, 48% { opacity: 1; transform: none; }
+}
+@keyframes cfExec {
+  0%, 50%, 90%, 100% { opacity: 0; transform: translateY(calc(12 * var(--s-u))); }
+  56%, 86% { opacity: 1; transform: none; }
+}
+@keyframes cfHand {
+  0%, 4% { opacity: 1; transform: translate(calc(236 * var(--s-u)), calc(36 * var(--s-u))); }
+  12%, 14% { opacity: 1; transform: translate(calc(36 * var(--s-u)), calc(58 * var(--s-u))); }
+  16.5% { opacity: 1; transform: translate(calc(36 * var(--s-u)), calc(58 * var(--s-u))) scale(.86); }
+  18% { opacity: 1; transform: translate(calc(36 * var(--s-u)), calc(58 * var(--s-u))); }
+  24%, 100% { opacity: 0; transform: translate(calc(36 * var(--s-u)), calc(58 * var(--s-u))); }
+}
+
+/* payroll still frame: the details have already been saved */
+.saved { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .dim { animation: payDim 10s linear infinite; }
+  .saved { animation: paySaved 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .payHand { animation: payHand 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .page:has(.saved) .btn { animation: payBtn 10s linear infinite; }
+}
+@keyframes payDim {
+  0%, 24%, 90%, 100% { opacity: 0; }
+  32%, 86% { opacity: .4; }
+}
+@keyframes paySaved {
+  0%, 28%, 90%, 100% { opacity: 0; transform: translateY(calc(12 * var(--s-u))); }
+  36%, 86% { opacity: 1; transform: none; }
+}
+@keyframes payHand {
+  0%, 6% { opacity: 1; transform: translate(calc(236 * var(--s-u)), calc(40 * var(--s-u))); }
+  16%, 18% { opacity: 1; transform: translate(calc(160 * var(--s-u)), calc(338 * var(--s-u))); }
+  21% { opacity: 1; transform: translate(calc(160 * var(--s-u)), calc(338 * var(--s-u))) scale(.86); }
+  24% { opacity: 1; transform: translate(calc(160 * var(--s-u)), calc(338 * var(--s-u))); }
+  28%, 100% { opacity: 0; transform: translate(calc(160 * var(--s-u)), calc(338 * var(--s-u))); }
+}
+@keyframes payBtn {
+  0%, 18%, 26%, 100% { transform: none; }
+  21%, 23% { transform: scale(.97); }
+}
+
+/* fake charity still frame: the donation has gone */
+.thanks { opacity: 1; background: var(--s-danger-bg); color: var(--s-danger-ink); }
+.chDim { opacity: .4; }
+@media (prefers-reduced-motion: no-preference) {
+  .chDim { animation: chDim 10s linear infinite; }
+  .thanks { animation: chThanks 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .chHand { animation: chHand 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .red { animation: chBtn 10s linear infinite; }
+}
+@keyframes chDim {
+  0%, 22%, 90%, 100% { opacity: 0; }
+  30%, 86% { opacity: .4; }
+}
+@keyframes chThanks {
+  0%, 26%, 90%, 100% { opacity: 0; transform: translateY(calc(12 * var(--s-u))); }
+  34%, 86% { opacity: 1; transform: none; }
+}
+@keyframes chHand {
+  0%, 6% { opacity: 1; transform: translate(calc(236 * var(--s-u)), calc(40 * var(--s-u))); }
+  16%, 18% { opacity: 1; transform: translate(calc(160 * var(--s-u)), calc(318 * var(--s-u))); }
+  21% { opacity: 1; transform: translate(calc(160 * var(--s-u)), calc(318 * var(--s-u))) scale(.86); }
+  24% { opacity: 1; transform: translate(calc(160 * var(--s-u)), calc(318 * var(--s-u))); }
+  28%, 100% { opacity: 0; transform: translate(calc(160 * var(--s-u)), calc(318 * var(--s-u))); }
+}
+@keyframes chBtn {
+  0%, 18%, 26%, 100% { transform: none; }
+  21%, 23% { transform: scale(.97); }
+}

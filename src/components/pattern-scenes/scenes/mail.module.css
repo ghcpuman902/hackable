@@ -61,3 +61,263 @@
 .pay { display: flex; align-items: center; gap: var(--s-5); padding: var(--s-4); border: 1.5px solid #1f3a5f; /* brand: council navy */ border-radius: var(--s-r-sm); }
 .pay b { font: 650 calc(13.5 * var(--s-u))/1.25 var(--font); color: #1f3a5f; /* brand: council navy */ min-width: 0; flex-shrink: 1; overflow-wrap: anywhere; }
 
+/* Shared story overlays: a dimmer, a raised panel, a cursor path. Default styles are the still key frame
+   (the consequence). Motion is added only when the person has not asked for less of it. */
+.dim, .invDim, .bossDim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: color-mix(in oklch, var(--s-text) 28%, transparent);
+  opacity: .4;
+}
+.login, .pack, .drama, .walletSheet, .drain, .bossSheet, .bossPaid, .remote {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  left: var(--s-5);
+  right: var(--s-5);
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border-radius: var(--s-r-lg);
+  background: var(--s-bg);
+  box-shadow: var(--s-shadow-lg);
+}
+.panelH { font: 700 calc(17 * var(--s-u))/1.2 var(--font); letter-spacing: -.02em; }
+.field { display: grid; gap: var(--s-1); min-width: 0; }
+.field small { font: 550 calc(12.5 * var(--s-u))/1 var(--font); color: var(--s-muted); }
+.field > span { display: flex; align-items: center; height: calc(36 * var(--s-u)); padding: 0 var(--s-4); border: 1px solid var(--s-line); border-radius: var(--s-r); font: 500 calc(14 * var(--s-u))/1 var(--font); overflow: hidden; }
+.panelBtn, .wConfirm {
+  display: grid;
+  place-items: center;
+  height: calc(40 * var(--s-u));
+  margin-top: var(--s-2);
+  border-radius: var(--s-r);
+  background: var(--s-text);
+  color: var(--s-bg);
+  font: 600 calc(14.5 * var(--s-u))/1 var(--font);
+}
+.kv { display: grid; margin: 0; }
+.kv div { display: flex; justify-content: space-between; align-items: center; padding: var(--s-3) 0; border-bottom: 1px solid var(--s-line); font: 450 calc(14 * var(--s-u))/1 var(--font); }
+.kv dt { color: var(--s-muted); }
+.kv dd { font-weight: 550; }
+.kv code { font: 500 calc(13 * var(--s-u))/1 var(--mono); }
+
+/* state spearphishing: still frame is the remote access notice */
+.login, .pack { opacity: 0; }
+.drama { opacity: 1; top: calc(118 * var(--s-u)); background: var(--s-danger-bg); color: var(--s-danger-ink); }
+.drama b { font: 700 calc(18 * var(--s-u))/1.2 var(--font); letter-spacing: -.02em; }
+.drama span { font: 450 calc(14 * var(--s-u))/1.4 var(--font); }
+.login { top: calc(86 * var(--s-u)); }
+.pack { top: calc(150 * var(--s-u)); }
+.pack b { font: 650 calc(15 * var(--s-u))/1.2 var(--font); }
+.pack small { font: 450 calc(13 * var(--s-u))/1.2 var(--font); color: var(--s-muted); }
+.bar, .drainBar { display: block; height: calc(8 * var(--s-u)); border-radius: var(--s-pill); background: var(--s-surface); overflow: hidden; }
+.bar i, .drainBar i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--s-text); }
+.pwTrack { overflow: hidden; width: calc(104 * var(--s-u)); }
+.pwDots { display: block; font: 700 calc(16 * var(--s-u))/1 var(--font); letter-spacing: .12em; color: var(--s-text); white-space: nowrap; }
+.attach { position: relative; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dim { animation: spearDim 12s linear infinite; }
+  .login { animation: spearLogin 12s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .pwTrack { animation: typePw 12s linear infinite; }
+  .pack { animation: spearPack 12s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .bar i { width: 0; animation: spearBar 12s linear infinite; }
+  .drama { animation: spearDrama 12s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .spearHand { animation: spearHand 12s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .attach { animation: spearHit 12s linear infinite; }
+  .login .panelBtn { animation: spearBtn 12s linear infinite; }
+}
+@keyframes spearDim {
+  0%, 22%, 90%, 100% { opacity: 0; }
+  28%, 66% { opacity: .4; }
+  70%, 86% { opacity: .5; }
+}
+@keyframes spearLogin {
+  0%, 22%, 54%, 100% { opacity: 0; transform: translateY(calc(16 * var(--s-u))); }
+  28%, 50% { opacity: 1; transform: none; }
+}
+@keyframes typePw {
+  0%, 26% { width: 0; }
+  29% { width: calc(13 * var(--s-u)); }
+  32% { width: calc(26 * var(--s-u)); }
+  35% { width: calc(39 * var(--s-u)); }
+  38% { width: calc(52 * var(--s-u)); }
+  41% { width: calc(65 * var(--s-u)); }
+  43% { width: calc(78 * var(--s-u)); }
+  45%, 52% { width: calc(104 * var(--s-u)); }
+  54%, 100% { width: 0; }
+}
+@keyframes spearPack {
+  0%, 52%, 70%, 100% { opacity: 0; transform: translateY(calc(12 * var(--s-u))); }
+  56%, 66% { opacity: 1; transform: none; }
+}
+@keyframes spearBar {
+  0%, 54% { width: 0; }
+  66% { width: 100%; }
+  70%, 100% { width: 0; }
+}
+@keyframes spearDrama {
+  0%, 67%, 90%, 100% { opacity: 0; transform: scale(.98); filter: none; }
+  69% { opacity: 1; transform: translate(calc(3 * var(--s-u)), -1px) skewX(-2deg); }
+  70% { opacity: 1; transform: translate(calc(-4 * var(--s-u)), 1px); }
+  71% { opacity: 1; transform: translate(calc(2 * var(--s-u)), 0) skewX(2deg); }
+  73%, 86% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes spearHand {
+  0%, 5% { opacity: 1; transform: translate(calc(236 * var(--s-u)), calc(36 * var(--s-u))); }
+  16%, 17% { opacity: 1; transform: translate(calc(48 * var(--s-u)), calc(208 * var(--s-u))); }
+  18.5% { opacity: 1; transform: translate(calc(48 * var(--s-u)), calc(208 * var(--s-u))) scale(.86); }
+  20% { opacity: 1; transform: translate(calc(48 * var(--s-u)), calc(208 * var(--s-u))); }
+  32%, 44% { opacity: 1; transform: translate(calc(168 * var(--s-u)), calc(268 * var(--s-u))); }
+  46% { opacity: 1; transform: translate(calc(168 * var(--s-u)), calc(268 * var(--s-u))) scale(.86); }
+  48% { opacity: 1; transform: translate(calc(168 * var(--s-u)), calc(268 * var(--s-u))); }
+  52%, 100% { opacity: 0; transform: translate(calc(168 * var(--s-u)), calc(268 * var(--s-u))); }
+}
+@keyframes spearHit {
+  0%, 16%, 22%, 100% { box-shadow: none; }
+  18%, 20% { box-shadow: 0 0 0 calc(4 * var(--s-u)) color-mix(in oklch, var(--s-text) 16%, transparent); }
+}
+@keyframes spearBtn {
+  0%, 44%, 50%, 100% { transform: none; }
+  46%, 47.5% { transform: scale(.97); }
+}
+
+/* fake investor: still frame is the emptied wallet */
+.invDim { opacity: .4; }
+.walletSheet { opacity: 0; top: auto; bottom: var(--s-4); }
+.drain { opacity: 1; top: calc(120 * var(--s-u)); }
+.drain small { font: 550 calc(13 * var(--s-u))/1 var(--font); color: var(--s-muted); }
+.bal { position: relative; display: grid; font: 700 calc(36 * var(--s-u))/1 var(--font); letter-spacing: -.035em; font-variant-numeric: tabular-nums; color: var(--s-danger-ink); }
+.balFull, .balZero { grid-area: 1 / 1; }
+.balFull { opacity: 0; color: var(--s-text); }
+.balZero { opacity: 1; }
+.drainBar i { width: 0; background: var(--s-danger); }
+.drainNote { font: 500 calc(13.5 * var(--s-u))/1.3 var(--font); color: var(--s-danger-ink); }
+.wOrigin { justify-self: start; padding: var(--s-2) var(--s-3); border: 1px solid var(--s-line); border-radius: var(--s-pill); font: 550 calc(12.5 * var(--s-u))/1 var(--font); }
+.wBtns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin-top: var(--s-2); }
+.wBtns span { display: grid; place-items: center; height: calc(40 * var(--s-u)); border-radius: var(--s-pill); border: 1px solid var(--s-line); font: 600 calc(14.5 * var(--s-u))/1 var(--font); }
+.wBtns .wConfirm { margin-top: 0; border-color: var(--s-text); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .invDim { animation: invDim 12s linear infinite; }
+  .walletSheet { animation: invSheet 12s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .drain { animation: invDrain 12s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .balFull { animation: invFull 12s linear infinite; }
+  .balZero { animation: invZero 12s linear infinite; }
+  .drainBar i { animation: invBar 12s linear infinite; }
+  .invHand { animation: invHand 12s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .connect { animation: invHit 12s linear infinite; }
+  .wConfirm { animation: invBtn 12s linear infinite; }
+}
+@keyframes invDim {
+  0%, 22%, 90%, 100% { opacity: 0; }
+  28%, 86% { opacity: .4; }
+}
+@keyframes invSheet {
+  0%, 22%, 48%, 100% { opacity: 0; transform: translateY(calc(24 * var(--s-u))); }
+  28%, 44% { opacity: 1; transform: none; }
+}
+@keyframes invDrain {
+  0%, 44%, 90%, 100% { opacity: 0; transform: translateY(calc(12 * var(--s-u))); }
+  48%, 86% { opacity: 1; transform: none; }
+}
+@keyframes invFull {
+  0%, 46%, 62%, 100% { opacity: 0; }
+  48%, 56% { opacity: 1; }
+}
+@keyframes invZero {
+  0%, 56% { opacity: 0; }
+  64%, 86% { opacity: 1; }
+  90%, 100% { opacity: 0; }
+}
+@keyframes invBar {
+  0%, 48% { width: 100%; }
+  68%, 86% { width: 0; }
+  90%, 100% { width: 100%; }
+}
+@keyframes invHand {
+  0%, 5% { opacity: 1; transform: translate(calc(236 * var(--s-u)), calc(36 * var(--s-u))); }
+  16%, 17% { opacity: 1; transform: translate(calc(110 * var(--s-u)), calc(286 * var(--s-u))); }
+  18.5% { opacity: 1; transform: translate(calc(110 * var(--s-u)), calc(286 * var(--s-u))) scale(.86); }
+  20% { opacity: 1; transform: translate(calc(110 * var(--s-u)), calc(286 * var(--s-u))); }
+  30%, 36% { opacity: 1; transform: translate(calc(214 * var(--s-u)), calc(348 * var(--s-u))); }
+  38% { opacity: 1; transform: translate(calc(214 * var(--s-u)), calc(348 * var(--s-u))) scale(.86); }
+  40% { opacity: 1; transform: translate(calc(214 * var(--s-u)), calc(348 * var(--s-u))); }
+  44%, 100% { opacity: 0; transform: translate(calc(214 * var(--s-u)), calc(348 * var(--s-u))); }
+}
+@keyframes invHit {
+  0%, 16%, 22%, 100% { box-shadow: none; }
+  18%, 20% { box-shadow: 0 0 0 calc(4 * var(--s-u)) color-mix(in oklch, var(--s-bg) 40%, transparent); }
+}
+@keyframes invBtn {
+  0%, 36%, 42%, 100% { transform: none; }
+  38%, 39.5% { transform: scale(.97); }
+}
+
+/* fake boss: still frame is the payment sent notice */
+.bossDim { opacity: .4; }
+.bossSheet { opacity: 0; top: calc(140 * var(--s-u)); }
+.bossPaid { opacity: 1; top: calc(150 * var(--s-u)); background: var(--s-danger-bg); color: var(--s-danger-ink); }
+.bossPaid b { font: 700 calc(18 * var(--s-u))/1.2 var(--font); letter-spacing: -.02em; }
+.bossPaid span { font: 450 calc(14 * var(--s-u))/1.3 var(--font); }
+.bossAmt { font: 700 calc(32 * var(--s-u))/1 var(--font); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bossDim { animation: bossDim 10s linear infinite; }
+  .bossSheet { animation: bossSheet 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .bossPaid { animation: bossPaid 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .bossHand { animation: bossHand 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .bossSheet .panelBtn { animation: bossBtn 10s linear infinite; }
+}
+@keyframes bossDim {
+  0%, 8%, 90%, 100% { opacity: 0; }
+  16%, 86% { opacity: .4; }
+}
+@keyframes bossSheet {
+  0%, 8%, 52%, 100% { opacity: 0; transform: translateY(calc(20 * var(--s-u))); }
+  16%, 46% { opacity: 1; transform: none; }
+}
+@keyframes bossPaid {
+  0%, 52%, 90%, 100% { opacity: 0; transform: scale(.98); }
+  58%, 86% { opacity: 1; transform: none; }
+}
+@keyframes bossHand {
+  0%, 4% { opacity: 1; transform: translate(calc(236 * var(--s-u)), calc(36 * var(--s-u))); }
+  14%, 34% { opacity: 1; transform: translate(calc(168 * var(--s-u)), calc(244 * var(--s-u))); }
+  38% { opacity: 1; transform: translate(calc(168 * var(--s-u)), calc(244 * var(--s-u))) scale(.86); }
+  42% { opacity: 1; transform: translate(calc(168 * var(--s-u)), calc(244 * var(--s-u))); }
+  48%, 100% { opacity: 0; transform: translate(calc(168 * var(--s-u)), calc(244 * var(--s-u))); }
+}
+@keyframes bossBtn {
+  0%, 36%, 44%, 100% { transform: none; }
+  38%, 41% { transform: scale(.97); }
+}
+
+/* email bomb: still frame keeps the toast and shows the remote session */
+.remote { opacity: 1; top: auto; bottom: calc(86 * var(--s-u)); background: var(--s-danger-bg); color: var(--s-danger-ink); }
+.remote b { font: 700 calc(15 * var(--s-u))/1.2 var(--font); }
+.remote span { font: 450 calc(13 * var(--s-u))/1.3 var(--font); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .remote { animation: bombRemote 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .bombHand { animation: bombHand 10s cubic-bezier(.2, .8, .2, 1) infinite; }
+  .accept { animation: ring 1.4s ease-in-out 1.4s infinite, bombHit 10s linear infinite; }
+}
+@keyframes bombRemote {
+  0%, 28%, 90%, 100% { opacity: 0; transform: translateY(calc(10 * var(--s-u))); }
+  36%, 86% { opacity: 1; transform: none; }
+}
+@keyframes bombHand {
+  0%, 8% { opacity: 0; transform: translate(calc(250 * var(--s-u)), calc(200 * var(--s-u))); }
+  16%, 20% { opacity: 1; transform: translate(calc(300 * var(--s-u)), calc(360 * var(--s-u))); }
+  23% { opacity: 1; transform: translate(calc(300 * var(--s-u)), calc(360 * var(--s-u))) scale(.86); }
+  26% { opacity: 1; transform: translate(calc(300 * var(--s-u)), calc(360 * var(--s-u))); }
+  32%, 100% { opacity: 0; transform: translate(calc(300 * var(--s-u)), calc(360 * var(--s-u))); }
+}
+@keyframes bombHit {
+  0%, 20%, 28%, 100% { filter: none; }
+  23%, 25% { filter: brightness(1.1); }
+}
