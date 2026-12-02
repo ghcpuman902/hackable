@@ -1,45 +1,53 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildAgentPrompt, GUIDE_URL, MAX_PATTERNS, techLevel, type PromptContext } from "../agent-prompt";
-import { PATTERN_LIST } from "../patterns";
+import {
+  agentGuideMarkdown, coreWordCount, llmsTxt, parsePatternGuideId, patternGuideMarkdown,
+  patternGuidePath, patternGuideUrl, wordCount,
+} from "../agent-guide";
+import { buildAgentPrompt, GUIDE_URL, MAX_PATTERNS, patternLinks, techLevel, type PromptContext } from "../agent-prompt";
+import { PATTERN_LIST, PATTERNS } from "../patterns";
 
 const base: PromptContext = { profile: null, flags: [], patterns: [] };
+const noSiteUrls = (text: string) => text.replace(/https:\/\/mangle-hackable\.vercel\.app\/\S+/g, "URL");
 
 describe("the copied prompt", () => {
-  it("points the agent at the hosted guide by its full address", () => {
+  it("points the agent at the short hosted guide by its full address", () => {
     expect(GUIDE_URL).toBe("https://mangle-hackable.vercel.app/agent.md");
-    expect(buildAgentPrompt(base)).toContain(`Read this guide first and follow it: ${GUIDE_URL}`);
+    expect(buildAgentPrompt(base)).toContain(`Read this short guide first and follow it: ${GUIDE_URL}`);
     expect(buildAgentPrompt()).toContain(GUIDE_URL);
   });
 
-  it("names the scams and risks the report shows, as plain labels", () => {
+  it("lists the report's scams with a direct page for each, plus the risk and profile labels", () => {
     const text = buildAgentPrompt({ profile: "Crypto Worker", flags: ["passwords-in-breaches", "stealer-log-hit"], patterns: ["wallet-drainer", "sim-swap"] });
-    expect(text).toContain("Wallet drainer site; SIM swap");
+    expect(text).toContain(`- Wallet drainer site: ${patternGuideUrl("wallet-drainer")}`);
+    expect(text).toContain(`- SIM swap: ${patternGuideUrl("sim-swap")}`);
     expect(text).toContain("Passwords in breaches; Stealer log hit");
     expect(text).toContain("My profile label: Crypto Worker.");
   });
 
-  it("names at most five scams, most relevant first, and no dashes outside the address", () => {
-    const text = buildAgentPrompt({ profile: null, flags: [], patterns: PATTERN_LIST.map((p) => p.id) });
-    const named = PATTERN_LIST.slice(0, MAX_PATTERNS).map((p) => p.name.replace(/\p{Dash}/gu, " ").replace(/\s+/g, " ").trim());
-    expect(text).toContain(named.join("; "));
-    expect(text).not.toContain(PATTERN_LIST[MAX_PATTERNS].name);
-    expect(text.replace(GUIDE_URL, "").match(/\p{Dash}/gu)).toBeNull();
+  it("names at most five scams, most relevant first, and no dashes outside addresses", () => {
+    const ids = PATTERN_LIST.map((p) => p.id);
+    const text = buildAgentPrompt({ profile: null, flags: [], patterns: ids });
+    const linked = patternLinks(ids);
+    expect(linked).toHaveLength(MAX_PATTERNS);
+    for (const p of linked) expect(text).toContain(`- ${p.name}: ${p.url}`);
+    expect(text).not.toContain(PATTERNS[PATTERN_LIST[MAX_PATTERNS].id].name.replace(/\p{Dash}/gu, " "));
+    expect(noSiteUrls(text)).not.toMatch(/[‒-―]/);
   });
 
-  it("asks for a plan, one step at a time, check ins and approval, and never for secrets", () => {
+  it("asks for a plan, one step at a time, check ins, approval, and reminders, and never for secrets", () => {
     const text = buildAgentPrompt(base);
     expect(text).toMatch(/at most five steps/);
     expect(text).toMatch(/one action at a time/);
     expect(text).toMatch(/check in briefly and wait/);
     expect(text).toMatch(/Ask before you touch anything on my accounts/);
     expect(text).toMatch(/never ask for my passwords or codes/);
+    expect(text).toMatch(/If you can set reminders, spread the plan over a few days/);
   });
 
   it("carries labels only: no share link, handle, email or address", () => {
     const text = buildAgentPrompt({ profile: "Crypto Worker", flags: ["public-email-in-commits"], patterns: ["wallet-drainer"], github: true });
-    expect(text).not.toMatch(/\/r\/|@|https?:\/\/(?!mangle-hackable\.vercel\.app\/agent\.md)/);
+    expect(text).not.toMatch(/\/r\/|@|\?q=/);
+    expect(text).not.toMatch(/https?:\/\/(?!mangle-hackable\.vercel\.app\/agent(?:\.md|\/patterns\/))/);
   });
 });
 
@@ -62,21 +70,38 @@ describe("the technical level hint", () => {
   });
 });
 
-describe("the hosted guide (public/agent.md)", () => {
-  const guide = readFileSync(join(process.cwd(), "public", "agent.md"), "utf8");
-  it("is markdown for an agent reader, with the sections it promises", () => {
+describe("the hosted guide", () => {
+  const guide = agentGuideMarkdown();
+  it("is a short core guide with the sections it promises", () => {
     expect(guide.startsWith("# Hackable guide for AI assistants")).toBe(true);
-    for (const h of ["## How to talk to them", "## Match their level", "## The plan, in order of impact", "## If they have already been hit", "## Sources"]) expect(guide).toContain(h);
+    for (const h of [
+      "## How to talk to them", "## Match their level", "## The plan, in order of impact",
+      "## Habits that beat scams", "## If they have already been hit", "## Where to report in the UK",
+      "## If you can set reminders", "## Scam pages", "## Sources",
+    ]) expect(guide).toContain(h);
+    /* The instructional body (everything except the 26-link index and the source list) stays near the 800-word aim. */
+    expect(coreWordCount(guide)).toBeLessThan(1000);
+    expect(wordCount(guide)).toBeLessThan(1300);
   });
-  it("links the catalogue and names only real pattern ids", () => {
-    expect(guide).toContain("https://mangle-hackable.vercel.app/patterns");
-    const real = new Set(PATTERN_LIST.map((p) => p.id));
-    const list = guide.split("The ids are:")[1].split("\n").find((l) => l.includes("contagious-interview"))!;
-    for (const id of list.split(",").map((s) => s.trim())) expect(real.has(id as never), id).toBe(true);
-    for (const [, id] of guide.matchAll(/\/patterns#([a-z-]+)/g)) expect(real.has(id as never), id).toBe(true);
+  it("links a page for every pattern, and those pages exist and stay in sync with the catalogue", () => {
+    for (const p of PATTERN_LIST) {
+      expect(guide).toContain(patternGuideUrl(p.id));
+      const page = patternGuideMarkdown(p.id);
+      expect(page, p.id).toBeTruthy();
+      expect(page!).toContain(`# ${p.name.replace(/\p{Dash}/gu, " ").replace(/\s+/g, " ").trim()}`);
+      expect(page!).toContain(GUIDE_URL);
+      expect(parsePatternGuideId(p.id)).toBe(p.id);
+      expect(parsePatternGuideId(`${p.id}.md`)).toBe(p.id);
+      expect(patternGuidePath(p.id)).toBe(`/agent/patterns/${p.id}.md`);
+    }
+    expect(parsePatternGuideId("not-a-pattern")).toBeNull();
   });
-  it("uses no long dashes and points UK readers to Report Fraud", () => {
+  it("uses no long dashes and points UK readers to Report Fraud, and llms.txt points at the same pages", () => {
     expect(guide).not.toMatch(/[\u2012-\u2015]/);
     expect(guide).toContain("reportfraud.police.uk");
+    const index = llmsTxt();
+    expect(index.startsWith("# Hackable")).toBe(true);
+    expect(index).toContain(GUIDE_URL);
+    for (const p of PATTERN_LIST) expect(index).toContain(patternGuideUrl(p.id));
   });
 });

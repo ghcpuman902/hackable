@@ -51,7 +51,18 @@ test("Copy prompt sits left of Share report, the same size, with the guide link 
   await expect(page.locator(".share-note")).toContainText("no passwords or personal details");
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toContain("https://mangle-hackable.vercel.app/agent.md");
-  expect(text).toContain("Stolen login session; Fake job coding test");
+  expect(text).toContain("Stolen login session: https://mangle-hackable.vercel.app/agent/patterns/pass-the-cookie.md");
+  expect(text).toContain("Fake job coding test: https://mangle-hackable.vercel.app/agent/patterns/contagious-interview.md");
+  const urls = [...text.matchAll(/https:\/\/mangle-hackable\.vercel\.app\/agent\/patterns\/[a-z0-9-]+\.md/g)].map((m) => m[0]);
+  expect(urls.length).toBeGreaterThan(0);
+  for (const url of urls) {
+    const res = await page.request.get(new URL(url).pathname);
+    expect(res.status(), url).toBe(200);
+    expect(res.headers()["content-type"]).toContain("text/markdown");
+    const name = text.match(new RegExp(`^- (.+): ${url.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}$`, "m"))?.[1];
+    expect(name).toBeTruthy();
+    expect(await res.text()).toContain(`# ${name}`);
+  }
   expect(text).toContain("My profile label: Crypto Worker.");
   expect(text).toMatch(/How technical I seem.*I work with code/);
   expect(text).not.toContain("Kai");
@@ -60,4 +71,24 @@ test("Copy prompt sits left of Share report, the same size, with the guide link 
   await expect(copy).toHaveText("Copy prompt", { timeout: 4000 });
   const a2 = (await copy.boundingBox())!;
   expect(Math.abs(a2.width - a!.width)).toBeLessThan(1);
+});
+
+test("every pattern page and the llms.txt index are served", async ({ request }) => {
+  const guide = await request.get("/agent.md");
+  expect(guide.status()).toBe(200);
+  const index = await request.get("/llms.txt");
+  expect(index.status()).toBe(200);
+  expect(index.headers()["content-type"]).toContain("text/plain");
+  const list = await index.text();
+  expect(list).toContain("# Hackable");
+  const paths = [...list.matchAll(/\/agent\/patterns\/[a-z0-9-]+\.md/g)].map((m) => m[0]);
+  expect(paths.length).toBeGreaterThan(20);
+  for (const path of [...new Set(paths)]) {
+    const res = await request.get(path);
+    expect(res.status(), path).toBe(200);
+    expect(res.headers()["content-type"]).toContain("text/markdown");
+    expect(await res.text()).toMatch(/^# /);
+  }
+  const missing = await request.get("/agent/patterns/not-a-pattern.md");
+  expect(missing.status()).toBe(404);
 });
