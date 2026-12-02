@@ -170,7 +170,8 @@
       "sources": [
         "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-341a",
         "https://www.microsoft.com/en-us/security/blog/2025/01/16/new-star-blizzard-spear-phishing-campaign-targets-whatsapp-accounts/",
-        "https://attack.mitre.org/techniques/T1566/001/"
+        "https://attack.mitre.org/techniques/T1566/001/",
+        "https://thehackernews.com/2026/12/new-protopterus-windows-spyware-found.html"
       ],
       "status": "existing"
     },

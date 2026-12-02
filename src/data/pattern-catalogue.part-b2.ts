@@ -61,6 +61,7 @@ export const SOURCES_B2: CatalogueSource[] = [
   { id: "microsoft-star-blizzard-2025", title: "New Star Blizzard spear-phishing campaign targets WhatsApp accounts", outlet: "Microsoft Threat Intelligence", url: "https://www.microsoft.com/en-us/security/blog/2025/01/16/new-star-blizzard-spear-phishing-campaign-targets-whatsapp-accounts/", date: "2025-01-16" },
   { id: "google-coldriver-lostkeys-2025", title: "COLDRIVER Using New Malware To Steal Documents From Western Targets and NGOs", outlet: "Google Threat Intelligence Group", url: "https://cloud.google.com/blog/topics/threat-intelligence/coldriver-steal-documents-western-targets-ngos", date: "2025-05-07" },
   { id: "google-unc6293-2025", title: "What's in an ASP? Creative Phishing Attack on Prominent Academics and Critics of Russia", outlet: "Google Threat Intelligence Group", url: "https://cloud.google.com/blog/topics/threat-intelligence/creative-phishing-academics-critics-of-russia", date: "2025-06-18" },
+  { id: "thn-protopterus-2026", title: "New Protopterus Windows Spyware Found Targeting Families of Azerbaijani Political Prisoners", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/new-protopterus-windows-spyware-found.html", date: "2026-12-01" },
 
   // Doxxing and swatting
   { id: "ic3-swatting-2025", title: "Threat Actors Use \"Swatting\" to Target Victims Nationwide", outlet: "FBI IC3", url: "https://www.ic3.gov/PSA/2025/PSA250429", date: "2025-04-29" },
@@ -313,13 +314,13 @@ export const PART_B2: PatternMeta[] = [
       { signal: "linkedin-presence", weight: 1 },
       { signal: "email-exposed", weight: 2 },
     ],
-    prevalence: { level: "common", trend: "rising", asOf: "2025-06-18", sourceIds: ["google-unc6293-2025", "google-coldriver-lostkeys-2025", "microsoft-star-blizzard-2025", "register-apt42-2024"] },
+    prevalence: { level: "common", trend: "rising", asOf: "2026-12-01", sourceIds: ["google-unc6293-2025", "google-coldriver-lostkeys-2025", "microsoft-star-blizzard-2025", "register-apt42-2024", "thn-protopterus-2026"] },
     cases: [
+      { title: "A fake funding email and a fake Facebook profile aimed Protopterus spyware at the spouses of jailed Azerbaijani dissidents and KharCenter staff; none are reported to have opened it", date: "2026-12-01", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/new-protopterus-windows-spyware-found.html" },
       { title: "Impersonating the US State Department, UNC6293 persuaded academics and Russia critics to create and share an app password", date: "2025-06-18", outlet: "Google Threat Intelligence Group", url: "https://cloud.google.com/blog/topics/threat-intelligence/creative-phishing-academics-critics-of-russia" },
-      { title: "Star Blizzard invited targets to a WhatsApp group about Ukraine NGOs, using a QR code that linked their account", date: "2025-01-16", outlet: "Microsoft Threat Intelligence", url: "https://www.microsoft.com/en-us/security/blog/2025/01/16/new-star-blizzard-spear-phishing-campaign-targets-whatsapp-accounts/" },
       { title: "COLDRIVER used a fake CAPTCHA lure to deliver LOSTKEYS malware against Western targets and NGOs", date: "2025-05-07", outlet: "Google Threat Intelligence Group", url: "https://cloud.google.com/blog/topics/threat-intelligence/coldriver-steal-documents-western-targets-ngos" },
     ],
-    channels: ["email", "whatsapp", "linkedin", "calendar invite", "pdf"],
+    channels: ["email", "whatsapp", "facebook", "linkedin", "calendar invite", "pdf"],
     unfolds: [
       "The target's work, topics and contacts are researched from public pages",
       "A known official, researcher or institution is impersonated",
