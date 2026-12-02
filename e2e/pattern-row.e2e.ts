@@ -32,7 +32,7 @@ for (const person of PEOPLE) {
 
     for (let i = 0; i < n; i++) {
       const card = cards.nth(i);
-      await expect(card).toHaveAttribute("href", /^\/patterns#[a-z0-9-]+$/);
+      await expect(card).toHaveAttribute("href", /^\/patterns\?pattern=[a-z0-9-]+$/);
       await expect(card.locator('[role="img"]')).toBeVisible();
     }
     const tops = await cards.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import SiteFooter from "@/components/SiteFooter";
+import { PatternSheetProvider } from "@/components/PatternSheet";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mangle-hackable.vercel.app"),
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-GB">
-      <body>{children}<SiteFooter /></body>
+      <body><PatternSheetProvider>{children}<SiteFooter /></PatternSheetProvider></body>
     </html>
   );
 }

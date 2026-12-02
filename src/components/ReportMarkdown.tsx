@@ -10,6 +10,9 @@ import { parseReport } from "@/lib/report-md";
 import { shownRefs, type ShownRef } from "@/lib/report-refs";
 import { NebiusCredit } from "./Credits";
 import { SourceSheet } from "./SourceSheet";
+import { PatternOpenLink } from "./PatternSheet";
+import { PATTERN_IDS } from "@/lib/pattern-link";
+import type { PatternId } from "@/lib/patterns";
 import { Lucide } from "./icons";
 import { BRAND_BG, BrandIcon } from "./brand-icons";
 import { logoFor, SAMPLE } from "@/lib/source-logo";
@@ -85,6 +88,9 @@ function RefLink({ r, sourceGroups, className }: { r: ShownRef; sourceGroups: So
   const group = r.url.startsWith("source-sheet:") ? sourceGroups.find((g) => `source-sheet:${g.id}` === r.url) : undefined;
   const logo = <SourceLogo url={r.url} />;
   if (group) return <SourceSheet group={group} icon={logo} />;
+  /* A reference to one of our patterns (/patterns#id) opens that pattern's sheet where the reader is. */
+  const pattern = /^\/patterns#([a-z0-9-]+)$/.exec(r.url)?.[1];
+  if (r.internal && pattern && Object.hasOwn(PATTERN_IDS, pattern)) return <PatternOpenLink id={pattern as PatternId} className={className}>{logo}{r.label}</PatternOpenLink>;
   if (r.internal) return <a className={className} href={r.url}>{logo}{r.label}</a>;
   const a = <a className={className} href={r.url} target="_blank" rel="noopener noreferrer">{logo}{r.label}</a>;
   /* A source page previews on hover like the "Is this you?" pills; a lookup address or a sample fact keeps the plain link. */

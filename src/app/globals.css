@@ -115,6 +115,7 @@ a.sec{padding-right:64px}
 .lesson{margin:14px 0 0;font:600 16px/1.4 var(--font);letter-spacing:-.01em;color:var(--n900)}
 .cite{display:block;margin-top:8px;font:500 12px/1.4 var(--font);color:#a3a3a3}
 .cite a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.pat-scene-open{display:block;color:inherit;text-decoration:none}
 .chain li:not([data-id]){cursor:default}
 /* self ticked flags: no public source shows these, so only the person sets them */
 .tick-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}

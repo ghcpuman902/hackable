@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
+import { PatternOpenLink } from "@/components/PatternSheet";
 import { Rail } from "@/components/Rail";
 import { PatternScene } from "@/components/pattern-scenes";
 import { reportPatterns } from "@/lib/report-refs";
@@ -26,13 +26,13 @@ export default function PatternCards({ markdown, ids }: { markdown?: string; ids
       <ul ref={setRow} className="pr-row" onFocus={(e) => e.target.scrollIntoView({ block: "nearest", inline: "nearest" })}>
         {items.map((p) => (
           <li key={p.id}>
-            <Link className="pr-card" href={`/patterns#${p.id}`}>
+            <PatternOpenLink className="pr-card" id={p.id}>
               <PatternScene id={p.id} />
               <span className="pr-tx">
                 <b>{p.name}</b>
                 <span>{p.oneLine}</span>
               </span>
-            </Link>
+            </PatternOpenLink>
           </li>
         ))}
       </ul>

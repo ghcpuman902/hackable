@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { Lucide, Tile } from "./icons";
 import { FLAG_LABEL, type FlagId, type SelfFlagId } from "@/lib/flags";
 import { PatternScene } from "./pattern-scenes";
+import { PatternOpenLink } from "./PatternSheet";
 import { PATTERNS, type PatternId } from "@/lib/patterns";
 import type { Preset } from "@/lib/presets";
 import { DEMO_EMAIL, type MiniName, type Profile, type ScanResult, type ScanTool } from "@/lib/synthetic";
@@ -83,9 +84,9 @@ export function PatternSec({ id }: { id: PatternId; who?: string }) {
           {p.steps.map((n, i) => <li key={n}>{i > 0 && <span className="ar" aria-hidden="true"><Lucide name="arrow-right" /></span>}<span className="st">{n}</span></li>)}
         </ol>
         <p className="lesson">{p.advice}</p>
-        <span className="cite">{p.name}{p.sources.map((u) => <span key={u}> · <a href={u} target="_blank" rel="noreferrer">{host(u)}</a></span>)}</span>
+        <span className="cite"><PatternOpenLink id={id} className="cite-open">{p.name}</PatternOpenLink>{p.sources.map((u) => <span key={u}> · <a href={u} target="_blank" rel="noreferrer">{host(u)}</a></span>)}</span>
       </div>
-      <div className="pat-scene"><PatternScene id={id} /></div>
+      <div className="pat-scene"><PatternOpenLink id={id} className="pat-scene-open" tabIndex={-1} aria-hidden="true"><PatternScene id={id} /></PatternOpenLink></div>
     </section>
   );
 }

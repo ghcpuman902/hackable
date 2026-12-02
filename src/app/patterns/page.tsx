@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import SiteNav from "@/components/SiteNav";
+import { PatternOpenLink } from "@/components/PatternSheet";
 import { PatternScene } from "@/components/pattern-scenes";
 import { PATTERNS, type PatternId } from "@/lib/patterns";
 import PatternTabs from "./PatternTabs";
@@ -44,7 +45,7 @@ export default function PatternsPage() {
                     <li key={p.id} id={p.id} className="pt-card">
                       <PatternScene id={p.id} />
                       <div className="pt-tx">
-                        <h3>{p.name}</h3>
+                        <h3><PatternOpenLink id={p.id} className="pt-open">{p.name}</PatternOpenLink></h3>
                         <p>{p.oneLine}</p>
                         {p.sources.length > 0 && (
                           <div className="pt-refs">
