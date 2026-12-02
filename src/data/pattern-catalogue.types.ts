@@ -2,7 +2,7 @@
 // Hidden research metadata used by the deterministic pattern scoring; not shown to users.
 
 export type Trait = "developer"|"job-seeker"|"executive"|"finance-staff"|"hr-staff"|"crypto-holder"|"traveller"|"recent-mover"|"older-person"|"public-figure"|"parent"|"online-seller"|"small-business"|"journalist-activist"|"student"|"general";
-export type Signal = "public-commit-email"|"github-profile"|"breach-any"|"breach-password"|"breach-travel"|"breach-marketplace"|"stealer-log"|"gravatar"|"linkedin-presence"|"same-username-many-sites"|"news-mentions"|"public-role"|"crypto-activity"|"phone-exposed"|"address-exposed"|"job-change"|"large-following"|"dev-forum-activity"|"email-exposed";
+export type Signal = "public-commit-email"|"github-profile"|"breach-any"|"breach-password"|"breach-travel"|"breach-marketplace"|"stealer-log"|"gravatar"|"linkedin-presence"|"same-username-many-sites"|"news-mentions"|"public-role"|"crypto-activity"|"phone-exposed"|"address-exposed"|"job-change"|"large-following"|"dev-forum-activity"|"email-exposed"|"startup-founder";
 export type CatalogueSource = { id: string; title: string; outlet: string; url: string; date: string /* YYYY-MM-DD as published */ };
 export type PatternMeta = {
   id: string;                      // one of the existing ids in src/lib/fraud-patterns.json, or a new kebab id

@@ -19,6 +19,10 @@ export type Findings = Partial<Record<ScanTool, ScanResult>>;
 /* Breach names that point at crypto (an exchange, wallet or crypto forum account). A lead, not proof of holdings. */
 const CRYPTO_BREACH = /coinbase|binance|kraken|bitfinex|bitstamp|gemini|crypto|bitcoin|\bbtc\b|ledger|trezor|metamask|blockchain|coinmarketcap|kucoin|bybit|okx|gate\.io|nicehash|\bnft\b|opensea/i;
 
+/* Someone named as a founder. Read only from titles and bios, never page text: the title of a confirmed web result (one that
+   carries the person's own email or handle) or the person's own public Gravatar bio. A "possible" result may be a namesake and never counts. */
+const FOUNDER = /\b(?:co-?founder|founder)\b(?!-)/i;
+
 const live = (r?: ScanResult) => !!r && r.source !== "skipped" && r.source !== "unavailable";
 
 /* Signals read from the scan's tool results and the flags that were shown ("yes" only). */
@@ -49,6 +53,11 @@ export function signalsFrom(findings: Findings, flags: readonly Pick<FlagHit, "i
   add("address-exposed", yes.has("home-address-exposed"));
   add("job-change", yes.has("just-changed-jobs"));
   add("dev-forum-activity", forums.includes("Hacker News") || socials.includes("Keybase"));
+  const founderText = [
+    ...(live(findings.web) ? findings.web!.facts?.webResults ?? [] : []).map((r) => r.title ?? ""),
+    ...(live(findings.social) ? [findings.social!.facts?.gravatar?.bio ?? ""] : []),
+  ];
+  add("startup-founder", founderText.some((t) => FOUNDER.test(t)));
   /* The email is out in the open: in a breach, in public commits, on a public Gravatar profile or listed on a public page. */
   const listed = live(findings.web) && (findings.web!.facts?.publicEmails ?? []).length > 0;
   add("email-exposed", breachAny || yes.has("public-email-in-commits") || socials.includes("Gravatar") || listed);

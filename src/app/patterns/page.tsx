@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 /* Every pattern in fraud-patterns.json, wording kept exactly, grouped as Mangle asked (24 Nov). The fake robot check
    was added by the 25 Nov research pass. */
 const GROUPS: { title: string; ids: PatternId[] }[] = [
-  { title: "Work and money", ids: ["contagious-interview", "task-scam", "fake-boss-payment", "payroll-change"] },
+  { title: "Work and money", ids: ["contagious-interview", "task-scam", "fake-boss-payment", "payroll-change", "fake-investor-crypto-collateral"] },
   { title: "Logins and accounts", ids: ["pass-the-cookie", "credential-stuffing", "mfa-fatigue", "sim-swap", "leaked-password-extortion", "clickfix-fake-captcha"] },
   { title: "Calls and impersonation", ids: ["email-bomb-fake-it-support", "fake-bank-call", "voice-clone-family"] },
   { title: "Crypto and romance", ids: ["deepfake-crypto-giveaway", "wallet-drainer", "pig-butchering", "romance-scam"] },

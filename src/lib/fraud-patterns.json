@@ -663,6 +663,28 @@
         "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html"
       ],
       "status": "new"
+    },
+    {
+      "id": "fake-investor-crypto-collateral",
+      "name": "Fake investor asking for crypto as proof",
+      "triggeredBy": {
+        "flags": [],
+        "profiles": [],
+        "baseline": false
+      },
+      "oneLine": "A keen investor who asks to see your crypto before they pay a penny.",
+      "explain": "Someone posing as a European venture capitalist emails a startup out of the blue to offer money, and spends months on contracts and letters of intent. They ask you to travel to Amsterdam or Barcelona, then say you must prove you hold at least 10% of the investment in crypto. To prove it you hand over your private keys, send the funds to their wallet or link your wallet to their site, and it is emptied.",
+      "steps": [
+        "Investor emails",
+        "Crypto proof asked",
+        "Wallet emptied"
+      ],
+      "advice": "A real investor does not ask a startup to prove it holds crypto, so never share a private key, move funds or link your wallet for one. Check who they are through someone you already trust, and be wary of 'that is how it is done in Europe'.",
+      "sources": [
+        "https://www.ic3.gov/PSA/2026/PSA261201",
+        "https://therecord.media/tech-startup-founders-crypto-scam-fbi-warning"
+      ],
+      "status": "new"
     }
   ],
   "flags": [

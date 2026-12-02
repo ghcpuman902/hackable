@@ -66,6 +66,10 @@ export const SOURCES_B2: CatalogueSource[] = [
   { id: "ic3-swatting-2025", title: "Threat Actors Use \"Swatting\" to Target Victims Nationwide", outlet: "FBI IC3", url: "https://www.ic3.gov/PSA/2025/PSA250429", date: "2025-04-29" },
   { id: "ic3-swatting-2026", title: "Ongoing Threats of Swatting and Indicators for Community Members", outlet: "FBI IC3", url: "https://ic3.gov/PSA/2026/PSA260804", date: "2026-08-04" },
   { id: "register-swatting-2025", title: "FBI steps in amid rash of politically charged swattings", outlet: "The Register", url: "https://www.theregister.com/2025/04/30/fbi_crackdown_on_swatting_not", date: "2025-04-30" },
+
+  // Fake investor asking for crypto collateral (added 2 Dec 2026)
+  { id: "ic3-fake-vc-crypto-2026", title: "Investment Fraud Scheme Involving Cryptocurrency and Travel to Europe", outlet: "FBI IC3", url: "https://www.ic3.gov/PSA/2026/PSA261201", date: "2026-12-01" },
+  { id: "record-fake-vc-crypto-2026", title: "Tech startup founders get FBI warning about emerging crypto theft scam", outlet: "The Record from Recorded Future News", url: "https://therecord.media/tech-startup-founders-crypto-scam-fbi-warning", date: "2026-12-01" },
 ];
 
 export const PART_B2: PatternMeta[] = [
@@ -345,6 +349,31 @@ export const PART_B2: PatternMeta[] = [
       "A hoax call or report is made, spoofed to appear to come from the victim",
       "A large armed response arrives at the address",
       "Details may be published, and the harassment continues",
+    ],
+  },
+  {
+    id: "fake-investor-crypto-collateral",
+    isNew: true,
+    name: "Fake investor asking for crypto as proof",
+    oneLine: "A keen investor who asks to see your crypto before they pay a penny.",
+    targets: { profiles: ["high-value-individual"], traits: ["small-business", "executive", "crypto-holder"] },
+    /* Only a founder signal can pick it: the one other signal weighs less than MIN_SIGNAL, so crypto alone never does. */
+    signals: [
+      { signal: "startup-founder", weight: 3 },
+      { signal: "crypto-activity", weight: 1 },
+    ],
+    prevalence: { level: "emerging", trend: "rising", asOf: "2026-12-01", sourceIds: ["ic3-fake-vc-crypto-2026", "record-fake-vc-crypto-2026"] },
+    cases: [
+      { title: "FBI warns that fake European venture capitalists are targeting US tech startups and asking for crypto collateral of at least 10% of the investment", date: "2026-12-01", outlet: "FBI IC3", url: "https://www.ic3.gov/PSA/2026/PSA261201" },
+      { title: "Tech startup founders get FBI warning about an emerging crypto theft scam", date: "2026-12-01", outlet: "The Record from Recorded Future News", url: "https://therecord.media/tech-startup-founders-crypto-scam-fbi-warning" },
+    ],
+    channels: ["email", "in person", "fake investor websites"],
+    unfolds: [
+      "An investor emails out of the blue, using details from investment sites and conferences",
+      "Months of contracts, letters of intent and signatures make the deal feel real",
+      "You are asked to travel to Amsterdam or Barcelona to finalise it",
+      "You are told to prove crypto collateral of at least 10% of the investment",
+      "You hand over private keys, send funds or link your wallet to their site, and it is emptied",
     ],
   },
 ];

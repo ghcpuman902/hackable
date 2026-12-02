@@ -11,7 +11,7 @@ export const LEARN_KEYS = [
   "state-spearphishing", "wallet-drainer", "sim-swap", "pig-butchering", "romance-scam", "task-scam", "fake-bank-call",
   "news-hook-phishing", "payroll-change", "after-move-council-letter", "marketplace-fake-buyer", "fake-booking-or-visa",
   "qr-code-phishing", "mfa-fatigue", "credential-stuffing", "voice-clone-family", "doxxing-swatting",
-  "leaked-password-extortion", "fake-charity", "clickfix-fake-captcha",
+  "leaked-password-extortion", "fake-charity", "clickfix-fake-captcha", "fake-investor-crypto-collateral",
 ] as const satisfies readonly LearnKey[];
 
 /* kind "video": a YouTube watch URL, and thumb is its oEmbed thumbnail_url. source is the publisher, e.g. "NCSC" or "Which?". */
@@ -193,6 +193,12 @@ export const LEARN: Record<LearnKey, Learn> = {
     title: "Think before you Click(Fix): Analyzing the ClickFix social engineering technique",
     source: "Microsoft",
     url: "https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/",
+    kind: "article",
+  },
+  "fake-investor-crypto-collateral": {
+    title: "Investment Fraud Scheme Involving Cryptocurrency and Travel to Europe",
+    source: "FBI",
+    url: "https://www.ic3.gov/PSA/2026/PSA261201",
     kind: "article",
   },
 };

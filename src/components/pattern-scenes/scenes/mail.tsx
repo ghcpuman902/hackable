@@ -22,6 +22,24 @@ export function StateSpearphishing() {
   );
 }
 
+export function FakeInvestor() {
+  return (
+    <div className={m.mail}>
+      <div className={m.msg}>
+        <div className={m.subject}>Investment offer: next steps in Amsterdam</div>
+        <div className={m.from}>
+          <span><b>Marcus Vane, Partner</b><small>m.vane@hartwell-<mark>capltal</mark>.com</small></span>
+        </div>
+        <div className={m.text}>
+          <p>Dear Priya, we would like to invest <b>£250,000</b> in Larkspur.</p>
+          <p>To close, send proof of collateral: <b>10%</b> in crypto.</p>
+        </div>
+        <div className={m.connect}><BtcMark size={18} /><b>Connect wallet to verify</b></div>
+      </div>
+    </div>
+  );
+}
+
 export function FakeBossPayment() {
   return (
     <div className={m.mail}>

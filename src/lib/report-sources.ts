@@ -105,6 +105,7 @@ export const SIGNAL_TOPIC: Partial<Record<Signal, Topic>> = {
   "breach-travel": "breach", "breach-marketplace": "breach", "stealer-log": "stealer", gravatar: "gravatar",
   "linkedin-presence": "linkedin", "news-mentions": "news", "job-change": "job", "dev-forum-activity": "forum",
   "crypto-activity": "breach", "phone-exposed": "breach", "address-exposed": "breach", "email-exposed": "breach",
+  "startup-founder": "web",
 };
 
 export type PickedForCard = { id: string; name: string; signals: Signal[] };

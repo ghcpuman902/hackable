@@ -2,7 +2,7 @@ import styles from "./pattern-scenes.module.css";
 import { ClickFix, CredentialStuffing, DeepfakeGiveaway, DoxxingSwatting, FakeCharity, PassTheCookie, PayrollChange } from "./scenes/web";
 import { ContagiousInterview, FakeBooking, MarketplaceFakeBuyer, NewsHookPhishing, RomanceScam, VoiceCloneFamily } from "./scenes/chat";
 import { FakeBankCall, MfaFatigue, SimSwap } from "./scenes/phone";
-import { CouncilLetter, EmailBomb, FakeBossPayment, LeakedPasswordExtortion, StateSpearphishing } from "./scenes/mail";
+import { CouncilLetter, EmailBomb, FakeBossPayment, FakeInvestor, LeakedPasswordExtortion, StateSpearphishing } from "./scenes/mail";
 import { PigButchering, QrParking, TaskScam, WalletDrainer } from "./scenes/apps";
 
 /* Each pattern is drawn as the interface the scam arrives in, flat on a white 4:5 scene. */
@@ -32,6 +32,7 @@ const SCENES = {
   "leaked-password-extortion": LeakedPasswordExtortion,
   "fake-charity": FakeCharity,
   "clickfix-fake-captcha": ClickFix,
+  "fake-investor-crypto-collateral": FakeInvestor,
 } as const satisfies Record<string, () => React.ReactNode>;
 
 export const SCENE_IDS = Object.keys(SCENES) as (keyof typeof SCENES)[];
