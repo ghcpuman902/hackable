@@ -22,6 +22,8 @@ import { safeAnyway, scanFailed } from "@/lib/scan-outcome";
 import { chipsFromSearch, historyMode, scanSearch } from "@/lib/scan-url";
 import { akaFrom, dedupePivots, type Pivot } from "@/lib/pivots";
 import { RunAgain, ShareReport } from "./ShareReport";
+import type { PromptContext } from "@/lib/agent-prompt";
+import { patternsInReport } from "@/lib/report-refs";
 import type { ReportView } from "@/app/api/report/route";
 
 /* The one lesson shown when no check found a risk. */
@@ -760,7 +762,12 @@ function SearchFlowInner({ live }: { live: boolean }) {
   const runAgain = () => { setChips(scanned); start(scanned); scrollTo({ top: 0, behavior: "auto" }); };
   if (done && !failed) {
     const tav = report.findIndex((el) => isValidElement(el) && el.key === "tav");
-    if (shareUrl) report.splice(tav < 0 ? report.length : tav, 0, <ShareReport key="share" url={shareUrl} />);
+    /* What "Copy prompt" says about this report: only labels the report shows (the scams it names, its risk labels and profile),
+       the same ones the cards above show. A sample or demo uses what its own text cites. */
+    const promptContext: PromptContext = preset ? { profile: preset.profile, flags: preset.flags, patterns: patternsInReport(PRESET_REPORTS[preset.name] ?? "").map((p) => p.id), github: !!outputs.github?.hit }
+      : demo ? { profile: null, flags: [], patterns: patternsInReport(DEMO_REPORT).map((p) => p.id) }
+      : { profile: liveProfile, flags: [...flags, ...selfFlags], patterns, github: !!outputs.github?.hit };
+    if (shareUrl) report.splice(tav < 0 ? report.length : tav, 0, <ShareReport key="share" url={shareUrl} context={promptContext} />);
     report.push(<RunAgain key="again" at={share?.cached ? share.at : undefined} onRun={runAgain} />);
   }
 

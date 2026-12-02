@@ -1,7 +1,11 @@
-/* Share pill: the shared .pill, with its icon. */
+/* Copy prompt and Share report: the shared .pill, two equal columns so neither moves when the label changes. */
 .share { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.share-btn { gap: 8px; min-height: 44px; padding-inline: 16px; cursor: pointer; font-size: 15px; }
+.share-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; width: min(100%, 380px); }
+.share-col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.share-btn, .prompt-btn { gap: 8px; width: 100%; justify-content: center; min-height: 44px; padding-inline: 12px; cursor: pointer; font-size: 15px; white-space: nowrap; }
 .share-ic { width: 16px; height: 16px; flex: none; }
+.share-guide { font: 500 13px/1.4 var(--font); color: var(--n500); text-decoration: underline; text-underline-offset: 3px; padding: 4px 2px; }
+.share-guide:hover { color: var(--n900); }
 .share-note { min-height: 1.4em; font: 500 13px/1.4 var(--font); color: var(--n500); text-align: center; }
 /* Run again: tiny muted text, the link underlined like any link. */
 .run-again { margin: 0; text-align: center; font: 500 13px/1.5 var(--font); color: var(--n500); }
