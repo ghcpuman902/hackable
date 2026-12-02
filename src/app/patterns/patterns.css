@@ -19,12 +19,16 @@
 @media (max-width:639px){.app.pt-app{padding:0 16px 56px}.pt-groups{margin-top:32px;gap:36px}}
 
 /* Group tabs: sticky, one thin row that scrolls sideways; the lit tab is the group in view. No bar behind it: each tab is
-   its own solid pill, so the labels stay legible as cards pass underneath, and a backdrop would only add a band. */
-.pt-tabs{position:sticky;top:0;z-index:20;isolation:isolate;margin:20px -32px 0;padding:6px 32px;background:none;pointer-events:none}
-.pt-tabs-row{pointer-events:auto;padding:3px 0}
-.pt-tabs-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+   its own solid pill, so the labels stay legible as cards pass underneath, and a backdrop would only add a band.
+   The row itself is full-bleed (the 32px/16px side padding lives on the app, and is cancelled here). A start margin on
+   the first pill keeps the resting inset in line with the page; that margin scrolls away, so a pill can travel past it
+   and touch the screen edge. Padding on the tab bar would have clipped it there. There is no end margin, so the last
+   pill can also meet the right edge. */
+.pt-tabs{position:sticky;top:0;z-index:20;isolation:isolate;margin:20px -32px 0;padding:6px 0;background:none;pointer-events:none}
+.pt-tabs-row{position:relative;pointer-events:auto;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:3px 0}
 .pt-tabs-row::-webkit-scrollbar{display:none}
 .pt-tab{flex:none;padding:7px 14px;box-shadow:var(--card-shadow);border-radius:999px;background:var(--card-bg);color:var(--n500);font-size:15px;font-weight:600;line-height:1.2;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}
+.pt-tab:first-of-type{margin-inline-start:32px}
 .pt-tab:hover{color:var(--n900)}
 .pt-tab[aria-current="true"]{background:var(--n900);color:#fff}
 .pt-tab:focus-visible{outline:2px solid var(--n900);outline-offset:2px}
@@ -32,7 +36,8 @@
 @media (prefers-reduced-motion:reduce){.pt-tab{transition:none}}
 /* Phones: two cards per row. Each scene sizes itself from its own width (--s-fs in pattern-scenes.module.css), so the whole picture shows, smaller. */
 @media (max-width:639px){
-  .pt-tabs{margin:16px -16px 0;padding:6px 16px}
+  .pt-tabs{margin:16px -16px 0;padding:6px 0}
+  .pt-tab:first-of-type{margin-inline-start:16px}
   .pt-tab{padding:7px 12px;font-size:14px}
   .pt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .pt-card{gap:10px;padding:6px 6px 14px;border-radius:20px}

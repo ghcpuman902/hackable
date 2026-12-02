@@ -174,9 +174,11 @@ html,body{overflow-x:clip}
 /* 78px bar: 1px border + 10px padding + 56px chip. Chip radius 28 = bar radius 39 - border 1 - padding 10.
    Right inset is the button centre (10px gap + 28px), so a chip wraps there and the round button covers the rest. */
 .landing .field{padding:10px 38px 10px 10px;min-height:78px;border-radius:39px;gap:6px;align-items:center;align-content:center;overflow:hidden}
-.landing .field .chip{box-sizing:border-box;height:56px;border-radius:28px;padding:0 10px 0 16px;align-self:center;line-height:1;margin:0;min-width:0;flex:0 0 auto;max-width:100%}
-.landing .field .chip .nw{align-items:center;line-height:1}
-.landing .field .chip .lbl{max-width:none}
+/* line-height 1 plus overflow:hidden on the label was clipping descenders (g, q, y, p). 1.3 matches .pill, and the
+   56px chip height is unchanged. */
+.landing .field .chip{box-sizing:border-box;height:56px;border-radius:28px;padding:0 10px 0 16px;align-self:center;line-height:1.3;margin:0;min-width:0;flex:0 0 auto;max-width:100%}
+.landing .field .chip .nw{align-items:center;line-height:1.3}
+.landing .field .chip .lbl{max-width:none;line-height:1.3}
 .landing .field .chip .ico{vertical-align:middle}
 .landing .field .chip-edit{height:56px;border-radius:28px}
 /* The send button sits over the field's last row, 10px in and 56px wide, which is 28px more than the field's right

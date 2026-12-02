@@ -79,9 +79,14 @@ html:has(.ps[open]) { overflow: hidden; }
 @media (max-width: 639.98px) {
   .ps { inset: auto 0 0 0; margin: 0; width: 100%; }
   .ps-panel { max-height: 92dvh; border-radius: 24px 24px 0 0; padding-bottom: env(safe-area-inset-bottom); }
-  .ps-bar { position: relative; top: 0; right: 0; flex: none; display: flex; align-items: center; justify-content: flex-end; height: 60px; padding-right: 14px; }
-  .ps-grip { display: block; position: absolute; inset: 0 64px 0 64px; touch-action: none; cursor: grab; }
-  .ps-grip span { position: absolute; left: 50%; top: 10px; width: 44px; height: 5px; margin-left: -22px; border-radius: 99px; background: var(--n200); }
+  /* The bar is a transparent overlay, not a solid 60px band: text can scroll up under the close button. A short hit
+     area at the top keeps the drag handle easy to grab. The close button floats in a white circle of its own. */
+  .ps-bar { position: absolute; top: 0; right: 0; left: 0; z-index: 2; height: 28px; pointer-events: none; background: linear-gradient(to bottom, var(--card-bg) 0 14px, color-mix(in srgb, var(--card-bg) 55%, transparent) 20px, transparent); }
+  .ps-close { position: absolute; top: 8px; right: 10px; pointer-events: auto; }
+  .ps-grip { display: block; position: absolute; inset: 0 64px 0 64px; height: 28px; pointer-events: auto; touch-action: none; cursor: grab; }
+  .ps-grip span { position: absolute; left: 50%; top: 8px; width: 44px; height: 5px; margin-left: -22px; border-radius: 99px; background: var(--n200); }
+  .ps-scroll { padding-top: 28px; }
+  .ps-text h2 { margin-right: 52px; }
 }
 @media (max-width: 639.98px) and (prefers-reduced-motion: no-preference) {
   .ps[open] { animation: ps-sheet 260ms cubic-bezier(0.32, 0.72, 0, 1) both; }
