@@ -31,6 +31,7 @@ export const SOURCES_B2: CatalogueSource[] = [
   { id: "cofense-assassination-2024", title: "Cofense Intelligence Identifies U.S. Presidential Assassination-Themed Phishing Campaign", outlet: "Cofense", url: "https://cofense.com/blog/cofense-intelligence-identifies-u-s-presidential-assassination-themed-phishing-campaign", date: "2024-11-15" },
   { id: "paubox-missile-qr-2026", title: "Fake missile alerts used in phishing campaign amid Iran-US tensions", outlet: "Paubox", url: "https://www.paubox.com/blog/fake-missile-alerts-used-in-phishing-campaign-amid-iran-us-tensions", date: "2026-04-28" },
   { id: "register-apt42-2024", title: "Google raps Iran's APT42 for raining down spear-phishing attacks", outlet: "The Register", url: "https://www.theregister.com/2024/08/15/google_iran_apt42_campaigns/", date: "2024-08-15" },
+  { id: "malwarebytes-college-board-2026", title: "Hackers trigger password resets in College Board breach", outlet: "Malwarebytes", url: "https://www.malwarebytes.com/blog/news/2026/11/hackers-trigger-password-resets-in-college-board-breach", date: "2026-11-30" },
 
   // After a house move
   { id: "wales247-council-tax-2026", title: "Cardiff residents warned over fake Council Tax website", outlet: "Wales 247", url: "https://www.wales247.co.uk/cardiff-residents-warned-over-fake-council-tax-website", date: "2026-02-16" },
@@ -180,11 +181,11 @@ export const PART_B2: PatternMeta[] = [
       { signal: "email-exposed", weight: 2 },
       { signal: "linkedin-presence", weight: 1 },
     ],
-    prevalence: { level: "common", trend: "rising", asOf: "2026-04-28", sourceIds: ["paubox-missile-qr-2026", "cofense-assassination-2024", "register-apt42-2024"] },
+    prevalence: { level: "common", trend: "rising", asOf: "2026-11-30", sourceIds: ["paubox-missile-qr-2026", "cofense-assassination-2024", "register-apt42-2024", "malwarebytes-college-board-2026"] },
     cases: [
+      { title: "College Board confirmed attackers accessed US students' names and emails and triggered password resets on Thanksgiving, and Malwarebytes warns students to expect phishing that uses the breach", date: "2026-11-30", outlet: "Malwarebytes", url: "https://www.malwarebytes.com/blog/news/2026/11/hackers-trigger-password-resets-in-college-board-breach" },
       { title: "Emails falsely claiming the US president-elect had been assassinated, posing as a newspaper, led to a fake login portal", date: "2024-11-15", outlet: "Cofense", url: "https://cofense.com/blog/cofense-intelligence-identifies-u-s-presidential-assassination-themed-phishing-campaign" },
       { title: "Fake civil defence missile alerts carried a QR code that led to a fake Microsoft login page", date: "2026-04-28", outlet: "Paubox", url: "https://www.paubox.com/blog/fake-missile-alerts-used-in-phishing-campaign-amid-iran-us-tensions" },
-      { title: "Iran's APT42 targeted people tied to the US election campaigns and posed as reporters and NGOs", date: "2024-08-15", outlet: "The Register", url: "https://www.theregister.com/2024/08/15/google_iran_apt42_campaigns/" },
     ],
     channels: ["email", "whatsapp", "x", "sms"],
     unfolds: [

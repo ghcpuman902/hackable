@@ -51,7 +51,47 @@ describe("merged pattern catalogue", () => {
     expect(p.cases.some((c) => c.url === "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html")).toBe(true);
     expect(p.prevalence.sourceIds).toContain("thn-hf-github-game-cheats-2026");
     expect(p.prevalence.sourceIds).toContain("jfrog-hf-spaces-game-cheats-2026");
-    expect(p.prevalence.asOf).toBe("2026-12-01");
+    /* asOf moved on to the Lunex case (3 Dec 2026). */
+    expect(p.prevalence.asOf >= "2026-12-01").toBe(true);
+  });
+
+  it("no pattern holds more than three cases", () => {
+    for (const p of PATTERN_CATALOGUE) expect(p.cases.length, p.id).toBeLessThanOrEqual(3);
+  });
+
+  /* The 8 Dec 2026 news pass: one case each on four existing patterns. A full pattern dropped its oldest case; the
+     dropped case's source stays in the prevalence list and on the card. */
+  const DEC8: { id: string; url: string; date: string; outlet: string; sourceId: string; dropped?: string }[] = [
+    { id: "clickfix-fake-captcha", url: "https://thehackernews.com/2026/12/lunex-stealer-targets-european.html", date: "2026-12-03", outlet: "The Hacker News", sourceId: "thn-lunex-2026", dropped: "bleeping-clickfix-booking-2025" },
+    { id: "news-hook-phishing", url: "https://www.malwarebytes.com/blog/news/2026/11/hackers-trigger-password-resets-in-college-board-breach", date: "2026-11-30", outlet: "Malwarebytes", sourceId: "malwarebytes-college-board-2026", dropped: "register-apt42-2024" },
+    { id: "fake-bank-call", url: "https://therecord.media/france-cyberattack-bred-breach", date: "2026-12-03", outlet: "The Record from Recorded Future News", sourceId: "record-bred-breach-2026" },
+    { id: "leaked-password-extortion", url: "https://www.malwarebytes.com/blog/data-breaches/2026/12/extortion-gang-emails-lifestance-patients-a-link-to-leaked-data", date: "2026-12-04", outlet: "Malwarebytes", sourceId: "malwarebytes-lifestance-2026", dropped: "sans-sextortion-at-scale-2025" },
+  ];
+  for (const c of DEC8) {
+    it(`records the 8 Dec 2026 news case on ${c.id}, first and within the three case limit`, () => {
+      const p = PATTERN_CATALOGUE.find((x) => x.id === c.id)!;
+      expect(p.cases[0]).toMatchObject({ url: c.url, date: c.date, outlet: c.outlet });
+      expect(p.cases.length).toBeLessThanOrEqual(3);
+      expect(PATTERN_CATALOGUE.filter((x) => x.cases.some((k) => k.url === c.url)).map((x) => x.id)).toEqual([c.id]);
+      const src = CATALOGUE_SOURCES.find((s) => s.id === c.sourceId)!;
+      expect(src).toMatchObject({ url: c.url, date: c.date, outlet: c.outlet });
+      expect(p.prevalence.sourceIds).toContain(c.sourceId);
+      expect(p.prevalence.asOf).toBe(c.date);
+      expect(fraud.patterns.find((f) => f.id === c.id)!.sources).toContain(c.url);
+      if (c.dropped) {
+        const old = CATALOGUE_SOURCES.find((s) => s.id === c.dropped)!;
+        expect(p.cases.some((k) => k.url === old.url)).toBe(false);
+        expect(p.prevalence.sourceIds).toContain(c.dropped);
+      }
+    });
+  }
+
+  it("the source titles for the 8 Dec 2026 cases are the articles' own", () => {
+    const title = (id: string) => CATALOGUE_SOURCES.find((s) => s.id === id)!.title;
+    expect(title("thn-lunex-2026")).toBe("Lunex Stealer Targets European Hospitality Firms With Fake Google Translate Extension");
+    expect(title("malwarebytes-college-board-2026")).toBe("Hackers trigger password resets in College Board breach");
+    expect(title("record-bred-breach-2026")).toBe("Cyberattack on French bank BRED exposes customer data, disrupts transactions");
+    expect(title("malwarebytes-lifestance-2026")).toBe("Extortion gang emails LifeStance patients a link to leaked data");
   });
 
   it("records the Dec 2026 Protopterus spear phishing case on state-spearphishing, within the three case limit", () => {

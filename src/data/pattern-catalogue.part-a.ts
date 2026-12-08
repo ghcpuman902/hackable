@@ -58,6 +58,7 @@ export const SOURCES_A: CatalogueSource[] = [
   { id: "malwarebytes-sextortion-2026", title: "Sextortion \"I recorded you\" emails reuse passwords found in disposable inboxes", outlet: "Malwarebytes", url: "https://www.malwarebytes.com/blog/news/2026/03/sextortion-i-recorded-you-emails-reuse-passwords-found-in-disposable-inboxes", date: "2026-03-11" },
   { id: "sans-sextortion-at-scale-2025", title: "A quick look at sextortion at scale: 1,900 messages and 205 Bitcoin addresses spanning four years", outlet: "SANS Internet Storm Center", url: "https://isc.sans.edu/diary.html?date=2025-09-02", date: "2025-09-02" },
   { id: "ncsc-sextortion", title: "Sextortion emails: how to protect yourself", outlet: "NCSC", url: "https://www.ncsc.gov.uk/guidance/sextortion-scams-how-to-protect-yourself", date: "2018-11-01" },
+  { id: "malwarebytes-lifestance-2026", title: "Extortion gang emails LifeStance patients a link to leaked data", outlet: "Malwarebytes", url: "https://www.malwarebytes.com/blog/data-breaches/2026/12/extortion-gang-emails-lifestance-patients-a-link-to-leaked-data", date: "2026-12-04" },
 
   // Inbox flood then a fake helpdesk call
   { id: "microsoft-quick-assist-2024", title: "Threat actors misusing Quick Assist in social engineering attacks leading to ransomware", outlet: "Microsoft Threat Intelligence", url: "https://www.microsoft.com/en-us/security/blog/2024/05/15/threat-actors-misusing-quick-assist-in-social-engineering-attacks-leading-to-ransomware/", date: "2024-05-15" },
@@ -68,6 +69,7 @@ export const SOURCES_A: CatalogueSource[] = [
   { id: "ukfinance-fraud-report-2026", title: "Fraud remains a national security threat as criminals steal almost £1.3 billion", outlet: "UK Finance", url: "https://www.ukfinance.org.uk/news-and-insight/press-release/fraud-report-2026-press-release", date: "2026-06-15" },
   { id: "ukfinance-fraud-report-2025", title: "Fraud continues to pose a major threat with over £1 billion stolen in 2024", outlet: "UK Finance", url: "https://www.ukfinance.org.uk/news-and-insight/press-release/fraud-report-2025-press-release", date: "2025-05-28" },
   { id: "which-fraud-1-3bn-2026", title: "Fraudsters stole almost £1.3bn from us in 2025 - what to know about the UK's most common crime", outlet: "Which?", url: "https://www.which.co.uk/news/article/fraudsters-stole-almost-1.3bn-from-us-in-2025-what-to-know-about-the-uks-most-common-crime-a2wOr1F5NUJu", date: "2026-06-15" },
+  { id: "record-bred-breach-2026", title: "Cyberattack on French bank BRED exposes customer data, disrupts transactions", outlet: "The Record from Recorded Future News", url: "https://therecord.media/france-cyberattack-bred-breach", date: "2026-12-03" },
 
   // Cloned voice of a loved one
   { id: "ic3-psa241203", title: "Criminals Use Generative Artificial Intelligence to Facilitate Financial Fraud", outlet: "FBI IC3", url: "https://www.ic3.gov/PSA/2024/PSA241203", date: "2024-12-03" },
@@ -80,6 +82,7 @@ export const SOURCES_A: CatalogueSource[] = [
   { id: "bleeping-clickfix-booking-2025", title: "ClickFix attack delivers infostealers, RATs in fake Booking.com emails", outlet: "BleepingComputer", url: "https://www.bleepingcomputer.com/news/security/clickfix-attack-delivers-infostealers-rats-in-fake-bookingcom-emails/", date: "2025-03-13" },
   { id: "thn-hf-github-game-cheats-2026", title: "Hackers Flood Hugging Face and GitHub With 5,000+ Fake Game Cheat Malware Lures", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html", date: "2026-12-01" },
   { id: "jfrog-hf-spaces-game-cheats-2026", title: "Game Cheats, Real Theft: Malware Lures Across 3,500+ Hugging Face Spaces", outlet: "JFrog Security Research", url: "https://research.jfrog.com/post/hf-spaces-market-cheats-but-serves-malware/", date: "2026-12-01" },
+  { id: "thn-lunex-2026", title: "Lunex Stealer Targets European Hospitality Firms With Fake Google Translate Extension", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/lunex-stealer-targets-european.html", date: "2026-12-03" },
 ];
 
 export const PART_A: PatternMeta[] = [
@@ -272,11 +275,11 @@ export const PART_A: PatternMeta[] = [
       { signal: "breach-any", weight: 2 },
       { signal: "email-exposed", weight: 1 },
     ],
-    prevalence: { level: "very common", trend: "steady", asOf: "2026-07-25", sourceIds: ["bleeping-shinyhunters-sextortion-2026", "malwarebytes-sextortion-2026", "sans-sextortion-at-scale-2025", "ncsc-sextortion"] },
+    prevalence: { level: "very common", trend: "steady", asOf: "2026-12-04", sourceIds: ["bleeping-shinyhunters-sextortion-2026", "malwarebytes-sextortion-2026", "sans-sextortion-at-scale-2025", "ncsc-sextortion", "malwarebytes-lifestance-2026"] },
     cases: [
+      { title: "A group calling itself Redwire emailed LifeStance Health patients from hacked email accounts, claiming about 2.1 million patient records and linking to the leaked data", date: "2026-12-04", outlet: "Malwarebytes", url: "https://www.malwarebytes.com/blog/data-breaches/2026/12/extortion-gang-emails-lifestance-patients-a-link-to-leaked-data" },
       { title: "Sextortion emails use addresses from ShinyHunters leaks and demand $2,000 in Bitcoin", date: "2026-07-25", outlet: "BleepingComputer", url: "https://www.bleepingcomputer.com/news/security/shinyhunters-data-leaks-fuel-2-000-sextortion-email-scam/" },
       { title: "\"I recorded you\" emails quote a real password and demand $800", date: "2026-03-11", outlet: "Malwarebytes", url: "https://www.malwarebytes.com/blog/news/2026/03/sextortion-i-recorded-you-emails-reuse-passwords-found-in-disposable-inboxes" },
-      { title: "1,900 sextortion messages and 205 Bitcoin addresses studied over four years", date: "2025-09-02", outlet: "SANS Internet Storm Center", url: "https://isc.sans.edu/diary.html?date=2025-09-02" },
     ],
     channels: ["email"],
     unfolds: [
@@ -297,9 +300,9 @@ export const PART_A: PatternMeta[] = [
       { signal: "email-exposed", weight: 1 },
       { signal: "breach-any", weight: 1 },
     ],
-    prevalence: { level: "very common", trend: "rising", asOf: "2026-12-01", sourceIds: ["microsoft-clickfix-2025", "register-clickfix-2025", "bleeping-clickfix-booking-2025", "microsoft-lumma-2025", "thn-hf-github-game-cheats-2026", "jfrog-hf-spaces-game-cheats-2026"] },
+    prevalence: { level: "very common", trend: "rising", asOf: "2026-12-03", sourceIds: ["microsoft-clickfix-2025", "register-clickfix-2025", "bleeping-clickfix-booking-2025", "microsoft-lumma-2025", "thn-hf-github-game-cheats-2026", "jfrog-hf-spaces-game-cheats-2026", "thn-lunex-2026"] },
     cases: [
-      { title: "Fake Booking.com emails lead hotel staff to a fake CAPTCHA that installs infostealers", date: "2025-03-13", outlet: "BleepingComputer", url: "https://www.bleepingcomputer.com/news/security/clickfix-attack-delivers-infostealers-rats-in-fake-bookingcom-emails/" },
+      { title: "Lunex, a stealer earlier spread through ClickFix style fake Cloudflare checks, now reaches European hospitality firms through a JScript file that installs a fake Google Translate extension", date: "2026-12-03", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/lunex-stealer-targets-european.html" },
       { title: "Microsoft sees ClickFix campaigns hit thousands of devices every day", date: "2025-08-21", outlet: "Microsoft Threat Intelligence", url: "https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/" },
       { title: "More than 5,000 fake game cheat pages on Hugging Face and GitHub use ClickFix to steal passwords", date: "2026-12-01", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html" },
     ],
@@ -345,8 +348,9 @@ export const PART_A: PatternMeta[] = [
       { signal: "address-exposed", weight: 1 },
       { signal: "email-exposed", weight: 1 },
     ],
-    prevalence: { level: "common", trend: "falling", asOf: "2026-06-15", sourceIds: ["ukfinance-fraud-report-2026", "ukfinance-fraud-report-2025", "which-fraud-1-3bn-2026"] },
+    prevalence: { level: "common", trend: "falling", asOf: "2026-12-03", sourceIds: ["ukfinance-fraud-report-2026", "ukfinance-fraud-report-2025", "which-fraud-1-3bn-2026", "record-bred-breach-2026"] },
     cases: [
+      { title: "Hackers took the personal details and IBANs of fewer than 3% of BRED Banque Populaire's 1.7 million customers, the kind of bank details a fake bank caller can quote", date: "2026-12-03", outlet: "The Record from Recorded Future News", url: "https://therecord.media/france-cyberattack-bred-breach" },
       { title: "UK impersonation fraud losses fall 12% and cases 11% in 2025", date: "2026-06-15", outlet: "UK Finance", url: "https://www.ukfinance.org.uk/news-and-insight/press-release/fraud-report-2026-press-release" },
       { title: "Fake payroll and bank portals, then a call posing as the bank to get a one time code", date: "2025-04-24", outlet: "FBI IC3", url: "https://www.ic3.gov/PSA/2025/PSA250424" },
     ],

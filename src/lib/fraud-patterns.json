@@ -331,7 +331,8 @@
       "advice": "Hang up and call the number on the back of your card from a different phone; your bank will never ask for a code or ask you to move money.",
       "sources": [
         "https://www.ic3.gov/PSA/2025/PSA250424",
-        "https://www.actionfraud.police.uk/a-z-of-fraud/courier-fraud"
+        "https://www.actionfraud.police.uk/a-z-of-fraud/courier-fraud",
+        "https://therecord.media/france-cyberattack-bred-breach"
       ],
       "status": "new"
     },
@@ -358,7 +359,8 @@
       "advice": "Be extra careful with unexpected messages about recent coverage, and reach the sender through their organisation's own website rather than links in the message.",
       "sources": [
         "https://www.ncsc.gov.uk/guidance/suspicious-email-actions",
-        "https://attack.mitre.org/techniques/T1566/"
+        "https://attack.mitre.org/techniques/T1566/",
+        "https://www.malwarebytes.com/blog/news/2026/11/hackers-trigger-password-resets-in-college-board-breach"
       ],
       "status": "new"
     },
@@ -611,7 +613,8 @@
       "advice": "Do not reply or pay; change that password anywhere you still use it and report the email.",
       "sources": [
         "https://www.ncsc.gov.uk/guidance/sextortion-scams-how-to-protect-yourself",
-        "https://www.actionfraud.police.uk/a-z-of-fraud/sextortion"
+        "https://www.actionfraud.police.uk/a-z-of-fraud/sextortion",
+        "https://www.malwarebytes.com/blog/data-breaches/2026/12/extortion-gang-emails-lifestance-patients-a-link-to-leaked-data"
       ],
       "status": "new"
     },
@@ -661,7 +664,8 @@
         "https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/",
         "https://www.theregister.com/2025/08/22/clickfix_report/",
         "https://www.bleepingcomputer.com/news/security/clickfix-attack-delivers-infostealers-rats-in-fake-bookingcom-emails/",
-        "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html"
+        "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html",
+        "https://thehackernews.com/2026/12/lunex-stealer-targets-european.html"
       ],
       "status": "new"
     },
