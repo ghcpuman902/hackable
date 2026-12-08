@@ -49,10 +49,12 @@ export const PATTERN_RESOURCES: Record<PatternId, readonly PatternResource[]> = 
     r("Revoke.cash", "Learn about web3 security and token approvals", "https://revoke.cash/learn"),
   ],
   "sim-swap": [
+    /* NCSC added 8 Dec 2026 and checked for a 200 answer that day. It takes the Cifas slot, since that report is already
+       listed under Real cases on the same sheet. */
+    r("NCSC", "SIM swap fraud: how criminals use phone numbers to access your online accounts", "https://www.ncsc.gov.uk/blogs/sim-swap-fraud-how-criminals-use-phone-numbers-to-access-your-online-accounts"),
     r("Krebs on Security", "Busting SIM swappers and SIM swap myths", "https://krebsonsecurity.com/2018/11/busting-sim-swappers-and-sim-swap-myths/"),
     r("Which?", "Mobile networks must step up to prevent SIM swap fraud", "https://www.which.co.uk/news/article/how-weak-security-checks-leave-the-door-unlocked-for-sim-swap-scammers-aSsLN6p0CMRq"),
     r("Krebs on Security", "Can we stop pretending SMS is secure now?", "https://krebsonsecurity.com/2021/03/can-we-stop-pretending-sms-is-secure-now/"),
-    r("Cifas", "Unauthorised SIM swaps surge as telecoms fraud rises", "https://www.cifas.org.uk/newsroom/huge-surge-see-sim-swaps-hit-telco-and-mobile"),
   ],
   "pig-butchering": [
     r("Krebs on Security", "Massive losses define the epidemic of pig butchering", "https://krebsonsecurity.com/2022/07/massive-losses-define-epidemic-of-pig-butchering/"),

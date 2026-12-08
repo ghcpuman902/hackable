@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fraud from "../fraud-patterns.json";
 import { CATALOGUE_SOURCES, PATTERN_CATALOGUE, isDeadUrl, urlKey } from "../../data/pattern-catalogue";
+import { PATTERN_RESOURCES } from "../../data/pattern-resources";
 import { PATTERNS } from "../patterns";
 
 const knownIds = new Set(fraud.patterns.map((p) => p.id));
@@ -85,6 +86,18 @@ describe("merged pattern catalogue", () => {
       }
     });
   }
+
+  /* The NCSC SIM swap blog (8 Dec 2026) is an official source, not a case: it backs the card, the prevalence list and
+     further reading, and the three SIM swap cases stay as they were. */
+  it("lists the NCSC SIM swap blog as a source on sim-swap without touching its cases", () => {
+    const url = "https://www.ncsc.gov.uk/blogs/sim-swap-fraud-how-criminals-use-phone-numbers-to-access-your-online-accounts";
+    const p = PATTERN_CATALOGUE.find((x) => x.id === "sim-swap")!;
+    expect(CATALOGUE_SOURCES.find((s) => s.id === "ncsc-sim-swap-2026")).toMatchObject({ url, outlet: "NCSC", date: "2026-12-08", title: "SIM swap fraud: how criminals use phone numbers to access your online accounts" });
+    expect(p.prevalence.sourceIds).toContain("ncsc-sim-swap-2026");
+    expect(p.cases.map((c) => c.outlet)).toEqual(["Cifas", "Which?", "Which?"]);
+    expect(fraud.patterns.find((f) => f.id === "sim-swap")!.sources).toContain(url);
+    expect(PATTERN_RESOURCES["sim-swap"][0]).toMatchObject({ outlet: "NCSC", url });
+  });
 
   it("the source titles for the 8 Dec 2026 cases are the articles' own", () => {
     const title = (id: string) => CATALOGUE_SOURCES.find((s) => s.id === id)!.title;

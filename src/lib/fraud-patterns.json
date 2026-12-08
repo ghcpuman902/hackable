@@ -227,7 +227,8 @@
       "advice": "Ask your mobile network to add a PIN or porting lock to your account, and switch important logins from text codes to an authenticator app or security key.",
       "sources": [
         "https://www.ic3.gov/PSA/2022/PSA220208",
-        "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a"
+        "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+        "https://www.ncsc.gov.uk/blogs/sim-swap-fraud-how-criminals-use-phone-numbers-to-access-your-online-accounts"
       ],
       "status": "existing"
     },

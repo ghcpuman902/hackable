@@ -52,6 +52,7 @@ export const SOURCES_A: CatalogueSource[] = [
   { id: "which-sim-swap-email-2025", title: "Weak email security opens the door to Sim-swap scammers, warns Which?", outlet: "Which?", url: "https://www.which.co.uk/news/article/weak-email-security-opens-the-door-to-sim-swap-scammers-warns-which-agDV74m3kvry", date: "2025-05-21" },
   { id: "which-sim-swap-networks-2026", title: "How weak security checks leave the door unlocked for sim-swap scammers", outlet: "Which?", url: "https://www.which.co.uk/news/article/mobile-networks-must-step-up-to-prevent-sim-swap-fraud-aSsLN6p0CMRq", date: "2026-04-30" },
   { id: "ic3-psa220208", title: "Criminals Increasing SIM Swap Schemes to Steal Millions of Dollars from US Public", outlet: "FBI IC3", url: "https://www.ic3.gov/PSA/2022/PSA220208", date: "2022-02-08" },
+  { id: "ncsc-sim-swap-2026", title: "SIM swap fraud: how criminals use phone numbers to access your online accounts", outlet: "NCSC", url: "https://www.ncsc.gov.uk/blogs/sim-swap-fraud-how-criminals-use-phone-numbers-to-access-your-online-accounts", date: "2026-12-08" },
 
   // Blackmail email quoting an old password
   { id: "bleeping-shinyhunters-sextortion-2026", title: "ShinyHunters data leaks fuel $2,000 sextortion email scam", outlet: "BleepingComputer", url: "https://www.bleepingcomputer.com/news/security/shinyhunters-data-leaks-fuel-2-000-sextortion-email-scam/", date: "2026-07-25" },
@@ -253,7 +254,7 @@ export const PART_A: PatternMeta[] = [
       { signal: "crypto-activity", weight: 2 },
       { signal: "email-exposed", weight: 1 },
     ],
-    prevalence: { level: "common", trend: "rising", asOf: "2026-04-30", sourceIds: ["cifas-sim-swap-2025", "which-sim-swap-email-2025", "which-sim-swap-networks-2026", "ic3-psa220208"] },
+    prevalence: { level: "common", trend: "rising", asOf: "2026-04-30", sourceIds: ["cifas-sim-swap-2025", "which-sim-swap-email-2025", "which-sim-swap-networks-2026", "ic3-psa220208", "ncsc-sim-swap-2026"] },
     cases: [
       { title: "Unauthorised SIM swaps reported to the National Fraud Database rise 1,055% in 2024", date: "2025-05-07", outlet: "Cifas", url: "https://www.cifas.org.uk/newsroom/huge-surge-see-sim-swaps-hit-telco-and-mobile" },
       { title: "O2 customer's eSIM swapped after her email was taken over, then £800 spend attempted", date: "2025-05-21", outlet: "Which?", url: "https://www.which.co.uk/news/article/weak-email-security-opens-the-door-to-sim-swap-scammers-warns-which-agDV74m3kvry" },
