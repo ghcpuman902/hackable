@@ -13,6 +13,7 @@ export const PATTERN_IDS: Record<PatternId, true> = {
   "after-move-council-letter": true, "marketplace-fake-buyer": true, "fake-booking-or-visa": true, "qr-code-phishing": true,
   "mfa-fatigue": true, "credential-stuffing": true, "voice-clone-family": true, "doxxing-swatting": true,
   "leaked-password-extortion": true, "fake-charity": true, "clickfix-fake-captcha": true, "fake-investor-crypto-collateral": true,
+  "poisoned-dev-tools": true,
 };
 
 /* The shareable address of a pattern's sheet. */

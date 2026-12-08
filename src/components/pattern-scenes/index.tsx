@@ -1,5 +1,5 @@
 import styles from "./pattern-scenes.module.css";
-import { ClickFix, CredentialStuffing, DeepfakeGiveaway, DoxxingSwatting, FakeCharity, PassTheCookie, PayrollChange } from "./scenes/web";
+import { ClickFix, CredentialStuffing, DeepfakeGiveaway, DoxxingSwatting, FakeCharity, PassTheCookie, PayrollChange, PoisonedDevTools } from "./scenes/web";
 import { ContagiousInterview, FakeBooking, MarketplaceFakeBuyer, NewsHookPhishing, RomanceScam, VoiceCloneFamily } from "./scenes/chat";
 import { FakeBankCall, MfaFatigue, SimSwap } from "./scenes/phone";
 import { CouncilLetter, EmailBomb, FakeBossPayment, FakeInvestor, LeakedPasswordExtortion, StateSpearphishing } from "./scenes/mail";
@@ -33,6 +33,7 @@ const SCENES = {
   "fake-charity": FakeCharity,
   "clickfix-fake-captcha": ClickFix,
   "fake-investor-crypto-collateral": FakeInvestor,
+  "poisoned-dev-tools": PoisonedDevTools,
 } as const satisfies Record<string, () => React.ReactNode>;
 
 export const SCENE_IDS = Object.keys(SCENES) as (keyof typeof SCENES)[];

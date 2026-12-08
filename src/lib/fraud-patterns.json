@@ -686,6 +686,28 @@
         "https://therecord.media/tech-startup-founders-crypto-scam-fbi-warning"
       ],
       "status": "new"
+    },
+    {
+      "id": "poisoned-dev-tools",
+      "name": "Poisoned developer tool",
+      "triggeredBy": {
+        "flags": [],
+        "profiles": [],
+        "baseline": false
+      },
+      "oneLine": "A coding tool you found yourself that steals your logins and crypto when it runs.",
+      "explain": "Criminals publish fake tools for developers, such as small Python or npm packages and MCP servers that add features to coding agents like Claude, Cursor and Cline. On GitHub, fake stars and commits push them up the search results. When you install one or point your agent at it, hidden code runs straight away, before the agent asks you to approve anything. It copies saved passwords and keys, or swaps a crypto address you copy for the criminal's, and some leave code behind that runs every time Python starts, even after you uninstall the package.",
+      "steps": [
+        "Tool found in search",
+        "Tool installed",
+        "Logins and crypto stolen"
+      ],
+      "advice": "Install a package or MCP server only from the publisher you meant to use, and look at its real history, since a new project with thousands of stars and few genuine contributors may have faked them. Try new tools in a container or virtual machine first, and keep crypto wallets and their keys off the computer you code on.",
+      "sources": [
+        "https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html",
+        "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html"
+      ],
+      "status": "new"
     }
   ],
   "flags": [

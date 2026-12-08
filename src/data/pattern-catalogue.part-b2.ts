@@ -71,6 +71,10 @@ export const SOURCES_B2: CatalogueSource[] = [
   // Fake investor asking for crypto collateral (added 2 Dec 2026)
   { id: "ic3-fake-vc-crypto-2026", title: "Investment Fraud Scheme Involving Cryptocurrency and Travel to Europe", outlet: "FBI IC3", url: "https://www.ic3.gov/PSA/2026/PSA261201", date: "2026-12-01" },
   { id: "record-fake-vc-crypto-2026", title: "Tech startup founders get FBI warning about emerging crypto theft scam", outlet: "The Record from Recorded Future News", url: "https://therecord.media/tech-startup-founders-crypto-scam-fbi-warning", date: "2026-12-01" },
+
+  // Poisoned developer tool (added 8 Dec 2026)
+  { id: "thn-fake-mcp-servers-2026", title: "Fake MCP Servers on GitHub Target Claude and Cursor Users with Crypto-Stealing Malware", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html", date: "2026-12-03" },
+  { id: "thn-pypi-devgating-2026", title: "8 Malicious PyPI Packages Use Python Dependencies as Keys to Unlock Hidden Malware", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html", date: "2026-12-03" },
 ];
 
 export const PART_B2: PatternMeta[] = [
@@ -375,6 +379,35 @@ export const PART_B2: PatternMeta[] = [
       "You are asked to travel to Amsterdam or Barcelona to finalise it",
       "You are told to prove crypto collateral of at least 10% of the investment",
       "You hand over private keys, send funds or link your wallet to their site, and it is emptied",
+    ],
+  },
+  {
+    id: "poisoned-dev-tools",
+    isNew: true,
+    name: "Poisoned developer tool",
+    oneLine: "A coding tool you found yourself that steals your logins and crypto when it runs.",
+    targets: { profiles: ["crypto-worker"], traits: ["developer", "crypto-holder"] },
+    /* Picked on developer evidence only; crypto adds a point but weighs less than MIN_SIGNAL alone. Every weight,
+       the profile and the traits are at or below contagious-interview's, and it sits later in the catalogue with
+       the same prevalence bonus, so wherever the fake coding test is picked it always ranks above this one. */
+    signals: [
+      { signal: "github-profile", weight: 2 },
+      { signal: "public-commit-email", weight: 2 },
+      { signal: "dev-forum-activity", weight: 1 },
+      { signal: "crypto-activity", weight: 1 },
+    ],
+    prevalence: { level: "common", trend: "rising", asOf: "2026-12-03", sourceIds: ["thn-fake-mcp-servers-2026", "thn-pypi-devgating-2026"] },
+    cases: [
+      { title: "Fake MCP servers on GitHub posing as Lighter and Aster tools ran a stealer and a clipboard hijacker before the agent's first tool call; the attackers' addresses received about $49,900", date: "2026-12-03", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html" },
+      { title: "Eight malicious PyPI packages split their payload across two packages and unlocked it only where a module that ships with requests was already loaded", date: "2026-12-03", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html" },
+    ],
+    channels: ["github", "pypi", "npm", "coding agents"],
+    unfolds: [
+      "A small package or a tool for coding agents is published under a useful sounding name",
+      "Fake stars, forks and commits push it to the top of the search results",
+      "You install it, or point Claude, Cursor or Cline at it",
+      "Hidden code runs at once, before the agent asks you to approve anything",
+      "Saved passwords and keys are copied, or a crypto address you copy is swapped for the criminal's",
     ],
   },
 ];

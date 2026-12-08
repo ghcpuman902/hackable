@@ -12,6 +12,7 @@ export const LEARN_KEYS = [
   "news-hook-phishing", "payroll-change", "after-move-council-letter", "marketplace-fake-buyer", "fake-booking-or-visa",
   "qr-code-phishing", "mfa-fatigue", "credential-stuffing", "voice-clone-family", "doxxing-swatting",
   "leaked-password-extortion", "fake-charity", "clickfix-fake-captcha", "fake-investor-crypto-collateral",
+  "poisoned-dev-tools",
 ] as const satisfies readonly LearnKey[];
 
 /* kind "video": a YouTube watch URL, and thumb is its oEmbed thumbnail_url. source is the publisher, e.g. "NCSC" or "Which?". */
@@ -199,6 +200,12 @@ export const LEARN: Record<LearnKey, Learn> = {
     title: "Investment Fraud Scheme Involving Cryptocurrency and Travel to Europe",
     source: "FBI",
     url: "https://www.ic3.gov/PSA/2026/PSA261201",
+    kind: "article",
+  },
+  "poisoned-dev-tools": {
+    title: "Fake MCP Servers on GitHub Target Claude and Cursor Users with Crypto-Stealing Malware",
+    source: "The Hacker News",
+    url: "https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html",
     kind: "article",
   },
 };

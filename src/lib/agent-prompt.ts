@@ -19,7 +19,8 @@ export type PromptContext = {
 };
 
 /* How technical the person looks, from public traits only. A guess to start from, never a test or a score:
-   - technical: a GitHub profile, or their email in public code commits. They write or read code, so use exact terms.
+   - technical: a GitHub profile, their email in public code commits, or the poisoned developer tool scam (which only
+     shows on developer evidence). They write or read code, so use exact terms.
    - some: a crypto worker (the profile label) or a founder (the fake investor scam only shows on a founder title or bio).
      They are at ease with technology but are not necessarily security people.
    - general: none of those, so assume no technical background and lean on everyday analogies.
@@ -27,7 +28,7 @@ export type PromptContext = {
 export type TechLevel = "technical" | "some" | "general";
 export function techLevel(ctx?: PromptContext | null): TechLevel {
   if (!ctx) return "general";
-  if (ctx.github || ctx.flags.includes("public-email-in-commits")) return "technical";
+  if (ctx.github || ctx.flags.includes("public-email-in-commits") || ctx.patterns.includes("poisoned-dev-tools")) return "technical";
   if (ctx.profile === "Crypto Worker" || ctx.patterns.includes("fake-investor-crypto-collateral")) return "some";
   return "general";
 }

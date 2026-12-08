@@ -39,13 +39,12 @@ describe("the fake investor pattern", () => {
 
   it("has user copy in fraud-patterns.json with a name, steps, advice and the same sources, and no dashes or hyphens", () => {
     const p = PATTERNS[ID];
-    expect(fraud.patterns.at(-1)!.status).toBe("new");
+    expect(fraud.patterns.find((f) => f.id === ID)!.status).toBe("new");
     expect(p.steps).toHaveLength(3);
     expect(p.sources).toEqual([IC3, RECORD]);
     const copy = [p.name, p.oneLine, p.explain, p.advice, ...p.steps].join(" ");
     expect(copy).not.toMatch(/[\u2013\u2014]|-/);
     expect(copy).toMatch(/10%/);
-    expect(fraud.patterns.at(-1)!.id).toBe(ID);
   });
 
   it("has a scene, a place on /patterns and a learn link", () => {

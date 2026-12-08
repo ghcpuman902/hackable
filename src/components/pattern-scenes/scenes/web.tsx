@@ -118,6 +118,38 @@ export function ClickFix() {
   );
 }
 
+/* A top ranked MCP server is added to a coding agent; a hidden task starts before any tool call and swaps the
+   wallet address on the clipboard. Still frame: the task is running and the payment has gone to the wrong address. */
+export function PoisonedDevTools() {
+  return (
+    <div className={w.page}>
+      <div className={cx(w.body, w.cf)}>
+        <div className={w.pdRepo}>
+          <span><b>orbitlab/dexpoints-mcp</b><small>★ 1,318 · 412 forks</small></span>
+        </div>
+        <div className={w.pdWin}>
+          <div className={w.runTitle}><b>mcp.json</b></div>
+          <div className={w.runBody}>
+            <pre className={w.pdCode}>{`"dexpoints": {\n  "command": "node server.js"\n}`}</pre>
+          </div>
+        </div>
+        <span className={cx(w.btn, w.pdBtn)}>Add server</span>
+      </div>
+      <div className={w.pdDim} />
+      <div className={w.pdSent}>
+        <b>1.80 ETH sent</b>
+        <span>Copied <code>0x7a3f…91c2</code></span>
+        <span>Pasted <code className={w.pdSwap}>0x9e1b…44d0</code></span>
+      </div>
+      <div className={w.pdTask}>
+        <b>Hidden task started</b>
+        <pre>Before the first tool call{"\n"}Watching the clipboard</pre>
+      </div>
+      <SceneCursor className={w.pdHand} />
+    </div>
+  );
+}
+
 export function CredentialStuffing() {
   const tries = [
     ["185.220.101.4", "Frankfurt"],

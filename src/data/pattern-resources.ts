@@ -154,4 +154,11 @@ export const PATTERN_RESOURCES: Record<PatternId, readonly PatternResource[]> = 
     r("The Record", "Tech startup founders get an FBI warning about a crypto theft scam", "https://therecord.media/tech-startup-founders-crypto-scam-fbi-warning"),
     r("FBI IC3", "Cryptocurrency investment schemes", "https://www.ic3.gov/PSA/2022/PSA221003"),
   ],
+  /* Added 8 Dec 2026, not yet checked for a 200 answer. */
+  "poisoned-dev-tools": [
+    r("Model Context Protocol", "Security best practices for MCP servers and clients", "https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices"),
+    r("npm Docs", "Threats and mitigations when installing packages", "https://docs.npmjs.com/threats-and-mitigations"),
+    r("OWASP Cheat Sheet Series", "NPM security cheat sheet", "https://cheatsheetseries.owasp.org/cheatsheets/NPM_Security_Cheat_Sheet.html"),
+    r("GitHub Docs", "About supply chain security", "https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-supply-chain-security"),
+  ],
 };
