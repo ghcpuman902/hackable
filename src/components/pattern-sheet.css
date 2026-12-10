@@ -44,17 +44,17 @@ html:has(.ps[open]) { overflow: hidden; }
 }
 
 .ps-cases, .ps-links { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.ps-cases a, .ps-links a {
-  display: grid; gap: 2px; min-height: 44px; padding: 12px 14px; border-radius: 14px; background: #fff;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); color: var(--n900); text-decoration: none;
+.ps-cases { gap: 12px; }
+/* Real cases are preview cards (LinkCard, link-preview.css). Further reading is a list of reference links, each with its site icon. */
+.ps-links a {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; min-height: 44px; padding: 12px 14px;
+  border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); color: var(--n900); text-decoration: none;
 }
-.ps-cases a:hover, .ps-links a:hover { background: var(--n50); }
-.ps-case-meta { font: 600 14px/1.35 var(--font); color: var(--n700); }
-.ps-case-title { font: 600 16px/1.4 var(--font); }
-.ps-links a { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
-.ps-link-title { grid-column: 1; font: 600 16px/1.35 var(--font); }
-.ps-link-site { grid-column: 1; font: 500 14px/1.35 var(--font); color: var(--n700); overflow-wrap: anywhere; }
-.ps-links svg { grid-column: 2; grid-row: 1 / span 2; color: var(--n700); }
+.ps-links a:hover { background: var(--n50); }
+.ps-links .site-icon { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+.ps-link-title { grid-column: 2; font: 600 16px/1.35 var(--font); }
+.ps-link-site { grid-column: 2; font: 500 14px/1.35 var(--font); color: var(--n700); overflow-wrap: anywhere; }
+.ps-links svg { grid-column: 3; grid-row: 1 / span 2; color: var(--n700); }
 
 .ps-share { margin-top: 6px; }
 .ps-copy {

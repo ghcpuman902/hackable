@@ -1,0 +1,29 @@
+/* Link previews: the card for a prominent link and the small site icon in front of a reference link. */
+.site-icon { flex: none; display: inline-grid; place-items: center; border-radius: 4px; object-fit: contain; vertical-align: -3px; background: #fff; }
+.site-icon.s14 { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; border-radius: 3px; }
+.site-icon.s16 { width: 16px; height: 16px; margin-right: 6px; }
+.site-icon.s20 { width: 20px; height: 20px; margin-right: 0; border-radius: 5px; vertical-align: middle; }
+.site-icon.none { color: var(--n500); background: transparent; }
+.site-icon.none svg { width: 85%; height: 85%; }
+
+.lc {
+  display: grid; align-content: start; overflow: hidden; border-radius: 16px; background: var(--card-bg); box-shadow: var(--card-shadow);
+  color: var(--n900); text-decoration: none;
+}
+.lc:hover { background: #fff; }
+.lc-img { display: block; aspect-ratio: 640 / 335; background: var(--n200); }
+.lc-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lc-body { display: grid; gap: 4px; padding: 12px 14px 12px; min-width: 0; }
+.lc-meta { min-width: 0; font: 600 14px/1.35 var(--font); color: #525252; }
+.lc-meta .site-icon { vertical-align: -3px; }
+.lc-title { font: 650 16px/1.4 var(--font); text-wrap: pretty; }
+.lc-domain { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 500 14px/1.35 var(--font); color: var(--n500); overflow-wrap: anywhere; }
+.lc-domain svg { flex: none; }
+
+/* Where the sheet is a wide modal, the image sits beside the text, so three cases do not need a screen of pictures. The
+   image column has a fixed width, so its space is still reserved before it loads. */
+@media (min-width: 640px) {
+  .lc:has(.lc-img) { grid-template-columns: 200px minmax(0, 1fr); }
+  .lc-img { aspect-ratio: auto; height: 100%; min-height: 105px; }
+  .lc-body { align-content: center; }
+}

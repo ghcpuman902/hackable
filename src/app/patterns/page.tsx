@@ -3,6 +3,7 @@ import SiteNav from "@/components/SiteNav";
 import { PatternOpenLink } from "@/components/PatternSheet";
 import { PatternScene } from "@/components/pattern-scenes";
 import { PATTERNS, type PatternId } from "@/lib/patterns";
+import { SiteIcon } from "@/components/SiteIcon";
 import PatternTabs from "./PatternTabs";
 import "./patterns.css";
 
@@ -49,8 +50,8 @@ export default function PatternsPage() {
                         <p>{p.oneLine}</p>
                         {p.sources.length > 0 && (
                           <div className="pt-refs">
-                            {p.sources.map((url, j) => (
-                              <span key={url}>{j > 0 && " · "}<a href={url} target="_blank" rel="noopener noreferrer">{host(url)}</a></span>
+                            {p.sources.map((url) => (
+                              <a key={url} href={url} target="_blank" rel="noopener noreferrer"><SiteIcon url={url} size={14} />{host(url)}</a>
                             ))}
                           </div>
                         )}

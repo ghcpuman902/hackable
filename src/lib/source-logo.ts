@@ -1,7 +1,9 @@
 /* The logo shown in every source pill. Known services use their own mark (the brand icons and the logos in
-   public/brand/sources); our pattern pages and the web results sheet use a glyph; any other site shows its favicon,
-   fetched by our server (/api/icon) so the browser never calls a third party. Pure, so it is tested. */
+   public/brand/sources); our pattern pages and the web results sheet use a glyph; a site we stored an icon for shows it
+   from public/link-previews/icons; any other site, one a live scan found, shows its favicon fetched by our server
+   (/api/icon) so the browser never calls a third party. Pure, so it is tested. */
 import type { Brand } from "@/components/brand-icons";
+import { iconFor } from "./link-preview";
 
 export type Logo = { brand: Brand } | { src: string } | { glyph: string };
 
@@ -36,5 +38,9 @@ export function logoFor(url: string): Logo {
   const h = hostOf(url);
   const known = BY_HOST.find(([re]) => re.test(h));
   if (known) return known[1];
+  /* A site we stored an icon for (every pattern source and case) shows it from our own files; any other site, one a live
+     scan found, is fetched by our server. */
+  const stored = iconFor(h);
+  if (stored) return { src: stored };
   return validHost(h) ? { src: `/api/icon?host=${encodeURIComponent(h)}` } : { glyph: "globe" };
 }

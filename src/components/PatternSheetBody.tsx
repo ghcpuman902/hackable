@@ -10,8 +10,9 @@ import { CATALOGUE_BY_ID } from "@/data/pattern-catalogue";
 import { PATTERN_RESOURCES } from "@/data/pattern-resources";
 import { PATTERNS, type PatternId } from "@/lib/patterns";
 import { patternHref, shortDate } from "@/lib/pattern-link";
-
-const domain = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } };
+import { domainOf } from "@/lib/link-preview";
+import { LinkCard } from "./LinkCard";
+import { SiteIcon } from "./SiteIcon";
 
 export default function PatternSheetBody({ id, onMissing }: { id: PatternId; onMissing: () => void }) {
   const p = PATTERNS[id];
@@ -57,10 +58,7 @@ export default function PatternSheetBody({ id, onMissing }: { id: PatternId; onM
             <ul className="ps-cases">
               {cases.map((c) => (
                 <li key={c.url}>
-                  <a href={c.url} target="_blank" rel="noopener noreferrer">
-                    <span className="ps-case-meta"><time dateTime={c.date}>{shortDate(c.date)}</time>{" · "}{c.outlet}</span>
-                    <span className="ps-case-title">{c.title}</span>
-                  </a>
+                  <LinkCard url={c.url} title={c.title} outlet={c.outlet} date={<time dateTime={c.date}>{shortDate(c.date)}</time>} />
                 </li>
               ))}
             </ul>
@@ -73,8 +71,9 @@ export default function PatternSheetBody({ id, onMissing }: { id: PatternId; onM
             {resources.map((r) => (
               <li key={r.url}>
                 <a href={r.url} target="_blank" rel="noopener noreferrer">
+                  <SiteIcon url={r.url} size={20} />
                   <span className="ps-link-title">{r.title}</span>
-                  <span className="ps-link-site">{r.outlet} · {domain(r.url)}</span>
+                  <span className="ps-link-site">{r.outlet} · {domainOf(r.url)}</span>
                   <ArrowUpRight size={18} aria-hidden="true" />
                 </a>
               </li>
