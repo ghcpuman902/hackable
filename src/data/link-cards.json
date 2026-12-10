@@ -1,0 +1,399 @@
+{
+ "https://blog.avast.com/facebook-marketplace-fake-buyers": {
+  "status": "ok",
+  "title": "How to avoid the fake buyers flooding Facebook Marketplace",
+  "image": "/link-previews/36af28cb8e.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://blog.cloudflare.com/password-reuse-rampant-half-user-logins-compromised": {
+  "status": "ok",
+  "title": "Password reuse is rampant: nearly half of observed user logins are compromised",
+  "site": "Cloudflare Blog",
+  "image": "/link-previews/94f1e206dc.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://cloud.google.com/blog/topics/threat-intelligence/coldriver-steal-documents-western-targets-ngos": {
+  "status": "ok",
+  "title": "COLDRIVER Using New Malware To Steal Documents From Western Targets and NGOs | Google Cloud Blog",
+  "site": "Google Cloud Blog",
+  "image": "/link-previews/9a18bfe6a8.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://cloud.google.com/blog/topics/threat-intelligence/creative-phishing-academics-critics-of-russia": {
+  "status": "ok",
+  "title": "What’s in an ASP? Creative Phishing Attack on Prominent Academics and Critics of Russia | Google Cloud Blog",
+  "site": "Google Cloud Blog",
+  "image": "/link-previews/fcbf129fa9.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://cofense.com/blog/cofense-intelligence-identifies-u-s-presidential-assassination-themed-phishing-campaign": {
+  "status": "ok",
+  "title": "Cofense Intelligence Identifies U.S. Presidential Assassination-Themed Phishing Campaign",
+  "image": "/link-previews/9c82ad2934.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://cointelegraph.com/news/pig-butchering-national-security-threat-chainalysis-warning": {
+  "status": "ok",
+  "title": "Pig-Butchering Scams Emerge as a National-Security Concern: Chainalysis",
+  "site": "Cointelegraph",
+  "image": "/link-previews/1e34021641.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://cyberscoop.com/ransomware-groups-pose-as-fake-tech-support-over-teams/": {
+  "status": "ok",
+  "title": "Ransomware groups pose as fake tech support over Teams",
+  "site": "CyberScoop",
+  "image": "/link-previews/a6a1d7d375.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://drops.scamsniffer.io/scam-sniffer-2025-crypto-phishing-losses-fall-83-to-84-million/": {
+  "status": "no image",
+  "title": "Scam Sniffer",
+  "site": "Scam Sniffer"
+ },
+ "https://fortune.com/europe/2024/05/17/arup-deepfake-fraud-scam-victim-hong-kong-25-million-cfo/": {
+  "status": "ok",
+  "title": "A deepfake ‘CFO’ tricked the British design firm behind the Sydney Opera House in $25 million fraud | Fortune",
+  "site": "Fortune",
+  "image": "/link-previews/30d04753c2.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://haveibeenpwned.com/Breach/SynthientCredentialStuffingThreatData": {
+  "status": "ok",
+  "title": "Have I Been Pwned: Synthient Credential Stuffing Threat Data Breach",
+  "site": "Have I Been Pwned",
+  "image": "/link-previews/3ced9ef00e.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://ic3.gov/PSA/2026/PSA260804": {
+  "status": "no image",
+  "title": "Internet Crime Complaint Center (IC3) | Ongoing Threats of Swatting and Indicators for Community Members"
+ },
+ "https://microsoft.com/en-us/security/blog/2025/05/21/lumma-stealer-breaking-down-the-delivery-techniques-and-capabilities-of-a-prolific-infostealer": {
+  "status": "ok",
+  "title": "Lumma Stealer: Breaking down the delivery techniques and capabilities of a prolific infostealer | Microsoft Security Blog",
+  "site": "Microsoft Security Blog",
+  "image": "/link-previews/21ef6d8361.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://opm.gov.jm/jamaica-cyber-incident-response-team-issues-urgent-warning-about-fraudulent-hurricane-melissa-donation-websites/": {
+  "status": "no image",
+  "title": "Jamaica Cyber Incident Response Team Issues Urgent Warning About Fraudulent Hurricane Melissa Donation Websites &#8211; Office of the Prime Minister"
+ },
+ "https://securityaffairs.com/199506/uncategorized/contagious-interview-30000-devices-infected-by-a-fake-job-interview.html": {
+  "status": "ok",
+  "title": "Contagious Interview: 30,000 devices infected by a fake job interview",
+  "site": "Security Affairs",
+  "image": "/link-previews/19304a8012.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html": {
+  "status": "ok",
+  "title": "8 Malicious PyPI Packages Use Python Dependencies as Keys to Unlock Hidden Malware",
+  "site": "The Hacker News",
+  "image": "/link-previews/a6e8cbd7c6.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html": {
+  "status": "HTTP 403"
+ },
+ "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html": {
+  "status": "ok",
+  "title": "Hackers Flood Hugging Face and GitHub With 5,000+ Fake Game Cheat Malware Lures",
+  "site": "The Hacker News",
+  "image": "/link-previews/31d74a7dcc.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://thehackernews.com/2026/12/lunex-stealer-targets-european.html": {
+  "status": "HTTP 403"
+ },
+ "https://thehackernews.com/2026/12/new-protopterus-windows-spyware-found.html": {
+  "status": "HTTP 403"
+ },
+ "https://therecord.media/france-cyberattack-bred-breach": {
+  "status": "ok",
+  "title": "Cyberattack on French bank BRED exposes customer data, disrupts transactions",
+  "image": "/link-previews/a0af4d1667.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://therecord.media/tech-startup-founders-crypto-scam-fbi-warning": {
+  "status": "ok",
+  "title": "Tech startup founders get FBI warning about emerging crypto theft scam",
+  "image": "/link-previews/888ac6df25.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.atlassian.com/blog/how-we-build/disrupting-contagious-interview": {
+  "status": "ok",
+  "title": "From fake interviews to malicious repositories: Disrupting Contagious Interview - Inside Atlassian",
+  "site": "Inside Atlassian",
+  "image": "/link-previews/c3b6d43996.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.bbc.co.uk/news/articles/c6vg2zw3z7wqo": {
+  "status": "ok",
+  "title": "Hargreaves Lansdown cyber-attack: National Insurance numbers and account information stolen",
+  "site": "BBC News",
+  "image": "/link-previews/685cf097a8.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.bitdefender.com/en-us/blog/hotforsecurity/travelers-targeted-by-whatsapp-hotel-scams": {
+  "status": "ok",
+  "title": "From ski resorts to F1 weekends: How WhatsApp hotel scams target travelers",
+  "site": "Hot for Security",
+  "image": "/link-previews/7f09cf56b2.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.bitdefender.com/en-us/blog/labs/stream-jacking-2-0-deep-fakes-power-account-takeovers-on-youtube-to-maximize-crypto-doubling-scams": {
+  "status": "ok",
+  "title": "Stream-Jacking 2.0: Deep fakes power account takeovers on YouTube to maximize crypto-doubling scams",
+  "site": "Bitdefender Labs",
+  "image": "/link-previews/df56c53723.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.bleepingcomputer.com/news/security/ftc-warns-of-online-task-job-scams-hooking-victims-like-gambling/": {
+  "status": "ok",
+  "title": "FTC warns of online task job scams hooking victims like gambling",
+  "site": "BleepingComputer",
+  "image": "/link-previews/4d13956f61.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.bleepingcomputer.com/news/security/shinyhunters-data-leaks-fuel-2-000-sextortion-email-scam/": {
+  "status": "ok",
+  "title": "ShinyHunters data leaks fuel $2,000 sextortion email scam",
+  "site": "BleepingComputer",
+  "image": "/link-previews/cf18834b85.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.bromley.gov.uk/news/article/873/trading-standards-alert-suspicious-websites-warning": {
+  "status": "ok",
+  "title": "Trading Standards alert: Suspicious websites warning – London Borough of Bromley",
+  "site": "London Borough of Bromley",
+  "image": "/link-previews/60e9a525b9.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.cfodive.com/news/scammers-siphon-25m-engineering-firm-arup-deepfake-cfo-ai/716501/": {
+  "status": "ok",
+  "title": "Scammers siphon $25M from engineering firm Arup via AI deepfake ‘CFO’",
+  "site": "CFO Dive",
+  "image": "/link-previews/39f5eec1e7.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.cifas.org.uk/newsroom/huge-surge-see-sim-swaps-hit-telco-and-mobile": {
+  "status": "no image: HTTP 404",
+  "title": "1,055% surge in unauthorised SIM swaps as mobile and telecoms sector hit hard by rising fraud | Cifas"
+ },
+ "https://www.click2houston.com/news/local/2026/06/02/fbi-warns-of-ai-voice-cloning-scam-that-mimics-loved-ones-in-distress/": {
+  "status": "ok",
+  "title": "FBI warns of AI voice-cloning scam that mimics loved ones in distress",
+  "site": "KPRC",
+  "image": "/link-previews/b41ce51aa5.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.helpnetsecurity.com/2025/04/23/most-common-youtube-scams/": {
+  "status": "ok",
+  "title": "The dark side of YouTube: Malicious links, phishing, and deepfakes - Help Net Security",
+  "site": "Help Net Security",
+  "image": "/link-previews/230ee1f4bc.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.ic3.gov/PSA/2024/PSA240426": {
+  "status": "no image",
+  "title": "Internet Crime Complaint Center (IC3) | New Verification Schemes Target Users of Online Dating Platforms"
+ },
+ "https://www.ic3.gov/PSA/2025/PSA250116": {
+  "status": "no image",
+  "title": "Internet Crime Complaint Center (IC3) | Beware of Charitable Fraud Related to Mass Casualty and Disaster Events"
+ },
+ "https://www.ic3.gov/PSA/2025/PSA250603": {
+  "status": "no image",
+  "title": "Internet Crime Complaint Center (IC3) | Cyber Criminals Defraud Hedera Hashgraph Network Non-Custodial Wallet Users Through Nonfungible Token Airdrops Disguised as Free Rewards"
+ },
+ "https://www.ic3.gov/PSA/2026/PSA260615": {
+  "status": "no image",
+  "title": "Internet Crime Complaint Center (IC3) | Scammers Use Couriers to Collect Cash in Cryptocurrency Investment Scams"
+ },
+ "https://www.ic3.gov/PSA/2026/PSA261201": {
+  "status": "no image",
+  "title": "Internet Crime Complaint Center (IC3) | Investment Fraud Scheme Involving Cryptocurrency and Travel to Europe"
+ },
+ "https://www.malwarebytes.com/blog/data-breaches/2026/12/extortion-gang-emails-lifestance-patients-a-link-to-leaked-data": {
+  "status": "ok",
+  "title": "Extortion gang emails LifeStance patients a link to leaked data",
+  "site": "Malwarebytes",
+  "image": "/link-previews/e97c56b559.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.malwarebytes.com/blog/news/2025/09/travelers-to-the-uk-targeted-in-eta-scams": {
+  "status": "ok",
+  "title": "Travelers to the UK targeted in ETA scams",
+  "site": "Malwarebytes",
+  "image": "/link-previews/cd807002fc.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.malwarebytes.com/blog/news/2026/03/sextortion-i-recorded-you-emails-reuse-passwords-found-in-disposable-inboxes": {
+  "status": "ok",
+  "title": "Sextortion \"I recorded you\" emails reuse passwords found in disposable inboxes",
+  "site": "Malwarebytes",
+  "image": "/link-previews/5bd795dabe.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.malwarebytes.com/blog/news/2026/11/hackers-trigger-password-resets-in-college-board-breach": {
+  "status": "ok",
+  "title": "Hackers trigger password resets in College Board breach",
+  "site": "Malwarebytes",
+  "image": "/link-previews/538c30b3c8.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.malwarebytes.com/it/blog/news/2025/06/booking-com-abused-by-cybercriminals-to-steal-from-travelers": {
+  "status": "ok",
+  "title": "Booking.com reservation abused as cybercriminals steal from travelers",
+  "site": "Malwarebytes",
+  "image": "/link-previews/2f70043a2d.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.microsoft.com/en-us/security/blog/2024/05/15/threat-actors-misusing-quick-assist-in-social-engineering-attacks-leading-to-ransomware/": {
+  "status": "ok",
+  "title": "Threat actors misusing Quick Assist in social engineering attacks leading to ransomware | Microsoft Security Blog",
+  "site": "Microsoft Security Blog",
+  "image": "/link-previews/8000857286.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.microsoft.com/en-us/security/blog/2025/01/16/new-star-blizzard-spear-phishing-campaign-targets-whatsapp-accounts/": {
+  "status": "ok",
+  "title": "New Star Blizzard spear-phishing campaign targets WhatsApp accounts | Microsoft Security Blog",
+  "site": "Microsoft Security Blog",
+  "image": "/link-previews/d6a9291b47.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/": {
+  "status": "ok",
+  "title": "Think before you Click(Fix): Analyzing the ClickFix social engineering technique | Microsoft Security Blog",
+  "site": "Microsoft Security Blog",
+  "image": "/link-previews/6aefe9236f.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.microsoft.com/en-us/security/blog/2025/10/09/investigating-targeted-payroll-pirate-attacks-affecting-us-universities/": {
+  "status": "ok",
+  "title": "Investigating targeted “payroll pirate” attacks affecting US universities | Microsoft Security Blog",
+  "site": "Microsoft Security Blog",
+  "image": "/link-previews/b06f1ce480.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.netcraft.com/blog/hurricane-melissa-jamaica-relief-scams": {
+  "status": "ok",
+  "title": "Hurricane Melissa Relief Scams: How Criminals Exploit Disaster",
+  "image": "/link-previews/129866e7b3.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.paubox.com/blog/fake-missile-alerts-used-in-phishing-campaign-amid-iran-us-tensions": {
+  "status": "no image: image 730x614 does not suit the card",
+  "title": "Fake missile alerts used in phishing campaign amid Iran-US tensions"
+ },
+ "https://www.rapid7.com/blog/post/scattered-spider-rapid7-insights-observations-and-recommendations/": {
+  "status": "ok",
+  "title": "Rapid7",
+  "site": "Rapid7",
+  "image": "/link-previews/5908114f72.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.spectator.com.au/2025/05/the-486-driving-licence-con/": {
+  "status": "ok",
+  "title": "The £486 driving licence con | The Spectator Australia",
+  "site": "The Spectator Australia",
+  "image": "/link-previews/c028f6ca73.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.theregister.com/2025/04/30/fbi_crackdown_on_swatting_not": {
+  "status": "ok",
+  "title": "FBI steps in amid rash of politically charged swattings",
+  "site": "theregister",
+  "image": "/link-previews/c6c367755d.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.theregister.com/2026/02/11/payroll_pirates_business_social_engineering/": {
+  "status": "ok",
+  "title": "Payroll pirates conned the help desk, stole employee’s pay",
+  "site": "theregister",
+  "image": "/link-previews/0271356f18.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.ukfinance.org.uk/news-and-insight/press-release/fraud-report-2026-press-release": {
+  "status": "ok",
+  "title": "Fraud remains a national security threat as criminals steal almost £1.3 billion",
+  "site": "UK Finance",
+  "image": "/link-previews/35f17c70bb.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.wales247.co.uk/cardiff-residents-warned-over-fake-council-tax-website": {
+  "status": "ok",
+  "title": "Cardiff residents warned over fake Council Tax website",
+  "site": "Wales 247",
+  "image": "/link-previews/8085b9a505.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.which.co.uk/news/article/its-a-steal-how-we-listed-fake-bargains-on-marketplace-websites-aQDLs8m1bFWa": {
+  "status": "ok",
+  "title": "It's a steal: how we listed fake 'bargains' on marketplace websites - Which?",
+  "site": "Which?",
+  "image": "/link-previews/5c09a65434.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.which.co.uk/news/article/mobile-networks-must-step-up-to-prevent-sim-swap-fraud-aSsLN6p0CMRq": {
+  "status": "ok",
+  "title": "How weak security checks leave the door unlocked for sim-swap scammers - Which?",
+  "site": "Which?",
+  "image": "/link-previews/0eda685a89.webp",
+  "width": 640,
+  "height": 335
+ },
+ "https://www.which.co.uk/news/article/weak-email-security-opens-the-door-to-sim-swap-scammers-warns-which-agDV74m3kvry": {
+  "status": "ok",
+  "title": "Sim-swap scammers exploit weak email security, warns Which? - Which?",
+  "site": "Which?",
+  "image": "/link-previews/4dfc62538d.webp",
+  "width": 640,
+  "height": 335
+ }
+}

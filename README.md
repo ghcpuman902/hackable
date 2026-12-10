@@ -49,6 +49,17 @@ pnpm lint
 BASE_URL=http://localhost:3000 pnpm exec playwright test   # Back button and click every control, at 390 and 1440 (needs pnpm dev running)
 ```
 
+## Link previews
+
+Real cases show an Open Graph card and every other link shows its site icon. Both are fetched ahead of time and committed (`src/data/link-cards.json`, `src/data/link-icons.json`, `public/link-previews`), so visitors never load an image or an icon from a third party. After adding a case, a further reading link or a source, run this once (it needs ImageMagick, and it only fetches what is missing):
+
+```bash
+node --no-warnings --import ./scripts/ts-register.mjs scripts/fetch-link-previews.mjs            # fetch what is missing
+node --no-warnings --import ./scripts/ts-register.mjs scripts/fetch-link-previews.mjs --refresh  # fetch everything again
+```
+
+A page that cannot be fetched keeps a plain card with its site name and domain. The run lists each one.
+
 ## Explore
 
 - [Scam patterns](https://mangle-hackable.vercel.app/patterns)
