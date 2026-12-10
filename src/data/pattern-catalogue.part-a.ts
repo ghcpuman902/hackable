@@ -71,6 +71,7 @@ export const SOURCES_A: CatalogueSource[] = [
   { id: "ukfinance-fraud-report-2025", title: "Fraud continues to pose a major threat with over £1 billion stolen in 2024", outlet: "UK Finance", url: "https://www.ukfinance.org.uk/news-and-insight/press-release/fraud-report-2025-press-release", date: "2025-05-28" },
   { id: "which-fraud-1-3bn-2026", title: "Fraudsters stole almost £1.3bn from us in 2025 - what to know about the UK's most common crime", outlet: "Which?", url: "https://www.which.co.uk/news/article/fraudsters-stole-almost-1.3bn-from-us-in-2025-what-to-know-about-the-uks-most-common-crime-a2wOr1F5NUJu", date: "2026-06-15" },
   { id: "record-bred-breach-2026", title: "Cyberattack on French bank BRED exposes customer data, disrupts transactions", outlet: "The Record from Recorded Future News", url: "https://therecord.media/france-cyberattack-bred-breach", date: "2026-12-03" },
+  { id: "bbc-hargreaves-lansdown-2026", title: "NI numbers and account information stolen in Hargreaves Lansdown cyber-attack", outlet: "BBC News", url: "https://www.bbc.co.uk/news/articles/c6vg2zw3z7wqo", date: "2026-12-09" },
 
   // Cloned voice of a loved one
   { id: "ic3-psa241203", title: "Criminals Use Generative Artificial Intelligence to Facilitate Financial Fraud", outlet: "FBI IC3", url: "https://www.ic3.gov/PSA/2024/PSA241203", date: "2024-12-03" },
@@ -349,11 +350,11 @@ export const PART_A: PatternMeta[] = [
       { signal: "address-exposed", weight: 1 },
       { signal: "email-exposed", weight: 1 },
     ],
-    prevalence: { level: "common", trend: "falling", asOf: "2026-12-03", sourceIds: ["ukfinance-fraud-report-2026", "ukfinance-fraud-report-2025", "which-fraud-1-3bn-2026", "record-bred-breach-2026"] },
+    prevalence: { level: "common", trend: "falling", asOf: "2026-12-09", sourceIds: ["ukfinance-fraud-report-2026", "ukfinance-fraud-report-2025", "which-fraud-1-3bn-2026", "record-bred-breach-2026", "bbc-hargreaves-lansdown-2026"] },
     cases: [
+      { title: "Hackers took some Hargreaves Lansdown clients' names, dates of birth, National Insurance numbers, contact details and holdings balances, details a fake caller can quote to sound like the firm", date: "2026-12-09", outlet: "BBC News", url: "https://www.bbc.co.uk/news/articles/c6vg2zw3z7wqo" },
       { title: "Hackers took the personal details and IBANs of fewer than 3% of BRED Banque Populaire's 1.7 million customers, the kind of bank details a fake bank caller can quote", date: "2026-12-03", outlet: "The Record from Recorded Future News", url: "https://therecord.media/france-cyberattack-bred-breach" },
       { title: "UK impersonation fraud losses fall 12% and cases 11% in 2025", date: "2026-06-15", outlet: "UK Finance", url: "https://www.ukfinance.org.uk/news-and-insight/press-release/fraud-report-2026-press-release" },
-      { title: "Fake payroll and bank portals, then a call posing as the bank to get a one time code", date: "2025-04-24", outlet: "FBI IC3", url: "https://www.ic3.gov/PSA/2025/PSA250424" },
     ],
     channels: ["phone", "sms"],
     unfolds: [

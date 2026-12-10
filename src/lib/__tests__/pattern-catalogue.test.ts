@@ -69,15 +69,17 @@ describe("merged pattern catalogue", () => {
     { id: "leaked-password-extortion", url: "https://www.malwarebytes.com/blog/data-breaches/2026/12/extortion-gang-emails-lifestance-patients-a-link-to-leaked-data", date: "2026-12-04", outlet: "Malwarebytes", sourceId: "malwarebytes-lifestance-2026", dropped: "sans-sextortion-at-scale-2025" },
   ];
   for (const c of DEC8) {
-    it(`records the 8 Dec 2026 news case on ${c.id}, first and within the three case limit`, () => {
+    it(`records the 8 Dec 2026 news case on ${c.id}, within the three case limit`, () => {
       const p = PATTERN_CATALOGUE.find((x) => x.id === c.id)!;
-      expect(p.cases[0]).toMatchObject({ url: c.url, date: c.date, outlet: c.outlet });
+      /* Newest first: a later news case (Hargreaves Lansdown on fake-bank-call, 10 Dec) may sit above it. */
+      expect(p.cases.find((k) => k.url === c.url)).toMatchObject({ url: c.url, date: c.date, outlet: c.outlet });
+      expect(p.cases[0].date >= c.date).toBe(true);
       expect(p.cases.length).toBeLessThanOrEqual(3);
       expect(PATTERN_CATALOGUE.filter((x) => x.cases.some((k) => k.url === c.url)).map((x) => x.id)).toEqual([c.id]);
       const src = CATALOGUE_SOURCES.find((s) => s.id === c.sourceId)!;
       expect(src).toMatchObject({ url: c.url, date: c.date, outlet: c.outlet });
       expect(p.prevalence.sourceIds).toContain(c.sourceId);
-      expect(p.prevalence.asOf).toBe(c.date);
+      expect(p.prevalence.asOf >= c.date).toBe(true);
       expect(fraud.patterns.find((f) => f.id === c.id)!.sources).toContain(c.url);
       if (c.dropped) {
         const old = CATALOGUE_SOURCES.find((s) => s.id === c.dropped)!;
@@ -86,6 +88,29 @@ describe("merged pattern catalogue", () => {
       }
     });
   }
+
+  /* The 10 Dec 2026 news pass: Hargreaves Lansdown (BBC News, 9 Dec 2026) on the fake bank call. The pattern was full, so
+     its oldest case, the FBI IC3 notice of April 2025, left the cases; that notice stays in further reading and the JSON
+     sources. */
+  it("records the Hargreaves Lansdown breach first on fake-bank-call, within the three case limit", () => {
+    const url = "https://www.bbc.co.uk/news/articles/c6vg2zw3z7wqo";
+    const p = PATTERN_CATALOGUE.find((x) => x.id === "fake-bank-call")!;
+    expect(p.cases[0]).toMatchObject({ url, date: "2026-12-09", outlet: "BBC News" });
+    expect(p.cases[0].title).toMatch(/Hargreaves Lansdown/);
+    expect(p.cases[0].title).toMatch(/National Insurance numbers/);
+    expect(p.cases[0].title).not.toMatch(/chatbot|AI\b|million/i);
+    expect(p.cases.length).toBe(3);
+    expect(PATTERN_CATALOGUE.filter((x) => x.cases.some((k) => k.url === url)).map((x) => x.id)).toEqual(["fake-bank-call"]);
+    expect(CATALOGUE_SOURCES.find((s) => s.id === "bbc-hargreaves-lansdown-2026")).toMatchObject({ url, date: "2026-12-09", outlet: "BBC News", title: "NI numbers and account information stolen in Hargreaves Lansdown cyber-attack" });
+    expect(p.prevalence.sourceIds).toContain("bbc-hargreaves-lansdown-2026");
+    expect(p.prevalence.asOf).toBe("2026-12-09");
+    const json = fraud.patterns.find((f) => f.id === "fake-bank-call")!;
+    expect(json.sources).toContain(url);
+    const ic3 = "https://www.ic3.gov/PSA/2025/PSA250424";
+    expect(p.cases.some((k) => k.url === ic3)).toBe(false);
+    expect(json.sources).toContain(ic3);
+    expect(PATTERN_RESOURCES["fake-bank-call"].some((r) => r.url === ic3)).toBe(true);
+  });
 
   /* The NCSC SIM swap blog (8 Dec 2026) is an official source, not a case: it backs the card, the prevalence list and
      further reading, and the three SIM swap cases stay as they were. */
