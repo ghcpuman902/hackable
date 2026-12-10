@@ -38,6 +38,7 @@ import { severityOf } from "@/lib/severity";
 import { sourceGroupsFrom } from "@/lib/report-sources";
 import { DemoNoticeProvider } from "./DemoNoticeDialog";
 import { DEMO_REPORT, PRESET_REPORTS } from "@/lib/preset-reports";
+import { exposedNote } from "@/lib/exposed-note";
 import { PRESETS, presetFor } from "@/lib/presets";
 import { CAT_PREFIX, isNameQuery, normUrl, prefixOf, SITES, sitesFor, SUG_MIN, SUG_PAGE, SUG_PAGES, type SugCat, type SugExtra, type SugRes } from "@/lib/suggest";
 import { appendPage, nextStep, shownAfterFetch, startList, toAdd, withActions, type Opt, type SugList } from "@/lib/suggest-list";
@@ -378,6 +379,8 @@ function SearchFlowInner({ live }: { live: boolean }) {
   /* Shown flags: only "yes". A namesake in the news or an undated new role stays out. */
   const flagHits = [...(netFlags ?? []), ...outputFlags(outputs)].filter((f) => f.state === "yes");
   const flags: FlagId[] = flagHits.map((f) => f.id);
+  /* A phone number or address in a breach: one fixed note, never a pattern (exposed-note.ts). */
+  const exposed = exposedNote(flags);
 
   /* Live runs: the server picks the scam patterns (classifier, then deterministic scoring) and Nemotron writes the
      report about them; links to the findings are attached in code. "" means fall back to the rules report. */
@@ -716,6 +719,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
       ? <p key="writing" className="sum-writing" role="status">Reading what we found…</p>
       /* The tag line is built from the flags, as for presets, so Nemotron's own tags never decide it. */
       : <ReportMarkdown key="md" markdown={withTagLine(mdNow, tagsFor(liveProfile, flags))} findings={liveMd?.findings} upgrades found={foundFacts(outputs)} gravatar={outputs.social?.facts?.gravatar} credit sourceGroups={sourceGroupsFrom(outputs)} />,
+    mdNow && exposed ? <ReportMarkdown key="exposed" markdown={exposed} /> : null,
     mdNow ? <MaybeYou key="maybe" groups={maybeYou(outputs)} /> : null,
     mdNow ? <PatternCards key="pcards" ids={patterns} /> : null,
     <TavilyCredit key="tav" />,
@@ -724,6 +728,7 @@ function SearchFlowInner({ live }: { live: boolean }) {
     summary,
     ...(flags.length ? [<ReportMarkdown key="profile" markdown={tagLine(tagsFor(null, flags))} />] : []),
     ...liveFindings(outputs),
+    ...(exposed ? [<ReportMarkdown key="exposed" markdown={exposed} />] : []),
     <PatternList key={"pats" + scanId} ids={patterns} who={who} open={showAll} />,
     <FinalSec key="final" both={patterns.includes("contagious-interview") && patterns.includes("email-bomb-fake-it-support")}
       rest={` The flood comes by email and the request comes by phone. ${(outputs.linkedin?.facts?.profiles?.length ?? 0) > 0
