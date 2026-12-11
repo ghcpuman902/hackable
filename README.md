@@ -27,7 +27,7 @@ Copy `.env.example` to `.env.local` and fill in only what you have. With nothing
 | --- | --- |
 | `SCAN_MODE` | Set to `live` to run real public checks |
 | `NEBIUS_API_KEY` | Nebius Token Factory key for the Nemotron report |
-| `NEBIUS_MODEL` | Optional, defaults to `nvidia/nemotron-3-super-120b-a12b` |
+| `NEBIUS_MODEL` | Optional, defaults to `nvidia/Nemotron-3.5-Super-VL` |
 | `TAVILY_API_KEY` | Web and news search (falls back to DuckDuckGo without it) |
 | `GITHUB_TOKEN` | Optional, raises GitHub API limits |
 

@@ -15,7 +15,7 @@ import { CHECK_MS, FAN, fanFor, isDemoQuery, QUICK, START_MS, STEP_MS, type FanC
    With NEBIUS_API_KEY set (in .env.local), a Nebius Token Factory model replaces it (NEBIUS_MODEL, default below).
    SCAN_MODEL (an AI Gateway model id) is the other option. */
 const NEBIUS_BASE_URL = "https://api.tokenfactory.nebius.com/v1/";
-const NEBIUS_DEFAULT_MODEL = "nvidia/nemotron-3-super-120b-a12b";
+const NEBIUS_DEFAULT_MODEL = "nvidia/Nemotron-3.5-Super-VL";
 
 function realModel(): LanguageModel | null {
   const apiKey = process.env.NEBIUS_API_KEY;

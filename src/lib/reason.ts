@@ -6,7 +6,7 @@ import { PRESET_REPORTS } from "./preset-reports";
 
 /* One model call writes the whole report as plain GitHub flavoured markdown. report-md.ts cleans it afterwards. */
 const NEBIUS_BASE_URL = "https://api.tokenfactory.nebius.com/v1/";
-const NEBIUS_DEFAULT_MODEL = "nvidia/nemotron-3-super-120b-a12b";
+const NEBIUS_DEFAULT_MODEL = "nvidia/Nemotron-3.5-Super-VL";
 
 export const reportWhitelist = (): string[] => [
   ...(patterns.patterns as { sources?: string[] }[]).flatMap((p) => p.sources ?? []),
