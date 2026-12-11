@@ -33,6 +33,7 @@ export const SOURCES_A: CatalogueSource[] = [
   { id: "register-payroll-pirates-2026", title: "Payroll pirates are conning help desks to steal workers' identities and redirect paychecks", outlet: "The Register", url: "https://www.theregister.com/2026/02/11/payroll_pirates_business_social_engineering/", date: "2026-02-11" },
 
   // Stolen login session
+  { id: "malwarebytes-lawfulrat-2026", title: "New Mac malware hides your browser from you while hackers use it", outlet: "Malwarebytes", url: "https://www.malwarebytes.com/blog/threat-intel/2026/12/new-mac-malware-hides-your-browser-from-you-while-hackers-use-it", date: "2026-12-10" },
   { id: "mitre-t1539", title: "Steal Web Session Cookie, Technique T1539", outlet: "MITRE ATT&CK", url: "https://attack.mitre.org/techniques/T1539/", date: "2019-10-08" },
   { id: "huntress-cookies-to-keys-2026", title: "From Cookies to Keys: Why Hackers Don't Need Your Passwords Anymore", outlet: "Huntress", url: "https://www.huntress.com/blog/why-hackers-don't-need-passwords-anymore", date: "2026-05-26" },
   { id: "microsoft-lumma-2025", title: "Lumma Stealer: Breaking down the delivery techniques and capabilities of a prolific infostealer", outlet: "Microsoft Threat Intelligence", url: "https://microsoft.com/en-us/security/blog/2025/05/21/lumma-stealer-breaking-down-the-delivery-techniques-and-capabilities-of-a-prolific-infostealer", date: "2025-05-21" },
@@ -84,6 +85,7 @@ export const SOURCES_A: CatalogueSource[] = [
   { id: "bleeping-clickfix-booking-2025", title: "ClickFix attack delivers infostealers, RATs in fake Booking.com emails", outlet: "BleepingComputer", url: "https://www.bleepingcomputer.com/news/security/clickfix-attack-delivers-infostealers-rats-in-fake-bookingcom-emails/", date: "2025-03-13" },
   { id: "thn-hf-github-game-cheats-2026", title: "Hackers Flood Hugging Face and GitHub With 5,000+ Fake Game Cheat Malware Lures", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html", date: "2026-12-01" },
   { id: "jfrog-hf-spaces-game-cheats-2026", title: "Game Cheats, Real Theft: Malware Lures Across 3,500+ Hugging Face Spaces", outlet: "JFrog Security Research", url: "https://research.jfrog.com/post/hf-spaces-market-cheats-but-serves-malware/", date: "2026-12-01" },
+  { id: "thn-opencode-clickfix-2026", title: "Hackers Turn OpenCode AI Coding Agent Into an Attack Tool Using Fake CAPTCHAs", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/hackers-turn-opencode-ai-coding-agent.html", date: "2026-12-10" },
   { id: "thn-lunex-2026", title: "Lunex Stealer Targets European Hospitality Firms With Fake Google Translate Extension", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/lunex-stealer-targets-european.html", date: "2026-12-03" },
 ];
 
@@ -191,8 +193,9 @@ export const PART_A: PatternMeta[] = [
       { signal: "crypto-activity", weight: 1 },
       { signal: "github-profile", weight: 1 },
     ],
-    prevalence: { level: "very common", trend: "rising", asOf: "2026-05-26", sourceIds: ["huntress-cookies-to-keys-2026", "microsoft-lumma-2025", "mitre-t1539"] },
+    prevalence: { level: "very common", trend: "rising", asOf: "2026-12-10", sourceIds: ["huntress-cookies-to-keys-2026", "microsoft-lumma-2025", "mitre-t1539", "malwarebytes-lawfulrat-2026"] },
     cases: [
+      { title: "LawfulRAT, a Mac trojan that uses the TradingView logo, opens a hidden screen so an attacker can use your signed in browser without your password", date: "2026-12-10", outlet: "Malwarebytes", url: "https://www.malwarebytes.com/blog/threat-intel/2026/12/new-mac-malware-hides-your-browser-from-you-while-hackers-use-it" },
       { title: "Lumma infostealer spreads through phishing, fake updates and ClickFix before 2,300 domains are disrupted", date: "2025-05-21", outlet: "Microsoft Threat Intelligence", url: "https://microsoft.com/en-us/security/blog/2025/05/21/lumma-stealer-breaking-down-the-delivery-techniques-and-capabilities-of-a-prolific-infostealer" },
     ],
     channels: ["fake downloads", "malicious ads", "email", "dark web markets"],
@@ -302,10 +305,10 @@ export const PART_A: PatternMeta[] = [
       { signal: "email-exposed", weight: 1 },
       { signal: "breach-any", weight: 1 },
     ],
-    prevalence: { level: "very common", trend: "rising", asOf: "2026-12-03", sourceIds: ["microsoft-clickfix-2025", "register-clickfix-2025", "bleeping-clickfix-booking-2025", "microsoft-lumma-2025", "thn-hf-github-game-cheats-2026", "jfrog-hf-spaces-game-cheats-2026", "thn-lunex-2026"] },
+    prevalence: { level: "very common", trend: "rising", asOf: "2026-12-10", sourceIds: ["microsoft-clickfix-2025", "register-clickfix-2025", "bleeping-clickfix-booking-2025", "microsoft-lumma-2025", "thn-hf-github-game-cheats-2026", "jfrog-hf-spaces-game-cheats-2026", "thn-lunex-2026", "thn-opencode-clickfix-2026"] },
     cases: [
+      { title: "A fake CAPTCHA tells crypto users to paste a PowerShell command, which installs a cookie stealing browser extension and the OpenCode AI coding agent running the attacker's prompts, Microsoft says", date: "2026-12-10", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/hackers-turn-opencode-ai-coding-agent.html" },
       { title: "Lunex, a stealer earlier spread through ClickFix style fake Cloudflare checks, now reaches European hospitality firms through a JScript file that installs a fake Google Translate extension", date: "2026-12-03", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/lunex-stealer-targets-european.html" },
-      { title: "Microsoft sees ClickFix campaigns hit thousands of devices every day", date: "2025-08-21", outlet: "Microsoft Threat Intelligence", url: "https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/" },
       { title: "More than 5,000 fake game cheat pages on Hugging Face and GitHub use ClickFix to steal passwords", date: "2026-12-01", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html" },
     ],
     channels: ["email", "malicious ads", "hacked websites"],

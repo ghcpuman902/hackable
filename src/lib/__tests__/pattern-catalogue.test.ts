@@ -112,6 +112,36 @@ describe("merged pattern catalogue", () => {
     expect(PATTERN_RESOURCES["fake-bank-call"].some((r) => r.url === ic3)).toBe(true);
   });
 
+  /* The 11 Dec 2026 news pass: two cases dated 10 Dec 2026. The fake robot check was full, so its oldest case, the
+     Microsoft ClickFix analysis of August 2025, left the cases; it stays in the JSON sources and in further reading.
+     The stolen login session pattern had one case, so it simply gains a second. */
+  const DEC11: { id: string; url: string; date: string; outlet: string; sourceId: string; title: string; count: number }[] = [
+    { id: "clickfix-fake-captcha", url: "https://thehackernews.com/2026/12/hackers-turn-opencode-ai-coding-agent.html", date: "2026-12-10", outlet: "The Hacker News", sourceId: "thn-opencode-clickfix-2026", title: "Hackers Turn OpenCode AI Coding Agent Into an Attack Tool Using Fake CAPTCHAs", count: 3 },
+    { id: "pass-the-cookie", url: "https://www.malwarebytes.com/blog/threat-intel/2026/12/new-mac-malware-hides-your-browser-from-you-while-hackers-use-it", date: "2026-12-10", outlet: "Malwarebytes", sourceId: "malwarebytes-lawfulrat-2026", title: "New Mac malware hides your browser from you while hackers use it", count: 2 },
+  ];
+  for (const c of DEC11) {
+    it(`records the 10 Dec 2026 news case first on ${c.id}, within the three case limit`, () => {
+      const p = PATTERN_CATALOGUE.find((x) => x.id === c.id)!;
+      expect(p.cases[0]).toMatchObject({ url: c.url, date: c.date, outlet: c.outlet });
+      expect(p.cases.length).toBe(c.count);
+      expect(PATTERN_CATALOGUE.filter((x) => x.cases.some((k) => k.url === c.url)).map((x) => x.id)).toEqual([c.id]);
+      expect(CATALOGUE_SOURCES.find((s) => s.id === c.sourceId)).toMatchObject({ url: c.url, date: c.date, outlet: c.outlet, title: c.title });
+      expect(p.prevalence.sourceIds).toContain(c.sourceId);
+      expect(p.prevalence.asOf).toBe(c.date);
+      expect(fraud.patterns.find((f) => f.id === c.id)!.sources).toContain(c.url);
+      expect(`${p.cases[0].title}`).not.toMatch(/[\u2013\u2014]/);
+    });
+  }
+
+  it("keeps the Microsoft ClickFix analysis in further reading after it left the fake robot check cases", () => {
+    const url = "https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/";
+    const p = PATTERN_CATALOGUE.find((x) => x.id === "clickfix-fake-captcha")!;
+    expect(p.cases.some((k) => k.url === url)).toBe(false);
+    expect(p.prevalence.sourceIds).toContain("microsoft-clickfix-2025");
+    expect(fraud.patterns.find((f) => f.id === "clickfix-fake-captcha")!.sources).toContain(url);
+    expect(PATTERN_RESOURCES["clickfix-fake-captcha"].some((r) => r.url === url)).toBe(true);
+  });
+
   /* The NCSC SIM swap blog (8 Dec 2026) is an official source, not a case: it backs the card, the prevalence list and
      further reading, and the three SIM swap cases stay as they were. */
   it("lists the NCSC SIM swap blog as a source on sim-swap without touching its cases", () => {

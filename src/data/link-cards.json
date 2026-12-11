@@ -117,6 +117,9 @@
   "width": 640,
   "height": 335
  },
+ "https://thehackernews.com/2026/12/hackers-turn-opencode-ai-coding-agent.html": {
+  "status": "HTTP 403"
+ },
  "https://thehackernews.com/2026/12/lunex-stealer-targets-european.html": {
   "status": "HTTP 403"
  },
@@ -273,6 +276,14 @@
   "width": 640,
   "height": 335
  },
+ "https://www.malwarebytes.com/blog/threat-intel/2026/12/new-mac-malware-hides-your-browser-from-you-while-hackers-use-it": {
+  "status": "ok",
+  "title": "New Mac malware hides your browser from you while hackers use it",
+  "site": "Malwarebytes",
+  "image": "/link-previews/d5d6e766b0.webp",
+  "width": 640,
+  "height": 335
+ },
  "https://www.malwarebytes.com/it/blog/news/2025/06/booking-com-abused-by-cybercriminals-to-steal-from-travelers": {
   "status": "ok",
   "title": "Booking.com reservation abused as cybercriminals steal from travelers",
@@ -294,14 +305,6 @@
   "title": "New Star Blizzard spear-phishing campaign targets WhatsApp accounts | Microsoft Security Blog",
   "site": "Microsoft Security Blog",
   "image": "/link-previews/d6a9291b47.webp",
-  "width": 640,
-  "height": 335
- },
- "https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/": {
-  "status": "ok",
-  "title": "Think before you Click(Fix): Analyzing the ClickFix social engineering technique | Microsoft Security Blog",
-  "site": "Microsoft Security Blog",
-  "image": "/link-previews/6aefe9236f.webp",
   "width": 640,
   "height": 335
  },

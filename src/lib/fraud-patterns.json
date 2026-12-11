@@ -89,7 +89,8 @@
       "sources": [
         "https://attack.mitre.org/techniques/T1539/",
         "https://attack.mitre.org/techniques/T1550/004/",
-        "https://www.infostealers.com/"
+        "https://www.infostealers.com/",
+        "https://www.malwarebytes.com/blog/threat-intel/2026/12/new-mac-malware-hides-your-browser-from-you-while-hackers-use-it"
       ],
       "status": "existing"
     },
@@ -667,7 +668,8 @@
         "https://www.theregister.com/2025/08/22/clickfix_report/",
         "https://www.bleepingcomputer.com/news/security/clickfix-attack-delivers-infostealers-rats-in-fake-bookingcom-emails/",
         "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html",
-        "https://thehackernews.com/2026/12/lunex-stealer-targets-european.html"
+        "https://thehackernews.com/2026/12/lunex-stealer-targets-european.html",
+        "https://thehackernews.com/2026/12/hackers-turn-opencode-ai-coding-agent.html"
       ],
       "status": "new"
     },
