@@ -10,7 +10,7 @@
   display: grid; align-content: start; overflow: hidden; border-radius: 16px; background: var(--card-bg); box-shadow: var(--card-shadow);
   color: var(--n900); text-decoration: none;
 }
-.lc:hover { background: #fff; }
+.lc:hover { background: var(--n50); }
 .lc-img { display: block; aspect-ratio: 640 / 335; background: var(--n200); }
 .lc-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lc-body { display: grid; gap: 4px; padding: 12px 14px 12px; min-width: 0; }

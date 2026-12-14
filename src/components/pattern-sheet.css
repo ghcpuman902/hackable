@@ -11,14 +11,14 @@ html:has(.ps[open]) { overflow: hidden; }
 
 .ps-panel {
   position: relative; box-sizing: border-box; display: flex; flex-direction: column;
-  max-height: min(88vh, 860px); border-radius: 24px; background: var(--card-bg);
+  max-height: min(88vh, 860px); border-radius: 24px; background: #fff;
   box-shadow: var(--card-shadow), 0 20px 50px rgb(0 0 0 / 0.18); overflow: hidden;
 }
 .ps-bar { position: absolute; top: 14px; right: 14px; z-index: 2; }
 .ps-grip { display: none; }
 .ps-close {
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); color: var(--n900); cursor: pointer;
+  background: var(--card-bg); box-shadow: var(--pill-shadow); color: var(--n900); cursor: pointer;
 }
 .ps-close:hover { background: var(--n50); }
 .ps :is(a, button):focus-visible { outline: 2px solid var(--n900); outline-offset: 2px; }
@@ -40,7 +40,7 @@ html:has(.ps[open]) { overflow: hidden; }
 .ps-steps li { position: relative; padding-left: 38px; font: 500 17px/1.5 var(--font); color: var(--n800); counter-increment: step; }
 .ps-steps li::before {
   content: counter(step); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 26px; height: 26px;
-  border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); font: 700 14px/1 var(--font); color: var(--n900);
+  border-radius: 50%; background: var(--card-bg); box-shadow: var(--pill-shadow); font: 700 14px/1 var(--font); color: var(--n900);
 }
 
 .ps-cases, .ps-links { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
@@ -48,7 +48,7 @@ html:has(.ps[open]) { overflow: hidden; }
 /* Real cases are preview cards (LinkCard, link-preview.css). Further reading is a list of reference links, each with its site icon. */
 .ps-links a {
   display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; min-height: 44px; padding: 12px 14px;
-  border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); color: var(--n900); text-decoration: none;
+  border-radius: 14px; background: var(--card-bg); box-shadow: var(--card-shadow); color: var(--n900); text-decoration: none;
 }
 .ps-links a:hover { background: var(--n50); }
 .ps-links .site-icon { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
@@ -59,7 +59,7 @@ html:has(.ps[open]) { overflow: hidden; }
 .ps-share { margin-top: 6px; }
 .ps-copy {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px;
-  background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); font: 600 16px/1 var(--font); color: var(--n900); cursor: pointer;
+  background: var(--card-bg); box-shadow: var(--pill-shadow); font: 600 16px/1 var(--font); color: var(--n900); cursor: pointer;
 }
 .ps-copy:hover { background: var(--n50); }
 
@@ -81,7 +81,7 @@ html:has(.ps[open]) { overflow: hidden; }
   .ps-panel { max-height: 92dvh; border-radius: 24px 24px 0 0; padding-bottom: env(safe-area-inset-bottom); }
   /* The bar is a transparent overlay, not a solid 60px band: text can scroll up under the close button. A short hit
      area at the top keeps the drag handle easy to grab. The close button floats in a white circle of its own. */
-  .ps-bar { position: absolute; top: 0; right: 0; left: 0; z-index: 2; height: 28px; pointer-events: none; background: linear-gradient(to bottom, var(--card-bg) 0 14px, color-mix(in srgb, var(--card-bg) 55%, transparent) 20px, transparent); }
+  .ps-bar { position: absolute; top: 0; right: 0; left: 0; z-index: 2; height: 28px; pointer-events: none; background: linear-gradient(to bottom, #fff 0 14px, rgb(255 255 255 / 0.55) 20px, transparent); }
   .ps-close { position: absolute; top: 8px; right: 10px; pointer-events: auto; }
   .ps-grip { display: block; position: absolute; inset: 0 64px 0 64px; height: 28px; pointer-events: auto; touch-action: none; cursor: grab; }
   .ps-grip span { position: absolute; left: 50%; top: 8px; width: 44px; height: 5px; margin-left: -22px; border-radius: 99px; background: var(--n200); }
