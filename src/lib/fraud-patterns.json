@@ -460,7 +460,8 @@
       "advice": "Pay only inside the official booking site or app, and apply for travel permits such as the UK ETA only through gov.uk or the official government site of the country you are visiting.",
       "sources": [
         "https://www.actionfraud.police.uk/a-z-of-fraud/holiday-fraud",
-        "https://www.gov.uk/eta"
+        "https://www.gov.uk/eta",
+        "https://www.bleepingcomputer.com/news/security/ryanair-data-breach-at-payment-provider-impacts-500-000-passengers/"
       ],
       "status": "new"
     },
@@ -592,7 +593,8 @@
       "sources": [
         "https://www.security.gov.uk/services-resources/gsecs/security-education-and-awareness-centre-seac/campaigns/doxing/",
         "https://www.cisa.gov/sites/default/files/2026-04/Protective-Measures-to-Reduce-Doxing_508%20Compliant.pdf",
-        "https://www.fbi.gov/news/stories/the-crime-of-swatting-fake-9-1-1-calls-have-real-consequences1"
+        "https://www.fbi.gov/news/stories/the-crime-of-swatting-fake-9-1-1-calls-have-real-consequences1",
+        "https://www.bleepingcomputer.com/news/security/eve-online-data-breach-exposes-players-real-world-identities/"
       ],
       "status": "new"
     },

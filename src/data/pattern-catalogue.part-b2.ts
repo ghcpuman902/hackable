@@ -49,6 +49,7 @@ export const SOURCES_B2: CatalogueSource[] = [
   { id: "bitdefender-whatsapp-hotels-2026", title: "From ski resorts to F1 weekends: How WhatsApp hotel scams target travelers", outlet: "Bitdefender", url: "https://www.bitdefender.com/en-us/blog/hotforsecurity/travelers-targeted-by-whatsapp-hotel-scams", date: "2026-06-17" },
   { id: "malwarebytes-eta-2025", title: "Travelers to the UK targeted in ETA scams", outlet: "Malwarebytes", url: "https://www.malwarebytes.com/blog/news/2025/09/travelers-to-the-uk-targeted-in-eta-scams", date: "2025-09-01" },
   { id: "ftc-esta-2026", title: "How to avoid scams while applying for ESTA", outlet: "Federal Trade Commission", url: "https://www.consumer.ftc.gov/consumer-alerts/2026/03/how-avoid-scams-while-applying-esta", date: "2026-03-11" },
+  { id: "bleeping-ryanair-2026", title: "Ryanair data breach at payment provider impacts 500,000 passengers", outlet: "BleepingComputer", url: "https://www.bleepingcomputer.com/news/security/ryanair-data-breach-at-payment-provider-impacts-500-000-passengers/", date: "2026-12-11" },
 
   // Marketplace fake buyer
   { id: "which-marketplace-2024", title: "It's a steal: how we listed fake 'bargains' on marketplace websites", outlet: "Which?", url: "https://www.which.co.uk/news/article/its-a-steal-how-we-listed-fake-bargains-on-marketplace-websites-aQDLs8m1bFWa", date: "2024-12-12" },
@@ -68,6 +69,7 @@ export const SOURCES_B2: CatalogueSource[] = [
   { id: "ic3-swatting-2025", title: "Threat Actors Use \"Swatting\" to Target Victims Nationwide", outlet: "FBI IC3", url: "https://www.ic3.gov/PSA/2025/PSA250429", date: "2025-04-29" },
   { id: "ic3-swatting-2026", title: "Ongoing Threats of Swatting and Indicators for Community Members", outlet: "FBI IC3", url: "https://ic3.gov/PSA/2026/PSA260804", date: "2026-08-04" },
   { id: "register-swatting-2025", title: "FBI steps in amid rash of politically charged swattings", outlet: "The Register", url: "https://www.theregister.com/2025/04/30/fbi_crackdown_on_swatting_not", date: "2025-04-30" },
+  { id: "bleeping-eve-online-2026", title: "EVE Online data breach exposes players' real-world identities", outlet: "BleepingComputer", url: "https://www.bleepingcomputer.com/news/security/eve-online-data-breach-exposes-players-real-world-identities/", date: "2026-12-12" },
 
   // Fake investor asking for crypto collateral (added 2 Dec 2026)
   { id: "ic3-fake-vc-crypto-2026", title: "Investment Fraud Scheme Involving Cryptocurrency and Travel to Europe", outlet: "FBI IC3", url: "https://www.ic3.gov/PSA/2026/PSA261201", date: "2026-12-01" },
@@ -249,9 +251,9 @@ export const PART_B2: PatternMeta[] = [
       { signal: "phone-exposed", weight: 2 },
       { signal: "breach-any", weight: 1 },
     ],
-    prevalence: { level: "common", trend: "rising", asOf: "2026-06-17", sourceIds: ["bitdefender-whatsapp-hotels-2026", "malwarebytes-booking-2025", "malwarebytes-eta-2025", "ftc-esta-2026"] },
+    prevalence: { level: "common", trend: "rising", asOf: "2026-12-11", sourceIds: ["bitdefender-whatsapp-hotels-2026", "malwarebytes-booking-2025", "malwarebytes-eta-2025", "ftc-esta-2026", "bleeping-ryanair-2026"] },
     cases: [
-      { title: "A message in a genuine Booking.com thread asked for prepayment through a lookalike payment link", date: "2025-06-06", outlet: "Malwarebytes", url: "https://www.malwarebytes.com/it/blog/news/2025/06/booking-com-abused-by-cybercriminals-to-steal-from-travelers" },
+      { title: "Ryanair says a breach at its payment provider APEXX exposed the names, contact details and booking references of about 500,000 passengers, and warns that scammers may use them to make fake airline emails, calls or texts look real", date: "2026-12-11", outlet: "BleepingComputer", url: "https://www.bleepingcomputer.com/news/security/ryanair-data-breach-at-payment-provider-impacts-500-000-passengers/" },
       { title: "WhatsApp messages impersonating hotels in more than 10 countries asked guests to verify their card or lose the booking in 24 hours", date: "2026-06-17", outlet: "Bitdefender", url: "https://www.bitdefender.com/en-us/blog/hotforsecurity/travelers-targeted-by-whatsapp-hotel-scams" },
       { title: "Sponsored ads and top search results lead UK ETA applicants to sites that overcharge or take payment and deliver nothing", date: "2025-09-01", outlet: "Malwarebytes", url: "https://www.malwarebytes.com/blog/news/2025/09/travelers-to-the-uk-targeted-in-eta-scams" },
     ],
@@ -344,8 +346,9 @@ export const PART_B2: PatternMeta[] = [
       { signal: "public-role", weight: 1 },
       { signal: "news-mentions", weight: 1 },
     ],
-    prevalence: { level: "emerging", trend: "rising", asOf: "2026-08-04", sourceIds: ["ic3-swatting-2026", "ic3-swatting-2025", "register-swatting-2025"] },
+    prevalence: { level: "emerging", trend: "rising", asOf: "2026-12-12", sourceIds: ["ic3-swatting-2026", "ic3-swatting-2025", "register-swatting-2025", "bleeping-eve-online-2026"] },
     cases: [
+      { title: "EVE Online developer Fenris Creations says a stolen login service credential exposed emails, usernames and character names, and for some players full names or dates of birth, so whoever holds the data can link characters to one account and to the real person", date: "2026-12-12", outlet: "BleepingComputer", url: "https://www.bleepingcomputer.com/news/security/eve-online-data-breach-exposes-players-real-world-identities/" },
       { title: "FBI steps in after a run of swattings of podcasters and public figures, including a fake bomb call traced to a Russian IP address", date: "2025-04-30", outlet: "The Register", url: "https://www.theregister.com/2025/04/30/fbi_crackdown_on_swatting_not" },
       { title: "FBI reports swatting shifting to coordinated hoax calls across schools, government buildings, religious sites and hospitals", date: "2026-08-04", outlet: "FBI IC3", url: "https://ic3.gov/PSA/2026/PSA260804" },
     ],

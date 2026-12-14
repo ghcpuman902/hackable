@@ -142,6 +142,37 @@ describe("merged pattern catalogue", () => {
     expect(PATTERN_RESOURCES["clickfix-fake-captcha"].some((r) => r.url === url)).toBe(true);
   });
 
+  /* The 14 Dec 2026 news pass: a case dated 11 Dec 2026 and one dated 12 Dec 2026. The fake booking or visa pattern was
+     full, so its oldest case, the Malwarebytes Booking.com piece of June 2025, left the cases; it stays in the prevalence
+     list and in further reading. "Same username everywhere" is a scan flag and not a pattern, so the EVE Online breach,
+     which links characters to one real person, goes on doxxing and swatting. */
+  const DEC14: { id: string; url: string; date: string; outlet: string; sourceId: string; title: string; count: number }[] = [
+    { id: "fake-booking-or-visa", url: "https://www.bleepingcomputer.com/news/security/ryanair-data-breach-at-payment-provider-impacts-500-000-passengers/", date: "2026-12-11", outlet: "BleepingComputer", sourceId: "bleeping-ryanair-2026", title: "Ryanair data breach at payment provider impacts 500,000 passengers", count: 3 },
+    { id: "doxxing-swatting", url: "https://www.bleepingcomputer.com/news/security/eve-online-data-breach-exposes-players-real-world-identities/", date: "2026-12-12", outlet: "BleepingComputer", sourceId: "bleeping-eve-online-2026", title: "EVE Online data breach exposes players' real-world identities", count: 3 },
+  ];
+  for (const c of DEC14) {
+    it(`records the ${c.date} news case first on ${c.id}, within the three case limit`, () => {
+      const p = PATTERN_CATALOGUE.find((x) => x.id === c.id)!;
+      expect(p.cases[0]).toMatchObject({ url: c.url, date: c.date, outlet: c.outlet });
+      expect(p.cases.length).toBe(c.count);
+      expect(PATTERN_CATALOGUE.filter((x) => x.cases.some((k) => k.url === c.url)).map((x) => x.id)).toEqual([c.id]);
+      expect(CATALOGUE_SOURCES.find((s) => s.id === c.sourceId)).toMatchObject({ url: c.url, date: c.date, outlet: c.outlet, title: c.title });
+      expect(p.prevalence.sourceIds).toContain(c.sourceId);
+      expect(p.prevalence.asOf).toBe(c.date);
+      expect(fraud.patterns.find((f) => f.id === c.id)!.sources).toContain(c.url);
+      expect(`${p.cases[0].title}`).not.toMatch(/[\u2013\u2014]/);
+    });
+  }
+
+  it("keeps the Booking.com Malwarebytes piece in further reading after it left the fake booking or visa cases", () => {
+    const caseUrl = "https://www.malwarebytes.com/it/blog/news/2025/06/booking-com-abused-by-cybercriminals-to-steal-from-travelers";
+    const readingUrl = "https://www.malwarebytes.com/blog/news/2025/06/booking-com-abused-by-cybercriminals-to-steal-from-travelers";
+    const p = PATTERN_CATALOGUE.find((x) => x.id === "fake-booking-or-visa")!;
+    expect(p.cases.some((k) => k.url === caseUrl)).toBe(false);
+    expect(p.prevalence.sourceIds).toContain("malwarebytes-booking-2025");
+    expect(PATTERN_RESOURCES["fake-booking-or-visa"].some((r) => r.url === readingUrl)).toBe(true);
+  });
+
   /* The NCSC SIM swap blog (8 Dec 2026) is an official source, not a case: it backs the card, the prevalence list and
      further reading, and the three SIM swap cases stay as they were. */
   it("lists the NCSC SIM swap blog as a source on sim-swap without touching its cases", () => {
