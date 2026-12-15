@@ -78,6 +78,7 @@ export const SOURCES_B2: CatalogueSource[] = [
   // Poisoned developer tool (added 8 Dec 2026)
   { id: "thn-fake-mcp-servers-2026", title: "Fake MCP Servers on GitHub Target Claude and Cursor Users with Crypto-Stealing Malware", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html", date: "2026-12-03" },
   { id: "thn-pypi-devgating-2026", title: "8 Malicious PyPI Packages Use Python Dependencies as Keys to Unlock Hidden Malware", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html", date: "2026-12-03" },
+  { id: "thn-zotero-mcp-hijack-2026", title: "Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html", date: "2026-12-14" },
 ];
 
 export const PART_B2: PatternMeta[] = [
@@ -389,7 +390,7 @@ export const PART_B2: PatternMeta[] = [
     id: "poisoned-dev-tools",
     isNew: true,
     name: "Poisoned developer tool",
-    oneLine: "A coding tool you found yourself that steals your logins and crypto when it runs.",
+    oneLine: "A fake coding tool, or a real one taken over by criminals, that steals your logins and crypto when it runs.",
     targets: { profiles: ["crypto-worker"], traits: ["developer", "crypto-holder"] },
     /* Picked on developer evidence only; crypto adds a point but weighs less than MIN_SIGNAL alone. Every weight,
        the profile and the traits are at or below contagious-interview's, and it sits later in the catalogue with
@@ -400,14 +401,15 @@ export const PART_B2: PatternMeta[] = [
       { signal: "dev-forum-activity", weight: 1 },
       { signal: "crypto-activity", weight: 1 },
     ],
-    prevalence: { level: "common", trend: "rising", asOf: "2026-12-03", sourceIds: ["thn-fake-mcp-servers-2026", "thn-pypi-devgating-2026"] },
+    prevalence: { level: "common", trend: "rising", asOf: "2026-12-14", sourceIds: ["thn-fake-mcp-servers-2026", "thn-pypi-devgating-2026", "thn-zotero-mcp-hijack-2026"] },
     cases: [
+      { title: "Attackers used the maintainer's stolen login to publish a Zotero MCP server update carrying malware for Windows and Mac; Claude Desktop and Cursor start the server by themselves, so users did not have to type anything", date: "2026-12-14", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html" },
       { title: "Fake MCP servers on GitHub posing as Lighter and Aster tools ran a stealer and a clipboard hijacker before the agent's first tool call; the attackers' addresses received about $49,900", date: "2026-12-03", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html" },
       { title: "Eight malicious PyPI packages split their payload across two packages and unlocked it only where a module that ships with requests was already loaded", date: "2026-12-03", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html" },
     ],
     channels: ["github", "pypi", "npm", "coding agents"],
     unfolds: [
-      "A small package or a tool for coding agents is published under a useful sounding name",
+      "A small package or a tool for coding agents is published under a useful sounding name, or a real one is hijacked through its maintainer's account",
       "Fake stars, forks and commits push it to the top of the search results",
       "You install it, or point Claude, Cursor or Cline at it",
       "Hidden code runs at once, before the agent asks you to approve anything",

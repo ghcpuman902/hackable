@@ -126,6 +126,9 @@
  "https://thehackernews.com/2026/12/new-protopterus-windows-spyware-found.html": {
   "status": "HTTP 403"
  },
+ "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html": {
+  "status": "HTTP 403"
+ },
  "https://therecord.media/france-cyberattack-bred-breach": {
   "status": "ok",
   "title": "Cyberattack on French bank BRED exposes customer data, disrupts transactions",

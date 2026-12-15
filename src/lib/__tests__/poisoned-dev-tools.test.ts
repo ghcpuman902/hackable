@@ -17,6 +17,7 @@ const ID = "poisoned-dev-tools";
 const CI = "contagious-interview";
 const MCP = "https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html";
 const PYPI = "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html";
+const ZOTERO = "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html";
 const WITHOUT = PATTERN_CATALOGUE.filter((p) => p.id !== ID);
 
 /* What the live report does: signals from the findings, the classifier's fallback profile and traits. */
@@ -42,10 +43,12 @@ describe("the poisoned developer tool pattern", () => {
       { signal: "github-profile", weight: 2 }, { signal: "public-commit-email", weight: 2 },
       { signal: "dev-forum-activity", weight: 1 }, { signal: "crypto-activity", weight: 1 },
     ]);
-    expect(p.prevalence).toMatchObject({ level: "common", trend: "rising", asOf: "2026-12-03" });
-    expect(p.cases.map((c) => [c.url, c.date, c.outlet])).toEqual([[MCP, "2026-12-03", "The Hacker News"], [PYPI, "2026-12-03", "The Hacker News"]]);
+    expect(p.prevalence).toMatchObject({ level: "common", trend: "rising", asOf: "2026-12-14" });
+    expect(p.cases.map((c) => [c.url, c.date, c.outlet])).toEqual([[ZOTERO, "2026-12-14", "The Hacker News"], [MCP, "2026-12-03", "The Hacker News"], [PYPI, "2026-12-03", "The Hacker News"]]);
     const byId = new Map(CATALOGUE_SOURCES.map((s) => [s.id, s]));
-    expect(p.prevalence.sourceIds.map((id) => byId.get(id)!.url)).toEqual([MCP, PYPI]);
+    expect(p.prevalence.sourceIds.map((id) => byId.get(id)!.url)).toEqual([MCP, PYPI, ZOTERO]);
+    expect(byId.get("thn-zotero-mcp-hijack-2026")!.title).toBe("Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS");
+    expect(p.oneLine).toMatch(/real one taken over/);
     expect(byId.get("thn-fake-mcp-servers-2026")!.title).toBe("Fake MCP Servers on GitHub Target Claude and Cursor Users with Crypto-Stealing Malware");
     expect(byId.get("thn-pypi-devgating-2026")!.title).toBe("8 Malicious PyPI Packages Use Python Dependencies as Keys to Unlock Hidden Malware");
   });
@@ -57,7 +60,7 @@ describe("the poisoned developer tool pattern", () => {
     expect(raw.triggeredBy).toEqual({ flags: [], profiles: [], baseline: false });
     expect(p.name).toBe("Poisoned developer tool");
     expect(p.steps).toHaveLength(3);
-    expect(p.sources).toEqual([MCP, PYPI]);
+    expect(p.sources).toEqual([MCP, PYPI, ZOTERO]);
     const copy = [p.name, p.oneLine, p.explain, p.advice, ...p.steps].join(" ");
     expect(copy).not.toMatch(/[–—]|-/);
     expect(CATALOGUE_BY_ID.get(ID)!.oneLine).toBe(p.oneLine);
