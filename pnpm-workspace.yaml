@@ -3,4 +3,5 @@ allowBuilds:
   unrs-resolver: false
 
 overrides:
-  cross-spawn: 7.1.0
+  # 2026-12-20 security: GHSA-w3gc-668g-rf8f cross-spawn < 7.1.1
+  cross-spawn@7: ^7.1.1
