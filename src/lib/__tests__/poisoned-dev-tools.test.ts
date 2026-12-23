@@ -18,6 +18,7 @@ const CI = "contagious-interview";
 const MCP = "https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html";
 const PYPI = "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html";
 const ZOTERO = "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html";
+const PYMILVUS = "https://thehackernews.com/2026/12/hackers-abuse-pymilvus-release-pipeline.html";
 const WITHOUT = PATTERN_CATALOGUE.filter((p) => p.id !== ID);
 
 /* What the live report does: signals from the findings, the classifier's fallback profile and traits. */
@@ -43,10 +44,12 @@ describe("the poisoned developer tool pattern", () => {
       { signal: "github-profile", weight: 2 }, { signal: "public-commit-email", weight: 2 },
       { signal: "dev-forum-activity", weight: 1 }, { signal: "crypto-activity", weight: 1 },
     ]);
-    expect(p.prevalence).toMatchObject({ level: "common", trend: "rising", asOf: "2026-12-14" });
-    expect(p.cases.map((c) => [c.url, c.date, c.outlet])).toEqual([[ZOTERO, "2026-12-14", "The Hacker News"], [MCP, "2026-12-03", "The Hacker News"], [PYPI, "2026-12-03", "The Hacker News"]]);
+    expect(p.prevalence).toMatchObject({ level: "common", trend: "rising", asOf: "2026-12-22" });
+    expect(p.cases.map((c) => [c.url, c.date, c.outlet])).toEqual([[PYMILVUS, "2026-12-22", "The Hacker News"], [ZOTERO, "2026-12-14", "The Hacker News"], [MCP, "2026-12-03", "The Hacker News"]]);
     const byId = new Map(CATALOGUE_SOURCES.map((s) => [s.id, s]));
-    expect(p.prevalence.sourceIds.map((id) => byId.get(id)!.url)).toEqual([MCP, PYPI, ZOTERO]);
+    expect(p.prevalence.sourceIds.map((id) => byId.get(id)!.url)).toEqual([MCP, PYPI, ZOTERO, PYMILVUS]);
+    expect(byId.get("thn-pymilvus-release-2026")!.title).toBe("Hackers Abuse PyMilvus Release Pipeline to Target Cloud and AI Developer Credentials");
+    expect(p.cases[0].title).not.toMatch(/[\u2013\u2014]|-/);
     expect(byId.get("thn-zotero-mcp-hijack-2026")!.title).toBe("Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS");
     expect(p.oneLine).toMatch(/real one taken over/);
     expect(byId.get("thn-fake-mcp-servers-2026")!.title).toBe("Fake MCP Servers on GitHub Target Claude and Cursor Users with Crypto-Stealing Malware");
@@ -60,7 +63,7 @@ describe("the poisoned developer tool pattern", () => {
     expect(raw.triggeredBy).toEqual({ flags: [], profiles: [], baseline: false });
     expect(p.name).toBe("Poisoned developer tool");
     expect(p.steps).toHaveLength(3);
-    expect(p.sources).toEqual([MCP, PYPI, ZOTERO]);
+    expect(p.sources).toEqual([MCP, PYPI, ZOTERO, PYMILVUS]);
     const copy = [p.name, p.oneLine, p.explain, p.advice, ...p.steps].join(" ");
     expect(copy).not.toMatch(/[–—]|-/);
     expect(CATALOGUE_BY_ID.get(ID)!.oneLine).toBe(p.oneLine);
@@ -76,6 +79,8 @@ describe("the poisoned developer tool pattern", () => {
     const reading = PATTERN_RESOURCES[ID];
     expect(reading.length).toBeGreaterThanOrEqual(2);
     expect(reading.length).toBeLessThanOrEqual(4);
+    /* 23 Dec 2026: the PyPI packages report left the cases when PyMilvus came first, and moved into further reading. */
+    expect(reading.some((r) => r.url === PYPI)).toBe(true);
     const page = patternGuideMarkdown(ID)!;
     expect(page).toContain("# Poisoned developer tool");
     expect(page).toContain(MCP);

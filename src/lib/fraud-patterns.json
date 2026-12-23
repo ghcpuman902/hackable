@@ -716,7 +716,8 @@
       "sources": [
         "https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html",
         "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html",
-        "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html"
+        "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html",
+        "https://thehackernews.com/2026/12/hackers-abuse-pymilvus-release-pipeline.html"
       ],
       "status": "new"
     }

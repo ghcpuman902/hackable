@@ -79,6 +79,7 @@ export const SOURCES_B2: CatalogueSource[] = [
   { id: "thn-fake-mcp-servers-2026", title: "Fake MCP Servers on GitHub Target Claude and Cursor Users with Crypto-Stealing Malware", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html", date: "2026-12-03" },
   { id: "thn-pypi-devgating-2026", title: "8 Malicious PyPI Packages Use Python Dependencies as Keys to Unlock Hidden Malware", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html", date: "2026-12-03" },
   { id: "thn-zotero-mcp-hijack-2026", title: "Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html", date: "2026-12-14" },
+  { id: "thn-pymilvus-release-2026", title: "Hackers Abuse PyMilvus Release Pipeline to Target Cloud and AI Developer Credentials", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/hackers-abuse-pymilvus-release-pipeline.html", date: "2026-12-22" },
 ];
 
 export const PART_B2: PatternMeta[] = [
@@ -401,11 +402,11 @@ export const PART_B2: PatternMeta[] = [
       { signal: "dev-forum-activity", weight: 1 },
       { signal: "crypto-activity", weight: 1 },
     ],
-    prevalence: { level: "common", trend: "rising", asOf: "2026-12-14", sourceIds: ["thn-fake-mcp-servers-2026", "thn-pypi-devgating-2026", "thn-zotero-mcp-hijack-2026"] },
+    prevalence: { level: "common", trend: "rising", asOf: "2026-12-22", sourceIds: ["thn-fake-mcp-servers-2026", "thn-pypi-devgating-2026", "thn-zotero-mcp-hijack-2026", "thn-pymilvus-release-2026"] },
     cases: [
+      { title: "Attackers abused the PyMilvus project's own release workflow to publish version 3.0.6 of the official Python library for the Milvus vector database; it runs a credential stealer built to take cloud keys, source control tokens and AI coding tool logins as soon as someone writes import pymilvus, and was live on PyPI for about 30 minutes, though a bug meant the published version should not leak any data", date: "2026-12-22", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/hackers-abuse-pymilvus-release-pipeline.html" },
       { title: "Attackers used the maintainer's stolen login to publish a Zotero MCP server update carrying malware for Windows and Mac; Claude Desktop and Cursor start the server by themselves, so users did not have to type anything", date: "2026-12-14", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html" },
       { title: "Fake MCP servers on GitHub posing as Lighter and Aster tools ran a stealer and a clipboard hijacker before the agent's first tool call; the attackers' addresses received about $49,900", date: "2026-12-03", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html" },
-      { title: "Eight malicious PyPI packages split their payload across two packages and unlocked it only where a module that ships with requests was already loaded", date: "2026-12-03", outlet: "The Hacker News", url: "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html" },
     ],
     channels: ["github", "pypi", "npm", "coding agents"],
     unfolds: [

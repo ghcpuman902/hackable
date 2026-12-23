@@ -161,6 +161,6 @@ export const PATTERN_RESOURCES: Record<PatternId, readonly PatternResource[]> = 
     r("Model Context Protocol", "Security best practices for MCP servers and clients", "https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices"),
     r("npm Docs", "Threats and mitigations when installing packages", "https://docs.npmjs.com/threats-and-mitigations"),
     r("OWASP Cheat Sheet Series", "NPM security cheat sheet", "https://cheatsheetseries.owasp.org/cheatsheets/NPM_Security_Cheat_Sheet.html"),
-    r("GitHub Docs", "About supply chain security", "https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-supply-chain-security"),
+    r("The Hacker News", "Eight malicious PyPI packages that hid malware behind Python dependencies", "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html"),
   ],
 };

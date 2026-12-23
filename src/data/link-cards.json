@@ -98,15 +98,10 @@
   "width": 640,
   "height": 335
  },
- "https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html": {
-  "status": "ok",
-  "title": "8 Malicious PyPI Packages Use Python Dependencies as Keys to Unlock Hidden Malware",
-  "site": "The Hacker News",
-  "image": "/link-previews/a6e8cbd7c6.webp",
-  "width": 640,
-  "height": 335
- },
  "https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html": {
+  "status": "HTTP 403"
+ },
+ "https://thehackernews.com/2026/12/hackers-abuse-pymilvus-release-pipeline.html": {
   "status": "HTTP 403"
  },
  "https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html": {
